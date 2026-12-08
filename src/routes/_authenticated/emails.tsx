@@ -1,0 +1,113 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { formatDistanceToNow } from "date-fns";
+import { useState } from "react";
+
+import { EmptyState, PageHeader } from "@/components/page-header";
+import { Badge } from "@/components/ui/badge";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/_authenticated/emails")({
+  head: () => ({ meta: [{ title: "Emails — Replay" }, { name: "robots", content: "noindex" }] }),
+  component: EmailsPage,
+});
+
+function EmailsPage() {
+  const [openId, setOpenId] = useState<string | null>(null);
+  const { data: emails = [], isPending } = useQuery({
+    queryKey: ["emails"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("emails")
+        .select("id, from_address, to_addresses, subject, html, text_body, status, created_at")
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return data;
+    },
+  });
+  const open = emails.find((e) => e.id === openId);
+
+  return (
+    <>
+      <PageHeader title="Emails" description="The latest 100 emails accepted by the API." />
+      <div className="mb-6 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
+        <span className="font-medium text-warning">Delivery is not connected yet.</span>{" "}
+        <span className="text-muted-foreground">Emails are validated, stored and reported to your webhooks as queued, but nothing is sent to inboxes.</span>
+      </div>
+      {isPending ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : emails.length === 0 ? (
+        <EmptyState title="No emails yet">
+          Create an API key, verify a domain, then follow the{" "}
+          <Link to="/docs" className="text-primary underline-offset-4 hover:underline">
+            quickstart
+          </Link>{" "}
+          to send your first email.
+        </EmptyState>
+      ) : (
+        <div className="rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>To</TableHead>
+                <TableHead>Subject</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Sent</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {emails.map((email) => (
+                <TableRow key={email.id} className="cursor-pointer" onClick={() => setOpenId(email.id)}>
+                  <TableCell className="max-w-56 truncate font-mono text-xs">
+                    {email.to_addresses[0]}
+                    {email.to_addresses.length > 1 ? ` +${email.to_addresses.length - 1}` : ""}
+                  </TableCell>
+                  <TableCell className="max-w-72 truncate">{email.subject}</TableCell>
+                  <TableCell>
+                    <Badge variant="secondary" className="capitalize">
+                      {email.status}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right text-xs whitespace-nowrap text-muted-foreground">
+                    {formatDistanceToNow(new Date(email.created_at), { addSuffix: true })}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+      <Sheet open={Boolean(open)} onOpenChange={(next) => !next && setOpenId(null)}>
+        <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+          {open ? (
+            <>
+              <SheetHeader>
+                <SheetTitle>{open.subject}</SheetTitle>
+                <SheetDescription className="font-mono text-xs">{open.id}</SheetDescription>
+              </SheetHeader>
+              <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 px-4 text-sm">
+                <dt className="text-muted-foreground">From</dt>
+                <dd className="break-words">{open.from_address}</dd>
+                <dt className="text-muted-foreground">To</dt>
+                <dd className="break-words">{open.to_addresses.join(", ")}</dd>
+                <dt className="text-muted-foreground">Status</dt>
+                <dd className="capitalize">{open.status}</dd>
+              </dl>
+              <div className="px-4 pb-6">
+                {open.html ? (
+                  // Customer HTML is untrusted: an empty sandbox blocks scripts, forms and navigation.
+                  <iframe title="Email preview" sandbox="" srcDoc={open.html} className="h-96 w-full rounded-md border bg-foreground" />
+                ) : (
+                  <pre className="rounded-md border bg-card p-4 font-mono text-xs whitespace-pre-wrap">{open.text_body}</pre>
+                )}
+              </div>
+            </>
+          ) : null}
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}

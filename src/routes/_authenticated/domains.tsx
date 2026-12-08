@@ -1,0 +1,132 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { Trash2 } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
+
+import { CopyButton } from "@/components/code-block";
+import { EmptyState, PageHeader } from "@/components/page-header";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { supabase } from "@/integrations/supabase/client";
+import { addDomain, verifyDomain } from "@/lib/dashboard.functions";
+import { domainNameSchema, verificationRecord } from "@/lib/email-api";
+
+export const Route = createFileRoute("/_authenticated/domains")({
+  head: () => ({ meta: [{ title: "Domains — Replay" }, { name: "robots", content: "noindex" }] }),
+  component: DomainsPage,
+});
+
+function DomainsPage() {
+  const queryClient = useQueryClient();
+  const add = useServerFn(addDomain);
+  const verify = useServerFn(verifyDomain);
+  const [name, setName] = useState("");
+  const refresh = () => void queryClient.invalidateQueries({ queryKey: ["domains"] });
+
+  const { data: domains = [], isPending } = useQuery({
+    queryKey: ["domains"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("domains").select("id, name, status, verification_token, created_at").order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const addMutation = useMutation({
+    mutationFn: (domain: string) => add({ data: { name: domain } }),
+    onSuccess: (result) => {
+      if (!result.ok) return void toast.error(result.error);
+      setName("");
+      refresh();
+    },
+    onError: () => toast.error("Could not add the domain"),
+  });
+
+  const verifyMutation = useMutation({
+    mutationFn: (id: string) => verify({ data: { id } }),
+    onSuccess: (result) => {
+      if (result.verified) toast.success("Domain verified");
+      else toast.error(("error" in result && result.error) || "Record not found yet. DNS changes can take a while to appear.");
+      refresh();
+    },
+    onError: () => toast.error("Could not check the domain"),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("domains").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: refresh,
+    onError: () => toast.error("Could not remove the domain"),
+  });
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    const parsed = domainNameSchema.safeParse(name);
+    if (!parsed.success) return void toast.error(parsed.error.issues[0]?.message ?? "Invalid domain");
+    addMutation.mutate(parsed.data);
+  }
+
+  return (
+    <>
+      <PageHeader title="Domains" description="You can only send from domains you have proven you control." />
+      <form onSubmit={handleSubmit} className="mb-6 flex flex-wrap gap-2">
+        <Input aria-label="Domain name" value={name} onChange={(e) => setName(e.target.value)} placeholder="mail.example.com" className="max-w-xs font-mono" />
+        <Button type="submit" disabled={!name.trim() || addMutation.isPending}>
+          Add domain
+        </Button>
+      </form>
+      {isPending ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : domains.length === 0 ? (
+        <EmptyState title="No domains yet">Add the domain you want in your From address, then publish the DNS record we give you.</EmptyState>
+      ) : (
+        <ul className="grid gap-4">
+          {domains.map((domain) => {
+            const record = verificationRecord(domain.name, domain.verification_token);
+            const verified = domain.status === "verified";
+            return (
+              <li key={domain.id} data-testid="domain-card" className="rounded-lg border bg-card p-5">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="truncate font-mono text-sm font-medium">{domain.name}</span>
+                    <Badge variant={verified ? "default" : "secondary"}>{verified ? "Verified" : "Pending"}</Badge>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    {verified ? null : (
+                      <Button size="sm" variant="outline" disabled={verifyMutation.isPending} onClick={() => verifyMutation.mutate(domain.id)}>
+                        {verifyMutation.isPending && verifyMutation.variables === domain.id ? "Checking…" : "Verify"}
+                      </Button>
+                    )}
+                    <Button variant="ghost" size="icon" aria-label={`Remove ${domain.name}`} onClick={() => deleteMutation.mutate(domain.id)}>
+                      <Trash2 />
+                    </Button>
+                  </div>
+                </div>
+                {verified ? null : (
+                  <div className="mt-4 grid gap-2 text-sm">
+                    <p className="text-muted-foreground">Add this TXT record at your DNS provider, then press Verify.</p>
+                    {[
+                      { label: "Name", value: record.host },
+                      { label: "Value", value: record.value },
+                    ].map((row) => (
+                      <div key={row.label} className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md border bg-background px-3 py-1.5">
+                        <span className="text-xs text-muted-foreground">{row.label}</span>
+                        <code className="font-mono text-xs break-all">{row.value}</code>
+                        <CopyButton value={row.value} label={`Copy ${row.label.toLowerCase()}`} />
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}

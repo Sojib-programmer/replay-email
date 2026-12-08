@@ -1,0 +1,90 @@
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+import { API_KEY_PREFIX, hashApiKey, isSenderAllowed, senderDomain, signWebhook, verificationRecord, type SendEmailInput } from "./email-api";
+
+export type ApiCaller = { userId: string; keyId: string };
+
+export async function authenticateApiKey(request: Request): Promise<ApiCaller | null> {
+  const header = request.headers.get("authorization") ?? "";
+  const key = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  if (!key.startsWith(API_KEY_PREFIX)) return null;
+
+  const { data } = await supabaseAdmin.from("api_keys").select("id, user_id").eq("key_hash", await hashApiKey(key)).maybeSingle();
+  if (!data) return null;
+
+  await supabaseAdmin.from("api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", data.id);
+  return { userId: data.user_id, keyId: data.id };
+}
+
+type AcceptResult = { ok: true; id: string } | { ok: false; status: number; message: string };
+
+export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Promise<AcceptResult> {
+  const { data: domains, error: domainError } = await supabaseAdmin.from("domains").select("name").eq("user_id", caller.userId).eq("status", "verified");
+  if (domainError) return { ok: false, status: 500, message: "Could not check sending domains" };
+
+  if (!isSenderAllowed(input.from, (domains ?? []).map((d) => d.name))) {
+    return { ok: false, status: 403, message: `The domain ${senderDomain(input.from) ?? ""} is not verified. Add and verify it under Domains.` };
+  }
+
+  const { data, error } = await supabaseAdmin
+    .from("emails")
+    .insert({
+      user_id: caller.userId,
+      api_key_id: caller.keyId,
+      from_address: input.from,
+      to_addresses: input.to,
+      subject: input.subject,
+      html: input.html ?? null,
+      text_body: input.text ?? null,
+      status: "queued",
+    })
+    .select("id, created_at")
+    .single();
+  if (error || !data) return { ok: false, status: 500, message: "Could not store the email" };
+
+  await dispatchWebhooks(caller.userId, "email.queued", { email_id: data.id, from: input.from, to: input.to, subject: input.subject, created_at: data.created_at });
+  return { ok: true, id: data.id };
+}
+
+async function dispatchWebhooks(userId: string, type: string, data: Record<string, unknown>) {
+  const { data: hooks } = await supabaseAdmin.from("webhooks").select("id, url, secret").eq("user_id", userId).contains("events", [type]);
+  if (!hooks?.length) return;
+
+  const timestamp = Math.floor(Date.now() / 1000);
+  const body = JSON.stringify({ type, created_at: new Date().toISOString(), data });
+
+  await Promise.allSettled(
+    hooks.map(async (hook) => {
+      let status = 0; // 0 = endpoint unreachable
+      try {
+        const response = await fetch(hook.url, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "replay-timestamp": String(timestamp),
+            "replay-signature": await signWebhook(hook.secret, timestamp, body),
+          },
+          body,
+          redirect: "manual",
+          signal: AbortSignal.timeout(5000),
+        });
+        status = response.status;
+      } catch (error) {
+        console.error(`Webhook ${hook.id} delivery failed`, error);
+      }
+      await supabaseAdmin.from("webhooks").update({ last_delivery_status: status, last_delivery_at: new Date().toISOString() }).eq("id", hook.id);
+    }),
+  );
+}
+
+/** Looks up the TXT record over DNS-over-HTTPS and checks it carries the account's token. */
+export async function domainHasVerificationRecord(domain: string, token: string): Promise<boolean> {
+  const record = verificationRecord(domain, token);
+  const response = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(record.host)}&type=TXT`, {
+    headers: { accept: "application/dns-json" },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!response.ok) throw new Error(`DNS lookup failed [${response.status}]`);
+  const payload = (await response.json()) as { Answer?: { data?: string }[] };
+  return (payload.Answer ?? []).some((answer) => (answer.data ?? "").replaceAll('"', "").trim() === record.value);
+}

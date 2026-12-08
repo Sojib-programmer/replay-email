@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Dashboard writes that mint secrets or set trusted state (API keys, domain status, webhook secrets) go through `src/lib/dashboard.functions.ts` with `requireSupabaseAuth`; the browser only reads and deletes under RLS. Why: clients must not be able to self-verify a domain or read key hashes.
+- The public API lives under `src/routes/api/public/emails/` and authenticates every request by API key hash before reading or writing. Why: these routes bypass site sign-in.
+- Payload validation, the sender-domain rule, key hashing and webhook signing are pure functions in `src/lib/email-api.ts`, covered by `src/test/email-api.test.ts`; server-only I/O sits in `*.server.ts`. Why: one tested source for API rules, shared with the docs and dashboard.
+- Email delivery is a single step inside `acceptEmail` (`src/lib/email-api.server.ts`); plug a delivery engine in there and update `emails.status`. Why: the engine is swappable without touching the API surface.
+- Dark-only theme; colors come from tokens in `src/styles.css`. The Google sign-in button's fixed hex colors are the one exception. Why: Google's branding rules.
