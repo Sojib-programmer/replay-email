@@ -17,7 +17,12 @@ export const Route = createFileRoute("/_authenticated/overview")({
 });
 
 function Page() {
-  const { data: emails = [], isPending, isError, refetch } = useQuery({
+  const {
+    data: emails = [],
+    isPending,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["emails"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -29,7 +34,10 @@ function Page() {
       return data;
     },
   });
-  const { data: delivery } = useQuery({ queryKey: ["delivery-status"], queryFn: () => deliveryStatus() });
+  const { data: delivery } = useQuery({
+    queryKey: ["delivery-status"],
+    queryFn: () => deliveryStatus(),
+  });
   const by = (s: string) => emails.filter((e) => e.status === s).length;
   const stats = [
     { label: "Accepted (latest 100)", value: emails.length, icon: <Inbox /> },
@@ -39,11 +47,16 @@ function Page() {
   ];
   return (
     <>
-      <PageHeader title="Overview" description="Real counts from your latest 100 accepted emails. No sample data." />
+      <PageHeader
+        title="Overview"
+        description="Real counts from your latest 100 accepted emails. No sample data."
+      />
       {delivery && !delivery.configured ? (
         <div className="mb-6 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
           <span className="font-medium">Delivery is not connected yet.</span>{" "}
-          <span className="text-muted-foreground">Mail is stored and queued until the Postal server is connected.</span>
+          <span className="text-muted-foreground">
+            Mail is stored and queued until the Postal server is connected.
+          </span>
         </div>
       ) : null}
       {isPending ? (
@@ -54,7 +67,10 @@ function Page() {
         <>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {stats.map((s) => (
-              <div key={s.label} className="rounded-xl border bg-card p-5 shadow-[0_1px_2px_rgba(16,27,56,0.04)]">
+              <div
+                key={s.label}
+                className="rounded-xl border bg-card p-5 shadow-[0_1px_2px_rgba(16,27,56,0.04)]"
+              >
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm text-muted-foreground">{s.label}</p>
                   <IconChip className="size-9 rounded-lg [&_svg]:size-4">{s.icon}</IconChip>
@@ -78,16 +94,27 @@ function Page() {
             {emails.length === 0 ? (
               <EmptyState title="No emails yet">
                 Create an API key, verify a domain, then follow the{" "}
-                <Link to="/docs" className="text-primary underline-offset-4 hover:underline">quickstart</Link>.
+                <Link to="/docs" className="text-primary underline-offset-4 hover:underline">
+                  quickstart
+                </Link>
+                .
               </EmptyState>
             ) : (
               <ul className="divide-y rounded-xl border bg-card">
                 {emails.slice(0, 8).map((e) => (
                   <li key={e.id}>
-                    <Link to="/emails/$id" params={{ id: e.id }} className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-accent/50">
+                    <Link
+                      to="/emails/$id"
+                      params={{ id: e.id }}
+                      className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-accent/50"
+                    >
                       <span className="min-w-0 flex-1 truncate">{e.subject}</span>
-                      <span className="hidden max-w-48 truncate font-mono text-xs text-muted-foreground sm:block">{e.to_addresses[0]}</span>
-                      <Badge variant="secondary" className="capitalize">{e.status}</Badge>
+                      <span className="hidden max-w-48 truncate font-mono text-xs text-muted-foreground sm:block">
+                        {e.to_addresses[0]}
+                      </span>
+                      <Badge variant="secondary" className="capitalize">
+                        {e.status}
+                      </Badge>
                       <span className="text-xs whitespace-nowrap text-muted-foreground">
                         {formatDistanceToNow(new Date(e.created_at), { addSuffix: true })}
                       </span>

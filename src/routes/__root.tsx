@@ -84,10 +84,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Replay.email — The email API you own" },
-      { name: "description", content: "Self-hosted transactional email infrastructure for developers. Your email. Your infrastructure. Your control." },
+      {
+        name: "description",
+        content:
+          "Self-hosted transactional email infrastructure for developers. Your email. Your infrastructure. Your control.",
+      },
       { name: "author", content: "Replay" },
       { property: "og:title", content: "Replay.email — The email API you own" },
-      { property: "og:description", content: "Self-hosted transactional email infrastructure for developers. Your email. Your infrastructure. Your control." },
+      {
+        property: "og:description",
+        content:
+          "Self-hosted transactional email infrastructure for developers. Your email. Your infrastructure. Your control.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

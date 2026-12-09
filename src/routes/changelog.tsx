@@ -8,10 +8,26 @@ export const Route = createFileRoute("/changelog")({
   component: Page,
 });
 const ENTRIES = [
-  { date: "2026-12-10", title: "Public site and dashboard expansion", body: "New light design system, full public pages, pricing and roadmap, dashboard overview, templates, suppressions, team and billing placeholders clearly labelled as planned." },
-  { date: "2026-12-10", title: "Postal delivery client", body: "Replay can send through a configured Postal server and record sent or failed status with provider IDs. Server hosting is being connected." },
-  { date: "2026-12-09", title: "Dashboard, domains and webhooks", body: "Authenticated dashboard with API keys, verified domains, signed webhooks, email log, settings, and Google and Microsoft sign-in." },
-  { date: "2026-12-09", title: "HTTP API launched in early access", body: "POST and GET email endpoints with API-key-hash authentication and a verified-domain sender rule." },
+  {
+    date: "2026-12-10",
+    title: "Public site and dashboard expansion",
+    body: "New light design system, full public pages, pricing and roadmap, dashboard overview, templates, suppressions, team and billing placeholders clearly labelled as planned.",
+  },
+  {
+    date: "2026-12-10",
+    title: "Postal delivery client",
+    body: "Replay can send through a configured Postal server and record sent or failed status with provider IDs. Server hosting is being connected.",
+  },
+  {
+    date: "2026-12-09",
+    title: "Dashboard, domains and webhooks",
+    body: "Authenticated dashboard with API keys, verified domains, signed webhooks, email log, settings, and Google and Microsoft sign-in.",
+  },
+  {
+    date: "2026-12-09",
+    title: "HTTP API launched in early access",
+    body: "POST and GET email endpoints with API-key-hash authentication and a verified-domain sender rule.",
+  },
 ] as const;
 function Page() {
   return (

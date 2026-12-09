@@ -35,7 +35,12 @@ export const PLANS = [
     price: "$0",
     period: "software price",
     planned: true,
-    points: ["Run Replay on your own infrastructure", "HTTP API, domains, webhooks, email log", "You provide server, IP and DNS", "Community support (planned)"],
+    points: [
+      "Run Replay on your own infrastructure",
+      "HTTP API, domains, webhooks, email log",
+      "You provide server, IP and DNS",
+      "Community support (planned)",
+    ],
     cta: "Join early access",
   },
   {
@@ -43,7 +48,12 @@ export const PLANS = [
     price: "$19",
     period: "/month, proposed",
     planned: true,
-    points: ["Hosted Replay workspace (planned)", "Managed sending infrastructure (planned)", "Templates and suppressions (planned)", "Not purchasable yet"],
+    points: [
+      "Hosted Replay workspace (planned)",
+      "Managed sending infrastructure (planned)",
+      "Templates and suppressions (planned)",
+      "Not purchasable yet",
+    ],
     cta: "Join early access",
   },
   {
@@ -51,7 +61,12 @@ export const PLANS = [
     price: "$49",
     period: "/month, proposed",
     planned: true,
-    points: ["Everything in Starter (planned)", "Team members and roles (planned)", "Higher sending limits (planned)", "Not purchasable yet"],
+    points: [
+      "Everything in Starter (planned)",
+      "Team members and roles (planned)",
+      "Higher sending limits (planned)",
+      "Not purchasable yet",
+    ],
     cta: "Join early access",
   },
   {
@@ -59,7 +74,12 @@ export const PLANS = [
     price: "Custom",
     period: "planned",
     planned: true,
-    points: ["Dedicated infrastructure options (planned)", "Custom limits and support (planned)", "Security review support (planned)", "Not purchasable yet"],
+    points: [
+      "Dedicated infrastructure options (planned)",
+      "Custom limits and support (planned)",
+      "Security review support (planned)",
+      "Not purchasable yet",
+    ],
     cta: "Join early access",
   },
 ] as const;
@@ -69,7 +89,8 @@ export const POSTS = [
     slug: "why-self-hosted-email",
     title: "Why self-hosted transactional email",
     date: "2026-12-10",
-    excerpt: "Control over IP reputation, data and cost is why Replay.email is being built as infrastructure you own.",
+    excerpt:
+      "Control over IP reputation, data and cost is why Replay.email is being built as infrastructure you own.",
     body: [
       "Transactional email sits on the critical path of signups, receipts and password resets. When a hosted provider owns the sending IP, the logs and the pricing, your product inherits their limits.",
       "Replay.email is being built the other way: an HTTP API and dashboard you can run yourself, with a mail engine such as Postal on a server you control. The API, API keys, verified domains, signed webhooks and email log are implemented in the current early-access build.",
@@ -80,7 +101,8 @@ export const POSTS = [
     slug: "message-replay-and-recovery",
     title: "Message replay and recovery, explained",
     date: "2026-12-10",
-    excerpt: "Every accepted message is stored with its payload and status, so a failed send can be inspected and replayed instead of lost.",
+    excerpt:
+      "Every accepted message is stored with its payload and status, so a failed send can be inspected and replayed instead of lost.",
     body: [
       "Most email failures are discovered after the fact: a webhook missed, a domain misconfigured, a delivery engine down. If the original payload is gone, the message is gone.",
       "Replay stores each accepted email with sender, recipients, subject, body and status. The dashboard shows that log today; one-click retry and replay actions are planned on the message detail view.",

@@ -3,7 +3,12 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-import { addDomainFor, createApiKeyFor, createWebhookFor, verifyDomainFor } from "./dashboard.server";
+import {
+  addDomainFor,
+  createApiKeyFor,
+  createWebhookFor,
+  verifyDomainFor,
+} from "./dashboard.server";
 import { domainNameSchema, webhookUrlSchema } from "./email-api";
 
 export const createApiKey = createServerFn({ method: "POST" })

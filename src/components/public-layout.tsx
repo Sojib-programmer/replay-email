@@ -26,7 +26,9 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
-    const { data } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(Boolean(session)));
+    const { data } = supabase.auth.onAuthStateChange((_e, session) =>
+      setSignedIn(Boolean(session)),
+    );
     return () => data.subscription.unsubscribe();
   }, []);
   return (
@@ -82,14 +84,28 @@ export function SiteHeader() {
       {open ? (
         <nav aria-label="Public mobile" className="grid gap-1 border-t px-5 py-3 xl:hidden">
           {NAV.map((n) => (
-            <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className="rounded-md px-3 py-2 text-sm hover:bg-accent">
+            <Link
+              key={n.to}
+              to={n.to}
+              onClick={() => setOpen(false)}
+              className="rounded-md px-3 py-2 text-sm hover:bg-accent"
+            >
               {n.label}
             </Link>
           ))}
-          <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="rounded-md px-3 py-2 text-sm hover:bg-accent">
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-md px-3 py-2 text-sm hover:bg-accent"
+          >
             GitHub (private during early access)
           </a>
-          <Link to={signedIn ? "/overview" : "/auth"} onClick={() => setOpen(false)} className="rounded-md px-3 py-2 text-sm hover:bg-accent">
+          <Link
+            to={signedIn ? "/overview" : "/auth"}
+            onClick={() => setOpen(false)}
+            className="rounded-md px-3 py-2 text-sm hover:bg-accent"
+          >
             {signedIn ? "Dashboard" : "Sign in"}
           </Link>
         </nav>
@@ -145,8 +161,8 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-            Your email. Your infrastructure. Your control. Replay.email is under development; planned
-            features are labelled as planned.
+            Your email. Your infrastructure. Your control. Replay.email is under development;
+            planned features are labelled as planned.
           </p>
         </div>
         {FOOTER.map((col) => (
@@ -156,7 +172,12 @@ export function SiteFooter() {
               {col.links.map((l) => (
                 <li key={l.label}>
                   {l.href ? (
-                    <a href={l.href} target="_blank" rel="noreferrer" className="hover:text-foreground">
+                    <a
+                      href={l.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="hover:text-foreground"
+                    >
                       {l.label}
                     </a>
                   ) : (
@@ -183,13 +204,23 @@ export function PublicPage({ children, wide }: { children: ReactNode; wide?: boo
   return (
     <div className="flex min-h-screen flex-col">
       <SiteHeader />
-      <main className={cn("mx-auto w-full flex-1 px-5", wide ? "max-w-6xl" : "max-w-3xl")}>{children}</main>
+      <main className={cn("mx-auto w-full flex-1 px-5", wide ? "max-w-6xl" : "max-w-3xl")}>
+        {children}
+      </main>
       <SiteFooter />
     </div>
   );
 }
 
-export function PageHero({ eyebrow, title, lead }: { eyebrow: string; title: string; lead: string }) {
+export function PageHero({
+  eyebrow,
+  title,
+  lead,
+}: {
+  eyebrow: string;
+  title: string;
+  lead: string;
+}) {
   return (
     <section className="py-14">
       <p className="font-mono text-xs tracking-widest text-primary uppercase">{eyebrow}</p>
@@ -240,7 +271,9 @@ export function FeatureGrid({
             </IconChip>
             {f.planned ? <PlannedBadge /> : <LiveBadge />}
           </div>
-          <h3 className="mt-5 text-[17px] font-semibold tracking-tight text-foreground">{f.title}</h3>
+          <h3 className="mt-5 text-[17px] font-semibold tracking-tight text-foreground">
+            {f.title}
+          </h3>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
         </article>
       ))}
@@ -253,14 +286,23 @@ export function CtaBand() {
     <section className="bg-gradient-corporate my-16 rounded-2xl px-6 py-10 text-center text-white shadow-xl shadow-primary/20">
       <h2 className="text-2xl font-semibold">Your email. Your infrastructure. Your control.</h2>
       <p className="mx-auto mt-2 max-w-xl text-sm text-white/85">
-        Replay.email is under development. Join early access to follow the self-hosted release; managed
-        plans are planned and not purchasable yet.
+        Replay.email is under development. Join early access to follow the self-hosted release;
+        managed plans are planned and not purchasable yet.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <Button asChild size="lg" className="bg-none bg-white text-navy shadow-lg hover:bg-white/90">
+        <Button
+          asChild
+          size="lg"
+          className="bg-none bg-white text-navy shadow-lg hover:bg-white/90"
+        >
           <Link to="/early-access">Get early access</Link>
         </Button>
-        <Button asChild size="lg" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">
+        <Button
+          asChild
+          size="lg"
+          variant="outline"
+          className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
+        >
           <Link to="/docs">Explore documentation</Link>
         </Button>
       </div>

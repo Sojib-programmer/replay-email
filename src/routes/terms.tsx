@@ -12,10 +12,22 @@ function Page() {
     <PublicPage>
       <PageHero eyebrow="Terms" title="Terms" lead={d} />
       <div className="grid gap-5 pb-20 text-[15px] leading-relaxed text-muted-foreground">
-        <p>Replay.email is provided in early access, under development, without uptime or delivery guarantees. Planned features may change or not ship.</p>
-        <p>You are responsible for the mail you send, the domains you verify, and compliance with anti-spam and privacy law in your jurisdiction.</p>
-        <p>Managed plans shown on the pricing page are proposed and not purchasable; no payment is taken through this site.</p>
-        <p className="text-sm">Last updated 2026-12-10. This page describes the early-access build and will be revised before general availability.</p>
+        <p>
+          Replay.email is provided in early access, under development, without uptime or delivery
+          guarantees. Planned features may change or not ship.
+        </p>
+        <p>
+          You are responsible for the mail you send, the domains you verify, and compliance with
+          anti-spam and privacy law in your jurisdiction.
+        </p>
+        <p>
+          Managed plans shown on the pricing page are proposed and not purchasable; no payment is
+          taken through this site.
+        </p>
+        <p className="text-sm">
+          Last updated 2026-12-10. This page describes the early-access build and will be revised
+          before general availability.
+        </p>
       </div>
     </PublicPage>
   );

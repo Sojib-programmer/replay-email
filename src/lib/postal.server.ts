@@ -19,7 +19,9 @@ export type PostalResult =
   | { configured: true; ok: true; providerId: string | null }
   | { configured: true; ok: false; error: string };
 
-export function postalConfig(env: PostalEnv = process.env): { apiUrl: string; apiKey: string } | null {
+export function postalConfig(
+  env: PostalEnv = process.env,
+): { apiUrl: string; apiKey: string } | null {
   const apiUrl = env.POSTAL_API_URL?.trim().replace(/\/+$/, "");
   const apiKey = env.POSTAL_SERVER_API_KEY?.trim();
   if (!apiUrl || !apiKey) return null;
@@ -81,7 +83,11 @@ export async function sendViaPostal(
       signal: AbortSignal.timeout(15000),
     });
   } catch (error) {
-    return { configured: true, ok: false, error: `Postal unreachable: ${error instanceof Error ? error.message : String(error)}` };
+    return {
+      configured: true,
+      ok: false,
+      error: `Postal unreachable: ${error instanceof Error ? error.message : String(error)}`,
+    };
   }
 
   let payload: PostalResponse = {};
@@ -93,11 +99,13 @@ export async function sendViaPostal(
 
   // Postal returns HTTP 200 with status:"success" | "error" | "parameter-error".
   if (!response.ok || payload.status !== "success") {
-    const detail = payload.data?.message ?? payload.data?.code ?? payload.status ?? `HTTP ${response.status}`;
+    const detail =
+      payload.data?.message ?? payload.data?.code ?? payload.status ?? `HTTP ${response.status}`;
     return { configured: true, ok: false, error: `Postal rejected the email: ${detail}` };
   }
 
   const firstMessage = Object.values(payload.data?.messages ?? {})[0];
-  const providerId = payload.data?.message_id ?? (firstMessage?.id != null ? String(firstMessage.id) : null);
+  const providerId =
+    payload.data?.message_id ?? (firstMessage?.id != null ? String(firstMessage.id) : null);
   return { configured: true, ok: true, providerId };
 }

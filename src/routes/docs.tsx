@@ -6,7 +6,8 @@ import { seo } from "@/lib/seo";
 import { useOrigin } from "@/hooks/use-origin";
 import { MAX_RECIPIENTS } from "@/lib/email-api";
 
-const description = "Send your first email with the Replay API: authentication, request fields, errors and webhook signatures.";
+const description =
+  "Send your first email with the Replay API: authentication, request fields, errors and webhook signatures.";
 
 export const Route = createFileRoute("/docs")({
   head: () => seo("/docs", "Documentation — Replay.email", description),
@@ -14,7 +15,11 @@ export const Route = createFileRoute("/docs")({
 });
 
 const FIELDS = [
-  ["from", "string", 'Sender, "Name <you@yourdomain.com>" or a bare address. The domain must be verified.'],
+  [
+    "from",
+    "string",
+    'Sender, "Name <you@yourdomain.com>" or a bare address. The domain must be verified.',
+  ],
   ["to", "string | string[]", `One address or up to ${MAX_RECIPIENTS}.`],
   ["subject", "string", "Required."],
   ["html", "string", "HTML body. Provide html, text or both."],
@@ -90,16 +95,19 @@ export function isFromReplay(rawBody, headers, secret) {
 
         <Section title="Errors">
           <p className="text-sm text-muted-foreground">
-            Errors return JSON with a <code className="font-mono text-foreground">name</code> and a <code className="font-mono text-foreground">message</code>.
+            Errors return JSON with a <code className="font-mono text-foreground">name</code> and a{" "}
+            <code className="font-mono text-foreground">message</code>.
           </p>
           <DocTable head={["Status", "Name", "Meaning"]} rows={ERRORS} />
         </Section>
 
         <Section title="Webhooks">
           <p className="text-sm text-muted-foreground">
-            Each delivery is a POST with a <code className="font-mono text-foreground">replay-timestamp</code> header and a{" "}
-            <code className="font-mono text-foreground">replay-signature</code> header: the hex HMAC-SHA256 of{" "}
-            <code className="font-mono text-foreground">timestamp.body</code>, keyed with the endpoint's signing secret.
+            Each delivery is a POST with a{" "}
+            <code className="font-mono text-foreground">replay-timestamp</code> header and a{" "}
+            <code className="font-mono text-foreground">replay-signature</code> header: the hex
+            HMAC-SHA256 of <code className="font-mono text-foreground">timestamp.body</code>, keyed
+            with the endpoint's signing secret.
           </p>
           <CodeBlock code={event} title="email.queued" />
           <CodeBlock code={verify} title="verify.js" />
@@ -118,7 +126,13 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function DocTable({ head, rows }: { head: readonly string[]; rows: readonly (readonly string[])[] }) {
+function DocTable({
+  head,
+  rows,
+}: {
+  head: readonly string[];
+  rows: readonly (readonly string[])[];
+}) {
   return (
     <div className="overflow-x-auto rounded-lg border">
       <table className="w-full text-left text-sm">
@@ -135,7 +149,14 @@ function DocTable({ head, rows }: { head: readonly string[]; rows: readonly (rea
           {rows.map((row) => (
             <tr key={row[0]} className="border-b last:border-0">
               {row.map((cell, i) => (
-                <td key={i} className={i < 2 ? "px-4 py-2.5 font-mono text-xs whitespace-nowrap" : "px-4 py-2.5 text-muted-foreground"}>
+                <td
+                  key={i}
+                  className={
+                    i < 2
+                      ? "px-4 py-2.5 font-mono text-xs whitespace-nowrap"
+                      : "px-4 py-2.5 text-muted-foreground"
+                  }
+                >
                   {cell}
                 </td>
               ))}

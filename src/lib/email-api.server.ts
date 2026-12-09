@@ -1,6 +1,14 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-import { API_KEY_PREFIX, hashApiKey, isSenderAllowed, senderDomain, signWebhook, verificationRecord, type SendEmailInput } from "./email-api";
+import {
+  API_KEY_PREFIX,
+  hashApiKey,
+  isSenderAllowed,
+  senderDomain,
+  signWebhook,
+  verificationRecord,
+  type SendEmailInput,
+} from "./email-api";
 import { sendViaPostal } from "./postal.server";
 
 export type ApiCaller = { userId: string; keyId: string };
@@ -10,21 +18,43 @@ export async function authenticateApiKey(request: Request): Promise<ApiCaller | 
   const key = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
   if (!key.startsWith(API_KEY_PREFIX)) return null;
 
-  const { data } = await supabaseAdmin.from("api_keys").select("id, user_id").eq("key_hash", await hashApiKey(key)).maybeSingle();
+  const { data } = await supabaseAdmin
+    .from("api_keys")
+    .select("id, user_id")
+    .eq("key_hash", await hashApiKey(key))
+    .maybeSingle();
   if (!data) return null;
 
-  await supabaseAdmin.from("api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", data.id);
+  await supabaseAdmin
+    .from("api_keys")
+    .update({ last_used_at: new Date().toISOString() })
+    .eq("id", data.id);
   return { userId: data.user_id, keyId: data.id };
 }
 
-type AcceptResult = { ok: true; id: string; status: "queued" | "sent" | "failed" } | { ok: false; status: number; message: string };
+type AcceptResult =
+  | { ok: true; id: string; status: "queued" | "sent" | "failed" }
+  | { ok: false; status: number; message: string };
 
 export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Promise<AcceptResult> {
-  const { data: domains, error: domainError } = await supabaseAdmin.from("domains").select("name").eq("user_id", caller.userId).eq("status", "verified");
+  const { data: domains, error: domainError } = await supabaseAdmin
+    .from("domains")
+    .select("name")
+    .eq("user_id", caller.userId)
+    .eq("status", "verified");
   if (domainError) return { ok: false, status: 500, message: "Could not check sending domains" };
 
-  if (!isSenderAllowed(input.from, (domains ?? []).map((d) => d.name))) {
-    return { ok: false, status: 403, message: `The domain ${senderDomain(input.from) ?? ""} is not verified. Add and verify it under Domains.` };
+  if (
+    !isSenderAllowed(
+      input.from,
+      (domains ?? []).map((d) => d.name),
+    )
+  ) {
+    return {
+      ok: false,
+      status: 403,
+      message: `The domain ${senderDomain(input.from) ?? ""} is not verified. Add and verify it under Domains.`,
+    };
   }
 
   const { data, error } = await supabaseAdmin
@@ -43,14 +73,23 @@ export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Pro
     .single();
   if (error || !data) return { ok: false, status: 500, message: "Could not store the email" };
 
-  await dispatchWebhooks(caller.userId, "email.queued", { email_id: data.id, from: input.from, to: input.to, subject: input.subject, created_at: data.created_at });
+  await dispatchWebhooks(caller.userId, "email.queued", {
+    email_id: data.id,
+    from: input.from,
+    to: input.to,
+    subject: input.subject,
+    created_at: data.created_at,
+  });
 
   // Delivery step: Postal when configured; otherwise stays honestly queued.
   const delivery = await sendViaPostal(input);
   if (!delivery.configured) return { ok: true, id: data.id, status: "queued" };
 
   if (delivery.ok) {
-    await supabaseAdmin.from("emails").update({ status: "sent", provider_id: delivery.providerId, error: null }).eq("id", data.id);
+    await supabaseAdmin
+      .from("emails")
+      .update({ status: "sent", provider_id: delivery.providerId, error: null })
+      .eq("id", data.id);
     await dispatchWebhooks(caller.userId, "email.sent", {
       email_id: data.id,
       provider_id: delivery.providerId,
@@ -62,7 +101,10 @@ export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Pro
     return { ok: true, id: data.id, status: "sent" };
   }
 
-  await supabaseAdmin.from("emails").update({ status: "failed", error: delivery.error }).eq("id", data.id);
+  await supabaseAdmin
+    .from("emails")
+    .update({ status: "failed", error: delivery.error })
+    .eq("id", data.id);
   await dispatchWebhooks(caller.userId, "email.failed", {
     email_id: data.id,
     error: delivery.error,
@@ -75,7 +117,11 @@ export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Pro
 }
 
 async function dispatchWebhooks(userId: string, type: string, data: Record<string, unknown>) {
-  const { data: hooks } = await supabaseAdmin.from("webhooks").select("id, url, secret").eq("user_id", userId).contains("events", [type]);
+  const { data: hooks } = await supabaseAdmin
+    .from("webhooks")
+    .select("id, url, secret")
+    .eq("user_id", userId)
+    .contains("events", [type]);
   if (!hooks?.length) return;
 
   const timestamp = Math.floor(Date.now() / 1000);
@@ -100,7 +146,10 @@ async function dispatchWebhooks(userId: string, type: string, data: Record<strin
       } catch (error) {
         console.error(`Webhook ${hook.id} delivery failed`, error);
       }
-      await supabaseAdmin.from("webhooks").update({ last_delivery_status: status, last_delivery_at: new Date().toISOString() }).eq("id", hook.id);
+      await supabaseAdmin
+        .from("webhooks")
+        .update({ last_delivery_status: status, last_delivery_at: new Date().toISOString() })
+        .eq("id", hook.id);
     }),
   );
 }
@@ -108,11 +157,16 @@ async function dispatchWebhooks(userId: string, type: string, data: Record<strin
 /** Looks up the TXT record over DNS-over-HTTPS and checks it carries the account's token. */
 export async function domainHasVerificationRecord(domain: string, token: string): Promise<boolean> {
   const record = verificationRecord(domain, token);
-  const response = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(record.host)}&type=TXT`, {
-    headers: { accept: "application/dns-json" },
-    signal: AbortSignal.timeout(8000),
-  });
+  const response = await fetch(
+    `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(record.host)}&type=TXT`,
+    {
+      headers: { accept: "application/dns-json" },
+      signal: AbortSignal.timeout(8000),
+    },
+  );
   if (!response.ok) throw new Error(`DNS lookup failed [${response.status}]`);
   const payload = (await response.json()) as { Answer?: { data?: string }[] };
-  return (payload.Answer ?? []).some((answer) => (answer.data ?? "").replaceAll('"', "").trim() === record.value);
+  return (payload.Answer ?? []).some(
+    (answer) => (answer.data ?? "").replaceAll('"', "").trim() === record.value,
+  );
 }

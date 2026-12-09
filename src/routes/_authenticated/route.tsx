@@ -1,6 +1,20 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet, createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { Ban, BookOpen, ChevronsUpDown, CreditCard, Globe, KeyRound, LayoutDashboard, LayoutTemplate, LogOut, Mail, Settings, Users, Webhook } from "lucide-react";
+import {
+  Ban,
+  BookOpen,
+  ChevronsUpDown,
+  CreditCard,
+  Globe,
+  KeyRound,
+  LayoutDashboard,
+  LayoutTemplate,
+  LogOut,
+  Mail,
+  Settings,
+  Users,
+  Webhook,
+} from "lucide-react";
 
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
@@ -91,7 +105,9 @@ function DashboardLayout() {
           >
             <span className="min-w-0">
               <span className="block truncate font-medium">{userName} workspace</span>
-              <span className="block text-xs text-muted-foreground">Personal · workspaces planned</span>
+              <span className="block text-xs text-muted-foreground">
+                Personal · workspaces planned
+              </span>
             </span>
             <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
           </button>

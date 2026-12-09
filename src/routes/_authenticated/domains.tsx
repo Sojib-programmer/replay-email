@@ -26,10 +26,18 @@ function DomainsPage() {
   const [name, setName] = useState("");
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ["domains"] });
 
-  const { data: domains = [], isPending, isError, refetch } = useQuery({
+  const {
+    data: domains = [],
+    isPending,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["domains"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("domains").select("id, name, status, verification_token, created_at").order("created_at", { ascending: false });
+      const { data, error } = await supabase
+        .from("domains")
+        .select("id, name, status, verification_token, created_at")
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
@@ -49,7 +57,11 @@ function DomainsPage() {
     mutationFn: (id: string) => verify({ data: { id } }),
     onSuccess: (result) => {
       if (result.verified) toast.success("Domain verified");
-      else toast.error(("error" in result && result.error) || "Record not found yet. DNS changes can take a while to appear.");
+      else
+        toast.error(
+          ("error" in result && result.error) ||
+            "Record not found yet. DNS changes can take a while to appear.",
+        );
       refresh();
     },
     onError: () => toast.error("Could not check the domain"),
@@ -67,15 +79,25 @@ function DomainsPage() {
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     const parsed = domainNameSchema.safeParse(name);
-    if (!parsed.success) return void toast.error(parsed.error.issues[0]?.message ?? "Invalid domain");
+    if (!parsed.success)
+      return void toast.error(parsed.error.issues[0]?.message ?? "Invalid domain");
     addMutation.mutate(parsed.data);
   }
 
   return (
     <>
-      <PageHeader title="Domains" description="You can only send from domains you have proven you control." />
+      <PageHeader
+        title="Domains"
+        description="You can only send from domains you have proven you control."
+      />
       <form onSubmit={handleSubmit} className="mb-6 flex flex-wrap gap-2">
-        <Input aria-label="Domain name" value={name} onChange={(e) => setName(e.target.value)} placeholder="mail.example.com" className="max-w-xs font-mono" />
+        <Input
+          aria-label="Domain name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="mail.example.com"
+          className="max-w-xs font-mono"
+        />
         <Button type="submit" disabled={!name.trim() || addMutation.isPending}>
           Add domain
         </Button>
@@ -85,38 +107,63 @@ function DomainsPage() {
       ) : isError ? (
         <QueryError label="domains" onRetry={() => void refetch()} />
       ) : domains.length === 0 ? (
-        <EmptyState title="No domains yet">Add the domain you want in your From address, then publish the DNS record we give you.</EmptyState>
+        <EmptyState title="No domains yet">
+          Add the domain you want in your From address, then publish the DNS record we give you.
+        </EmptyState>
       ) : (
         <ul className="grid gap-4">
           {domains.map((domain) => {
             const record = verificationRecord(domain.name, domain.verification_token);
             const verified = domain.status === "verified";
             return (
-              <li key={domain.id} data-testid="domain-card" className="rounded-lg border bg-card p-5">
+              <li
+                key={domain.id}
+                data-testid="domain-card"
+                className="rounded-lg border bg-card p-5"
+              >
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                   <div className="flex min-w-0 items-center gap-3">
                     <span className="truncate font-mono text-sm font-medium">{domain.name}</span>
-                    <Badge variant={verified ? "default" : "secondary"}>{verified ? "Verified" : "Pending"}</Badge>
+                    <Badge variant={verified ? "default" : "secondary"}>
+                      {verified ? "Verified" : "Pending"}
+                    </Badge>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     {verified ? null : (
-                      <Button size="sm" variant="outline" disabled={verifyMutation.isPending} onClick={() => verifyMutation.mutate(domain.id)}>
-                        {verifyMutation.isPending && verifyMutation.variables === domain.id ? "Checking…" : "Verify"}
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={verifyMutation.isPending}
+                        onClick={() => verifyMutation.mutate(domain.id)}
+                      >
+                        {verifyMutation.isPending && verifyMutation.variables === domain.id
+                          ? "Checking…"
+                          : "Verify"}
                       </Button>
                     )}
-                    <Button variant="ghost" size="icon" aria-label={`Remove ${domain.name}`} onClick={() => deleteMutation.mutate(domain.id)}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Remove ${domain.name}`}
+                      onClick={() => deleteMutation.mutate(domain.id)}
+                    >
                       <Trash2 />
                     </Button>
                   </div>
                 </div>
                 {verified ? null : (
                   <div className="mt-4 grid gap-2 text-sm">
-                    <p className="text-muted-foreground">Add this TXT record at your DNS provider, then press Verify.</p>
+                    <p className="text-muted-foreground">
+                      Add this TXT record at your DNS provider, then press Verify.
+                    </p>
                     {[
                       { label: "Name", value: record.host },
                       { label: "Value", value: record.value },
                     ].map((row) => (
-                      <div key={row.label} className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md border bg-background px-3 py-1.5">
+                      <div
+                        key={row.label}
+                        className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md border bg-background px-3 py-1.5"
+                      >
                         <span className="text-xs text-muted-foreground">{row.label}</span>
                         <code className="font-mono text-xs break-all">{row.value}</code>
                         <CopyButton value={row.value} label={`Copy ${row.label.toLowerCase()}`} />

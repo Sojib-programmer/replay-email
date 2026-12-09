@@ -32,10 +32,18 @@ function WebhooksPage() {
   const [url, setUrl] = useState("");
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ["webhooks"] });
 
-  const { data: hooks = [], isPending, isError, refetch } = useQuery({
+  const {
+    data: hooks = [],
+    isPending,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["webhooks"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("webhooks").select("id, url, secret, events, last_delivery_status, last_delivery_at").order("created_at", { ascending: false });
+      const { data, error } = await supabase
+        .from("webhooks")
+        .select("id, url, secret, events, last_delivery_status, last_delivery_at")
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
@@ -68,9 +76,18 @@ function WebhooksPage() {
 
   return (
     <>
-      <PageHeader title="Webhooks" description="Replay posts a signed event to your endpoint when an email is queued." />
+      <PageHeader
+        title="Webhooks"
+        description="Replay posts a signed event to your endpoint when an email is queued."
+      />
       <form onSubmit={handleSubmit} className="mb-6 flex flex-wrap gap-2">
-        <Input aria-label="Endpoint URL" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://example.com/webhooks/replay" className="max-w-md font-mono" />
+        <Input
+          aria-label="Endpoint URL"
+          value={url}
+          onChange={(e) => setUrl(e.target.value)}
+          placeholder="https://example.com/webhooks/replay"
+          className="max-w-md font-mono"
+        />
         <Button type="submit" disabled={!url.trim() || createMutation.isPending}>
           Add webhook
         </Button>
@@ -87,7 +104,12 @@ function WebhooksPage() {
             <li key={hook.id} data-testid="webhook-card" className="rounded-lg border bg-card p-5">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                 <span className="truncate font-mono text-sm">{hook.url}</span>
-                <Button variant="ghost" size="icon" aria-label="Remove webhook" onClick={() => deleteMutation.mutate(hook.id)}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Remove webhook"
+                  onClick={() => deleteMutation.mutate(hook.id)}
+                >
                   <Trash2 />
                 </Button>
               </div>
@@ -99,7 +121,9 @@ function WebhooksPage() {
                 ))}
                 <span>
                   {deliveryLabel(hook.last_delivery_status)}
-                  {hook.last_delivery_at ? `, ${formatDistanceToNow(new Date(hook.last_delivery_at), { addSuffix: true })}` : ""}
+                  {hook.last_delivery_at
+                    ? `, ${formatDistanceToNow(new Date(hook.last_delivery_at), { addSuffix: true })}`
+                    : ""}
                 </span>
               </div>
               <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md border bg-background px-3 py-1.5">

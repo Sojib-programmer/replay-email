@@ -16,7 +16,10 @@ const input = sendEmailSchema.parse({
 const env = { POSTAL_API_URL: "https://postal.replay.email/", POSTAL_SERVER_API_KEY: "test-key" };
 
 function jsonResponse(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
 }
 
 describe("postal payload", () => {
@@ -34,8 +37,19 @@ describe("postal payload", () => {
   });
 
   it("omits empty optional fields", () => {
-    const minimal = sendEmailSchema.parse({ from: "a@acme.com", to: "b@example.com", subject: "S", text: "T" });
-    expect(buildPostalPayload(minimal)).toEqual({ to: ["b@example.com"], from: "a@acme.com", subject: "S", plain_body: "T", tag: "replay" });
+    const minimal = sendEmailSchema.parse({
+      from: "a@acme.com",
+      to: "b@example.com",
+      subject: "S",
+      text: "T",
+    });
+    expect(buildPostalPayload(minimal)).toEqual({
+      to: ["b@example.com"],
+      from: "a@acme.com",
+      subject: "S",
+      plain_body: "T",
+      tag: "replay",
+    });
   });
 });
 
@@ -44,15 +58,24 @@ describe("postal send", () => {
     const fetchFn = vi.fn();
     expect(isPostalConfigured({})).toBe(false);
     expect(isPostalConfigured({ POSTAL_API_URL: "https://postal.replay.email" })).toBe(false);
-    await expect(sendViaPostal(input, {}, fetchFn as never)).resolves.toEqual({ configured: false });
+    await expect(sendViaPostal(input, {}, fetchFn as never)).resolves.toEqual({
+      configured: false,
+    });
     expect(fetchFn).not.toHaveBeenCalled();
   });
 
   it("posts to /api/v1/send/message with the server API key and returns provider id", async () => {
     const fetchFn = vi.fn(async () =>
-      jsonResponse({ status: "success", data: { message_id: "msg-1", messages: { "ada@example.com": { id: 42, token: "t" } } } }),
+      jsonResponse({
+        status: "success",
+        data: { message_id: "msg-1", messages: { "ada@example.com": { id: 42, token: "t" } } },
+      }),
     );
-    await expect(sendViaPostal(input, env, fetchFn as never)).resolves.toEqual({ configured: true, ok: true, providerId: "msg-1" });
+    await expect(sendViaPostal(input, env, fetchFn as never)).resolves.toEqual({
+      configured: true,
+      ok: true,
+      providerId: "msg-1",
+    });
     const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://postal.replay.email/api/v1/send/message");
     expect((init.headers as Record<string, string>)["x-server-api-key"]).toBe("test-key");
@@ -60,7 +83,9 @@ describe("postal send", () => {
   });
 
   it("reports Postal error status as failure with its message", async () => {
-    const fetchFn = vi.fn(async () => jsonResponse({ status: "error", data: { code: "AccessDenied", message: "Invalid API key" } }));
+    const fetchFn = vi.fn(async () =>
+      jsonResponse({ status: "error", data: { code: "AccessDenied", message: "Invalid API key" } }),
+    );
     await expect(sendViaPostal(input, env, fetchFn as never)).resolves.toEqual({
       configured: true,
       ok: false,

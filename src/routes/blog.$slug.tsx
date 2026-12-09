@@ -11,7 +11,11 @@ export const Route = createFileRoute("/blog/$slug")({
   },
   head: ({ loaderData }) =>
     loaderData
-      ? seo(`/blog/${loaderData.post.slug}`, `${loaderData.post.title} — Replay.email`, loaderData.post.excerpt)
+      ? seo(
+          `/blog/${loaderData.post.slug}`,
+          `${loaderData.post.title} — Replay.email`,
+          loaderData.post.excerpt,
+        )
       : seo("/blog", "Blog — Replay.email", "Replay.email blog."),
   component: Page,
 });
@@ -24,10 +28,14 @@ function Page() {
         <h1 className="mt-2 text-4xl font-semibold text-balance">{post.title}</h1>
         <p className="mt-4 text-lg text-muted-foreground">{post.excerpt}</p>
         <div className="mt-8 grid gap-5 text-[15px] leading-relaxed text-muted-foreground">
-          {post.body.map((para) => <p key={para.slice(0, 24)}>{para}</p>)}
+          {post.body.map((para) => (
+            <p key={para.slice(0, 24)}>{para}</p>
+          ))}
         </div>
         <p className="mt-10 text-sm">
-          <Link to="/blog" className="text-primary underline-offset-4 hover:underline">Back to blog</Link>
+          <Link to="/blog" className="text-primary underline-offset-4 hover:underline">
+            Back to blog
+          </Link>
         </p>
       </article>
       <CtaBand />

@@ -33,7 +33,13 @@ export const sendEmailSchema = z
   .object({
     from: address,
     to: z
-      .union([address, z.array(address).min(1, "At least one recipient is required").max(MAX_RECIPIENTS, `At most ${MAX_RECIPIENTS} recipients per email`)])
+      .union([
+        address,
+        z
+          .array(address)
+          .min(1, "At least one recipient is required")
+          .max(MAX_RECIPIENTS, `At most ${MAX_RECIPIENTS} recipients per email`),
+      ])
       .transform((v) => (Array.isArray(v) ? v : [v])),
     cc: z.array(address).max(MAX_RECIPIENTS).optional(),
     bcc: z.array(address).max(MAX_RECIPIENTS).optional(),
@@ -42,7 +48,10 @@ export const sendEmailSchema = z
     html: z.string().max(500_000).optional(),
     text: z.string().max(500_000).optional(),
   })
-  .refine((d) => Boolean(d.html) || Boolean(d.text), { message: "Provide html or text", path: ["html"] });
+  .refine((d) => Boolean(d.html) || Boolean(d.text), {
+    message: "Provide html or text",
+    path: ["html"],
+  });
 
 export type SendEmailInput = z.infer<typeof sendEmailSchema>;
 
@@ -50,7 +59,10 @@ export const domainNameSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .regex(/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/, "Enter a domain like mail.example.com");
+  .regex(
+    /^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/,
+    "Enter a domain like mail.example.com",
+  );
 
 export const webhookUrlSchema = z
   .string()
@@ -61,7 +73,13 @@ export const webhookUrlSchema = z
       const url = new URL(v);
       const host = url.hostname;
       const literal = /^[\d.]+$/.test(host) || host.includes(":") || host.startsWith("[");
-      return url.protocol === "https:" && host.includes(".") && !literal && !host.endsWith(".local") && !host.endsWith(".internal");
+      return (
+        url.protocol === "https:" &&
+        host.includes(".") &&
+        !literal &&
+        !host.endsWith(".local") &&
+        !host.endsWith(".internal")
+      );
     } catch {
       return false;
     }
@@ -88,7 +106,19 @@ export async function hashApiKey(key: string): Promise<string> {
 }
 
 /** Signature for a webhook delivery: HMAC-SHA256 over `${timestamp}.${body}`, hex. */
-export async function signWebhook(secret: string, timestamp: number, body: string): Promise<string> {
-  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  return toHex(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${timestamp}.${body}`)));
+export async function signWebhook(
+  secret: string,
+  timestamp: number,
+  body: string,
+): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  return toHex(
+    await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${timestamp}.${body}`)),
+  );
 }

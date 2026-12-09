@@ -1,8 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { domainNameSchema, generateApiKey, hashApiKey, isSenderAllowed, sendEmailSchema, signWebhook, webhookUrlSchema } from "@/lib/email-api";
+import {
+  domainNameSchema,
+  generateApiKey,
+  hashApiKey,
+  isSenderAllowed,
+  sendEmailSchema,
+  signWebhook,
+  webhookUrlSchema,
+} from "@/lib/email-api";
 
-const base = { from: "Acme <hello@acme.com>", to: "user@example.com", subject: "Hi", text: "Hello" };
+const base = {
+  from: "Acme <hello@acme.com>",
+  to: "user@example.com",
+  subject: "Hi",
+  text: "Hello",
+};
 
 describe("send payload", () => {
   it("accepts a single recipient and normalises it to a list", () => {
@@ -59,7 +72,9 @@ describe("keys and signatures", () => {
 
   it("signs the timestamp and body with HMAC-SHA256", async () => {
     // Known answer for HMAC-SHA256("key", "1.body"), computed independently.
-    expect(await signWebhook("key", 1, "body")).toBe("91b5374b153842ad05b2c4eab9349b8321b14703165bd3fb8b034dfb8be98ae5");
+    expect(await signWebhook("key", 1, "body")).toBe(
+      "91b5374b153842ad05b2c4eab9349b8321b14703165bd3fb8b034dfb8be98ae5",
+    );
     expect(await signWebhook("key", 1, "body")).not.toBe(await signWebhook("key", 2, "body"));
     expect(await signWebhook("key", 1, "body")).not.toBe(await signWebhook("other", 1, "body"));
   });

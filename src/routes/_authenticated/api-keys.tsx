@@ -9,10 +9,24 @@ import { toast } from "sonner";
 import { CopyButton } from "@/components/code-block";
 import { EmptyState, PageHeader, QueryError } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { createApiKey } from "@/lib/dashboard.functions";
 
@@ -28,10 +42,18 @@ function ApiKeysPage() {
   const [name, setName] = useState("");
   const [newKey, setNewKey] = useState<string | null>(null);
 
-  const { data: keys = [], isPending, isError, refetch } = useQuery({
+  const {
+    data: keys = [],
+    isPending,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ["api-keys"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("api_keys").select("id, name, key_prefix, created_at, last_used_at").order("created_at", { ascending: false });
+      const { data, error } = await supabase
+        .from("api_keys")
+        .select("id, name, key_prefix, created_at, last_used_at")
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
@@ -103,13 +125,24 @@ function ApiKeysPage() {
               {keys.map((key) => (
                 <TableRow key={key.id}>
                   <TableCell className="font-medium">{key.name}</TableCell>
-                  <TableCell className="font-mono text-xs text-muted-foreground">{key.key_prefix}…</TableCell>
-                  <TableCell className="text-xs whitespace-nowrap text-muted-foreground">{format(new Date(key.created_at), "d MMM yyyy")}</TableCell>
+                  <TableCell className="font-mono text-xs text-muted-foreground">
+                    {key.key_prefix}…
+                  </TableCell>
                   <TableCell className="text-xs whitespace-nowrap text-muted-foreground">
-                    {key.last_used_at ? format(new Date(key.last_used_at), "d MMM yyyy, HH:mm") : "Never"}
+                    {format(new Date(key.created_at), "d MMM yyyy")}
+                  </TableCell>
+                  <TableCell className="text-xs whitespace-nowrap text-muted-foreground">
+                    {key.last_used_at
+                      ? format(new Date(key.last_used_at), "d MMM yyyy, HH:mm")
+                      : "Never"}
                   </TableCell>
                   <TableCell className="text-right">
-                    <Button variant="ghost" size="icon" aria-label={`Delete ${key.name}`} onClick={() => deleteMutation.mutate(key.id)}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Delete ${key.name}`}
+                      onClick={() => deleteMutation.mutate(key.id)}
+                    >
                       <Trash2 />
                     </Button>
                   </TableCell>
@@ -126,10 +159,15 @@ function ApiKeysPage() {
             <>
               <DialogHeader>
                 <DialogTitle>Copy your API key</DialogTitle>
-                <DialogDescription>This is the only time the full key is shown. Store it somewhere safe.</DialogDescription>
+                <DialogDescription>
+                  This is the only time the full key is shown. Store it somewhere safe.
+                </DialogDescription>
               </DialogHeader>
               <div className="flex items-center gap-2 rounded-md border bg-card px-3 py-2">
-                <code data-testid="new-api-key" className="min-w-0 flex-1 font-mono text-xs break-all">
+                <code
+                  data-testid="new-api-key"
+                  className="min-w-0 flex-1 font-mono text-xs break-all"
+                >
                   {newKey}
                 </code>
                 <CopyButton value={newKey} label="Copy API key" />
@@ -146,7 +184,14 @@ function ApiKeysPage() {
               </DialogHeader>
               <div className="grid gap-2">
                 <Label htmlFor="key-name">Name</Label>
-                <Input id="key-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Production" maxLength={60} autoFocus />
+                <Input
+                  id="key-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Production"
+                  maxLength={60}
+                  autoFocus
+                />
               </div>
               <DialogFooter>
                 <Button type="submit" disabled={!name.trim() || createMutation.isPending}>

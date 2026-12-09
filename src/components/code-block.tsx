@@ -22,7 +22,15 @@ export function CopyButton({ value, label = "Copy" }: { value: string; label?: s
   );
 }
 
-export function CodeBlock({ code, title, className }: { code: string; title?: string; className?: string }) {
+export function CodeBlock({
+  code,
+  title,
+  className,
+}: {
+  code: string;
+  title?: string;
+  className?: string;
+}) {
   return (
     <div className={cn("overflow-hidden rounded-lg border bg-card", className)}>
       <div className="flex items-center justify-between border-b px-4 py-1.5">

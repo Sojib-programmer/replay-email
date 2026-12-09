@@ -36,7 +36,12 @@ export const Route = createFileRoute("/")({
           operatingSystem: "Self-hosted",
           url: SITE,
           description,
-          offers: { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/PreOrder" },
+          offers: {
+            "@type": "Offer",
+            price: "0",
+            priceCurrency: "USD",
+            availability: "https://schema.org/PreOrder",
+          },
         }),
       },
       {
@@ -57,18 +62,64 @@ export const Route = createFileRoute("/")({
 });
 
 const FEATURES = [
-  { icon: <Mail className="size-5" />, title: "HTTP API", body: "One endpoint to send email, authenticated by API key, with a verified-domain sender rule." },
-  { icon: <Server className="size-5" />, title: "SMTP submission", body: "Send from existing apps over SMTP credentials, alongside the HTTP API.", planned: true },
-  { icon: <Layers className="size-5" />, title: "Self-hosted architecture", body: "Run the app, database and mail engine on infrastructure you control. Open-source release planned.", planned: true },
-  { icon: <Activity className="size-5" />, title: "Queue and delivery processing", body: "Accepted mail is stored, queued and handed to the delivery engine; Postal connection is in progress.", planned: true },
-  { icon: <ScrollText className="size-5" />, title: "Email activity and observability", body: "A searchable log of every accepted email: sender, recipients, subject, body and status." },
-  { icon: <RotateCcw className="size-5" />, title: "Message replay and recovery", body: "Inspect a stored message and replay it after a failure instead of losing it.", planned: true },
-  { icon: <KeyRound className="size-5" />, title: "API keys", body: "Create a key per environment. Keys are shown once and stored only as a hash." },
-  { icon: <Globe className="size-5" />, title: "Verified domains", body: "Prove a domain is yours with one TXT record before anything can be sent from it." },
-  { icon: <Webhook className="size-5" />, title: "Signed webhooks", body: "Every event is signed with HMAC-SHA256 so your endpoint can trust the sender." },
+  {
+    icon: <Mail className="size-5" />,
+    title: "HTTP API",
+    body: "One endpoint to send email, authenticated by API key, with a verified-domain sender rule.",
+  },
+  {
+    icon: <Server className="size-5" />,
+    title: "SMTP submission",
+    body: "Send from existing apps over SMTP credentials, alongside the HTTP API.",
+    planned: true,
+  },
+  {
+    icon: <Layers className="size-5" />,
+    title: "Self-hosted architecture",
+    body: "Run the app, database and mail engine on infrastructure you control. Open-source release planned.",
+    planned: true,
+  },
+  {
+    icon: <Activity className="size-5" />,
+    title: "Queue and delivery processing",
+    body: "Accepted mail is stored, queued and handed to the delivery engine; Postal connection is in progress.",
+    planned: true,
+  },
+  {
+    icon: <ScrollText className="size-5" />,
+    title: "Email activity and observability",
+    body: "A searchable log of every accepted email: sender, recipients, subject, body and status.",
+  },
+  {
+    icon: <RotateCcw className="size-5" />,
+    title: "Message replay and recovery",
+    body: "Inspect a stored message and replay it after a failure instead of losing it.",
+    planned: true,
+  },
+  {
+    icon: <KeyRound className="size-5" />,
+    title: "API keys",
+    body: "Create a key per environment. Keys are shown once and stored only as a hash.",
+  },
+  {
+    icon: <Globe className="size-5" />,
+    title: "Verified domains",
+    body: "Prove a domain is yours with one TXT record before anything can be sent from it.",
+  },
+  {
+    icon: <Webhook className="size-5" />,
+    title: "Signed webhooks",
+    body: "Every event is signed with HMAC-SHA256 so your endpoint can trust the sender.",
+  },
 ];
 
-const ARCH = ["Your app", "Replay HTTP API", "Queue + email log", "Postal (self-hosted)", "Recipient inbox"];
+const ARCH = [
+  "Your app",
+  "Replay HTTP API",
+  "Queue + email log",
+  "Postal (self-hosted)",
+  "Recipient inbox",
+];
 
 function Index() {
   const origin = useOrigin();
@@ -134,7 +185,12 @@ function Index() {
               <span className="flex-1 rounded-xl border bg-card px-4 py-3 text-center text-sm font-medium shadow-[0_1px_2px_rgba(16,27,56,0.04)]">
                 {step}
               </span>
-              {i < ARCH.length - 1 ? <ArrowRight aria-hidden className="size-4 shrink-0 rotate-90 text-primary md:rotate-0" /> : null}
+              {i < ARCH.length - 1 ? (
+                <ArrowRight
+                  aria-hidden
+                  className="size-4 shrink-0 rotate-90 text-primary md:rotate-0"
+                />
+              ) : null}
             </li>
           ))}
         </ol>
@@ -155,10 +211,16 @@ function Index() {
         </p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PLANS.map((p, i) => (
-            <article key={p.name} className={i === 1 ? "gradient-border rounded-xl p-5" : "rounded-xl border bg-card p-5"}>
+            <article
+              key={p.name}
+              className={
+                i === 1 ? "gradient-border rounded-xl p-5" : "rounded-xl border bg-card p-5"
+              }
+            >
               <h3 className="font-semibold">{p.name}</h3>
               <p className="mt-2 text-3xl font-semibold">
-                {p.price} <span className="text-sm font-normal text-muted-foreground">{p.period}</span>
+                {p.price}{" "}
+                <span className="text-sm font-normal text-muted-foreground">{p.period}</span>
               </p>
               <Button asChild variant="outline" className="mt-4 w-full">
                 <Link to="/early-access">{p.cta}</Link>
