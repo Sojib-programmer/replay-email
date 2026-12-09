@@ -1,23 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { CodeBlock } from "@/components/code-block";
-import { SiteHeader } from "@/components/site-header";
+import { PublicPage } from "@/components/public-layout";
+import { seo } from "@/lib/seo";
 import { useOrigin } from "@/hooks/use-origin";
 import { MAX_RECIPIENTS } from "@/lib/email-api";
 
 const description = "Send your first email with the Replay API: authentication, request fields, errors and webhook signatures.";
 
 export const Route = createFileRoute("/docs")({
-  head: () => ({
-    meta: [
-      { title: "Documentation — Replay" },
-      { name: "description", content: description },
-      { property: "og:title", content: "Documentation — Replay" },
-      { property: "og:description", content: description },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => seo("/docs", "Documentation — Replay.email", description),
   component: DocsPage,
 });
 
@@ -74,9 +66,8 @@ export function isFromReplay(rawBody, headers, secret) {
 }`;
 
   return (
-    <div className="min-h-screen">
-      <SiteHeader />
-      <main className="mx-auto max-w-3xl px-5 pb-24">
+    <PublicPage>
+      <div className="pb-24">
         <h1 className="pt-10 text-4xl font-semibold">Documentation</h1>
         <p className="mt-3 text-muted-foreground">{description}</p>
 
@@ -113,8 +104,8 @@ export function isFromReplay(rawBody, headers, secret) {
           <CodeBlock code={event} title="email.queued" />
           <CodeBlock code={verify} title="verify.js" />
         </Section>
-      </main>
-    </div>
+      </div>
+    </PublicPage>
   );
 }
 

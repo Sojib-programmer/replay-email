@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet, createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { BookOpen, Globe, KeyRound, LogOut, Mail, Settings, Webhook } from "lucide-react";
+import { Ban, BookOpen, ChevronsUpDown, CreditCard, Globe, KeyRound, LayoutDashboard, LayoutTemplate, LogOut, Mail, Settings, Users, Webhook } from "lucide-react";
 
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { providerLabel } from "@/lib/provider-label";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
+  head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth" });
@@ -28,12 +29,17 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 const NAV = [
-  { to: "/emails", label: "Emails", icon: Mail },
-  { to: "/api-keys", label: "API keys", icon: KeyRound },
+  { to: "/overview", label: "Overview", icon: LayoutDashboard },
+  { to: "/emails", label: "Email activity", icon: Mail },
+  { to: "/templates", label: "Templates", icon: LayoutTemplate },
   { to: "/domains", label: "Domains", icon: Globe },
+  { to: "/api-keys", label: "API keys", icon: KeyRound },
   { to: "/webhooks", label: "Webhooks", icon: Webhook },
+  { to: "/suppressions", label: "Suppressions", icon: Ban },
+  { to: "/settings", label: "General settings", icon: Settings },
+  { to: "/team", label: "Team members", icon: Users },
+  { to: "/billing", label: "Billing (coming soon)", icon: CreditCard },
   { to: "/docs", label: "Docs", icon: BookOpen },
-  { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 const navItem =
@@ -75,6 +81,20 @@ function DashboardLayout() {
             <Logo />
           </Link>
           <div className="md:hidden">{userBlock}</div>
+        </div>
+        <div className="px-3 pb-3">
+          <button
+            type="button"
+            disabled
+            title="Workspaces are planned; this is your personal workspace"
+            className="flex w-full items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2 text-left text-sm opacity-80"
+          >
+            <span className="min-w-0">
+              <span className="block truncate font-medium">{userName} workspace</span>
+              <span className="block text-xs text-muted-foreground">Personal · workspaces planned</span>
+            </span>
+            <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
+          </button>
         </div>
         <nav
           aria-label="Dashboard"

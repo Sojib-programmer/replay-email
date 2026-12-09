@@ -10,13 +10,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { deliveryStatus } from "@/lib/dashboard.functions";
 
-export const Route = createFileRoute("/_authenticated/emails")({
-  head: () => ({ meta: [{ title: "Emails — Replay" }, { name: "robots", content: "noindex" }] }),
+export const Route = createFileRoute("/_authenticated/emails/")({
+  head: () => ({ meta: [{ title: "Email activity — Replay" }, { name: "robots", content: "noindex" }] }),
   component: EmailsPage,
 });
 
 function EmailsPage() {
   const [openId, setOpenId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("all");
   const { data: emails = [], isPending, isError, refetch } = useQuery({
     queryKey: ["emails"],
     queryFn: async () => {
@@ -30,11 +32,19 @@ function EmailsPage() {
     },
   });
   const open = emails.find((e) => e.id === openId);
+  const visible = emails.filter(
+    (e) =>
+      (status === "all" || e.status === status) &&
+      (query === "" ||
+        e.subject.toLowerCase().includes(query.toLowerCase()) ||
+        e.to_addresses.join(" ").toLowerCase().includes(query.toLowerCase()) ||
+        e.from_address.toLowerCase().includes(query.toLowerCase())),
+  );
   const { data: delivery } = useQuery({ queryKey: ["delivery-status"], queryFn: () => deliveryStatus() });
 
   return (
     <>
-      <PageHeader title="Emails" description="The latest 100 emails accepted by the API." />
+      <PageHeader title="Email activity" description="The latest 100 emails accepted by the API. Select a message for detail." />
       {delivery && !delivery.configured ? (
         <div className="mb-6 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
           <span className="font-medium text-warning">Delivery is not connected yet.</span>{" "}
@@ -56,7 +66,31 @@ function EmailsPage() {
           to send your first email.
         </EmptyState>
       ) : (
-        <div className="rounded-lg border">
+        <>
+        <div className="mb-4 flex flex-wrap gap-2">
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search recipient, sender or subject"
+            aria-label="Search emails"
+            className="h-9 min-w-56 flex-1 rounded-md border bg-card px-3 text-sm"
+          />
+          <select
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            aria-label="Filter by status"
+            className="h-9 rounded-md border bg-card px-2 text-sm capitalize"
+          >
+            <option value="all">All statuses</option>
+            {[...new Set(emails.map((e) => e.status))].map((s) => (
+              <option key={s} value={s} className="capitalize">{s}</option>
+            ))}
+          </select>
+        </div>
+        {visible.length === 0 ? (
+          <EmptyState title="No matching emails">Try a different search or status filter.</EmptyState>
+        ) : (
+        <div className="rounded-lg border bg-card">
           <Table>
             <TableHeader>
               <TableRow>
@@ -67,7 +101,7 @@ function EmailsPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {emails.map((email) => (
+              {visible.map((email) => (
                 <TableRow key={email.id} className="cursor-pointer" onClick={() => setOpenId(email.id)}>
                   <TableCell className="max-w-56 truncate font-mono text-xs">
                     {email.to_addresses[0]}
@@ -87,6 +121,8 @@ function EmailsPage() {
             </TableBody>
           </Table>
         </div>
+        )}
+        </>
       )}
       <Sheet open={Boolean(open)} onOpenChange={(next) => !next && setOpenId(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
@@ -104,10 +140,15 @@ function EmailsPage() {
                 <dt className="text-muted-foreground">Status</dt>
                 <dd className="capitalize">{open.status}</dd>
               </dl>
+              <div className="px-4">
+                <Link to="/emails/$id" params={{ id: open.id }} className="text-sm text-primary underline-offset-4 hover:underline">
+                  Open message detail
+                </Link>
+              </div>
               <div className="px-4 pb-6">
                 {open.html ? (
                   // Customer HTML is untrusted: an empty sandbox blocks scripts, forms and navigation.
-                  <iframe title="Email preview" sandbox="" srcDoc={open.html} className="h-96 w-full rounded-md border bg-foreground" />
+                  <iframe title="Email preview" sandbox="" srcDoc={open.html} className="h-96 w-full rounded-md border bg-white" />
                 ) : (
                   <pre className="rounded-md border bg-card p-4 font-mono text-xs whitespace-pre-wrap">{open.text_body}</pre>
                 )}
