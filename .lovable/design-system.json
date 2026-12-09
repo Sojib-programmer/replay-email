@@ -1,0 +1,543 @@
+{
+  "meta": {
+    "name": "Replay Email",
+    "package": "@ws-68942b27c36f942985fb/33e62434-b057-492e-83a7-406eaa3f9331",
+    "version": "1.0.0",
+    "framework": "react",
+    "css_framework": "tailwind",
+    "starter_template": "custom_design_system_tailwind",
+    "theme_files": [
+      "src/styles.css"
+    ],
+    "source_type": "local",
+    "source_manifest": {
+      "#enrichment": "ecfd2f0702854141366cf0d60e80168fa912c26606d6bb6ac8d93bdbaa295734",
+      ".gitignore": "6d9e901a692b46a83707c245fb03bc91",
+      ".lovable/project.json": "0da9fa3cb3fd7e5bd4e7ab4a8e280f50",
+      ".prettierignore": "7279a476f196a2da5f7edd18db568dc6",
+      ".prettierrc": "185ef0234746ab738ac1ab6cec5e2bd9",
+      "AGENTS.md": "445c3a3615b9e1cb53eef64a97494c90",
+      "README.md": "ffa5ce64cfbc3882d0c54ac2c4267cd2",
+      "bunfig.toml": "02c11aa7752f7340eb381baf51963668",
+      "components.json": "30d3d035361ce807021f5c54620962e9",
+      "docs/postal-self-host.md": "5e7cef284fddedf404461e789f9973fd",
+      "docs/wp-000-baseline.md": "b7327624b4f30008f4571c902ef4e7d1",
+      "drizzle.config.ts": "011f5bf89dcf3d5f2257ad47bad2245b",
+      "drizzle/migrations/0000_create_api_keys_and_emails.sql": "178be68342d8364228a9bf4fc36ddda5",
+      "drizzle/migrations/0001_create_domains_and_webhooks.sql": "4d10c5454561b3a3ca7433b6a11a446a",
+      "drizzle/migrations/0002_add_email_delivery_result.sql": "5b359f44132ec7efdaf19ab23ecd7597",
+      "drizzle/migrations/meta/0000_snapshot.json": "63ac5c20a9112d2496bc1ae2030c6337",
+      "drizzle/migrations/meta/0001_snapshot.json": "e9100eafa5a706c035db7fd474cf399c",
+      "drizzle/migrations/meta/0002_snapshot.json": "06a57ec2c99c9a0704129a1385eaca73",
+      "drizzle/migrations/meta/_journal.json": "ec256593f99769c0da2d736e143b74f9",
+      "drizzle/schema.ts": "a60267d05d7dd11572f02686241f37c6",
+      "eslint.config.js": "653b9933038bf5dcf6fcfd0889774f99",
+      "package.json": "79b9244e4904d1ac31257653b64199d5",
+      "public/apple-touch-icon.png": "41bb1d4b74416bb57c79e2c8c3225b70",
+      "public/favicon-32.png": "bbe5c050959cd172d7c5031330859d16",
+      "public/favicon.svg": "7850ccf3cb612e05c0ee3ec8a5f4c623",
+      "public/icon-192.png": "bf146be69a102ddd9efa7e6778f3bc45",
+      "public/icon-512.png": "a014896d20f2601f7f4fc9a776c0b32b",
+      "public/logo.png": "a014896d20f2601f7f4fc9a776c0b32b",
+      "public/og-image.png": "ea6b3ad8b8f26dcd09f5ab3352d0bd94",
+      "public/robots.txt": "9fad36bbfb81af8d44bbfb4dec1e0023",
+      "public/sitemap.xml": "27d512c98e5310a552fbf17117568489",
+      "roadmap.md": "80d6f387557387c17c9c738dbd9e7b16",
+      "src/components/code-block.tsx": "9f255e985247e39088c0250f036ee746",
+      "src/components/logo.tsx": "160571a46065a1accd2aa1c293112bb8",
+      "src/components/page-header.tsx": "df41806af73e8d777c8aada4d43fafbe",
+      "src/components/public-layout.tsx": "a53fd4e3f0c83378fd5410d23ba43dd8",
+      "src/components/site-header.tsx": "2d5b99c1dd9c5083474fa8eaefb727d5",
+      "src/components/ui/accordion.tsx": "55f9dda62b4e3913c9b23e5015a86aef",
+      "src/components/ui/alert-dialog.tsx": "96350e949e9b7b674545430a410ab89c",
+      "src/components/ui/alert.tsx": "f993d7e96b1e25ce50e68ed97e11d2a8",
+      "src/components/ui/aspect-ratio.tsx": "c5c364545e1b25a94e9e752cd67ad048",
+      "src/components/ui/avatar.tsx": "72989cd32f72c4122802540ef32525a5",
+      "src/components/ui/badge.tsx": "0cf97e1272fc155b29284588673b0b1d",
+      "src/components/ui/breadcrumb.tsx": "bb9ac254f12662b20d5d50b84308bf3a",
+      "src/components/ui/button.tsx": "b124109db7df4f644c008a75f0c72e1a",
+      "src/components/ui/calendar.tsx": "d849cc610e2683271f3f1c47d093cf30",
+      "src/components/ui/card.tsx": "d6c48ea36221b9cdc3576d305d12d5d5",
+      "src/components/ui/carousel.tsx": "e324c68ae00cd5aed49317638abd429a",
+      "src/components/ui/chart.tsx": "6a3baf94f2e89f1f97d4d7a28f3622d2",
+      "src/components/ui/checkbox.tsx": "9aea6215f911f14c08fab21458b0337a",
+      "src/components/ui/collapsible.tsx": "767631bbc344945c236f185f4078d71d",
+      "src/components/ui/command.tsx": "c42a6ac896b5860f42f8298037765116",
+      "src/components/ui/context-menu.tsx": "a692df58406b9aa71aff121f68d96599",
+      "src/components/ui/dialog.tsx": "ec895c0bf1b53d1b8e76c9cc1bf0e81e",
+      "src/components/ui/drawer.tsx": "8be333e8fd8e42576b1b5f72f07f4337",
+      "src/components/ui/dropdown-menu.tsx": "3c286e93b89b08f550f8f432af80b47d",
+      "src/components/ui/form.tsx": "1b0aa6302b9017ea2a1307c22a1d2983",
+      "src/components/ui/hover-card.tsx": "1442794c5ca2a78d69e4e613b315ed3d",
+      "src/components/ui/input-otp.tsx": "65625f2f1c4d731a760aeed7b54459d1",
+      "src/components/ui/input.tsx": "48594908b8c13d54b2cf7e92685e8c56",
+      "src/components/ui/label.tsx": "7e35df4ca8edd0835efd97ca7937ef92",
+      "src/components/ui/menubar.tsx": "74a363e7d773316636fb24360615cfde",
+      "src/components/ui/navigation-menu.tsx": "d2952eadfd7445701d8d3f478dc182bc",
+      "src/components/ui/pagination.tsx": "fac6cdbb4bbf78b273d85cd36d6cbb49",
+      "src/components/ui/popover.tsx": "f18aa1da2144f25ee60795c539c51bcd",
+      "src/components/ui/progress.tsx": "42e52a336a1d6d478faf5dd91d65716b",
+      "src/components/ui/radio-group.tsx": "c7c3c06262a289b0e30456aa3ff67818",
+      "src/components/ui/resizable.tsx": "d0ae9b14ae44c958026a0ed9e82d274b",
+      "src/components/ui/scroll-area.tsx": "87b65d3eb26f2b02ff35a7acea585ba5",
+      "src/components/ui/select.tsx": "f4f95962bfb3a6205569a07a0e20910c",
+      "src/components/ui/separator.tsx": "433d163c4ffa00b59398a0c293198b5e",
+      "src/components/ui/sheet.tsx": "8dfbd53d3a4ae284822f42a1b3e64a00",
+      "src/components/ui/sidebar.tsx": "94beaf664df9c3474a2be5f737615dc5",
+      "src/components/ui/skeleton.tsx": "41b182e6e2fc3805960d41e767d4a972",
+      "src/components/ui/slider.tsx": "28f204588846892836d194dcd14b5ae7",
+      "src/components/ui/sonner.tsx": "97f59f60be3413196d095fcbf7383216",
+      "src/components/ui/switch.tsx": "49262f9379e7e03ed93709f4ca4f91e7",
+      "src/components/ui/table.tsx": "7cc889989d53894b659903c73aded96e",
+      "src/components/ui/tabs.tsx": "0aa7741370aa05096f0c7ca7bcd1d4af",
+      "src/components/ui/textarea.tsx": "e11631dbcf0c4928c6f9f3360b2d103b",
+      "src/components/ui/toggle-group.tsx": "ac26383acf721d116ca8e3ab5c5355d5",
+      "src/components/ui/toggle.tsx": "1033d783f674b408dd3d1e15a637c07b",
+      "src/components/ui/tooltip.tsx": "67d71db5a1ab935695d1def497f5b8a6",
+      "src/hooks/use-mobile.tsx": "c0a0bdd4638c391a1dd06ac82074e60b",
+      "src/hooks/use-origin.ts": "c95b74ac44bd0956a8b8e0c771404c28",
+      "src/integrations/lovable/index.ts": "e9cf6e6968dd0392b2222ee0745ecece",
+      "src/integrations/supabase/auth-attacher.ts": "dad043cda134d909e52de0346c16625e",
+      "src/integrations/supabase/auth-middleware.ts": "eabaf8c8ba32205717921ce5f255185e",
+      "src/integrations/supabase/client.server.ts": "23f838ab7633e0a97e695f3c500d91aa",
+      "src/integrations/supabase/client.ts": "a34fff98ffd5501f65a07e0b1fb5b283",
+      "src/integrations/supabase/cron-auth.ts": "6c04781ff98ada5977945fae55d39385",
+      "src/integrations/supabase/previewAuthStorage.ts": "14e7234aeffdd3cac17355f3f4c34dd3",
+      "src/integrations/supabase/types.ts": "95c4fa95f8fff2dc41493bbf026f3986",
+      "src/lib/dashboard.functions.ts": "db48192c903fd932cc783104d6745239",
+      "src/lib/dashboard.server.ts": "41a2be6f290161d4773334830678a8b2",
+      "src/lib/email-api.server.ts": "3e822b54dd9ad425ec1db7aa2962385c",
+      "src/lib/email-api.ts": "98a1b0b279f90ea95b293a5124c265fd",
+      "src/lib/error-capture.ts": "f630d9686a9a989170f22eff4de7b30d",
+      "src/lib/error-page.ts": "8da0ddd7569bac2676b9a5c8edff8a36",
+      "src/lib/lovable-error-reporting.ts": "920280997099588d609de792663bcbf0",
+      "src/lib/postal.server.ts": "ea6a0cc75d0a06c9e30d2c0e3bfdfac1",
+      "src/lib/provider-label.ts": "819aa44c8cfb90f36de912df1b96ebd5",
+      "src/lib/seo.ts": "b7b1b5c24aedf676d1cc14bb5bba9742",
+      "src/lib/site-content.ts": "cebc7c12eab567987555b655db6acfc8",
+      "src/lib/utils.ts": "d9837f38cc05303254571985e3164050",
+      "src/routeTree.gen.ts": "1cce7088a9192c16477f1bf666c37a2c",
+      "src/router.tsx": "d448cb947dcf9afe7d0cf849cd6ad7f0",
+      "src/routes/README.md": "b3a2f259b66fd1a11f54b6d5ac83bf57",
+      "src/routes/__root.tsx": "e8efd2c696f198e595754463c59d7c06",
+      "src/routes/_authenticated/api-keys.tsx": "6b2eb4d25534b864533ce7f0929ff99f",
+      "src/routes/_authenticated/billing.tsx": "4b2aebc0315385fe26841a770652d0b3",
+      "src/routes/_authenticated/domains.tsx": "b97f8c79edc80c13ce9ef2a934240d88",
+      "src/routes/_authenticated/emails.$id.tsx": "c8785ff0b1561b76300e1d952fb2ee70",
+      "src/routes/_authenticated/emails.index.tsx": "6471c8cca5a214a2462ccaed3cc7e44d",
+      "src/routes/_authenticated/overview.tsx": "cedb4b756cb06d4a6e74b2cc9f2b6996",
+      "src/routes/_authenticated/route.tsx": "cd8449ebfe2b265040dec21033ee17f7",
+      "src/routes/_authenticated/settings.tsx": "d25e57ae383374bc2a7385a3f6922f3c",
+      "src/routes/_authenticated/suppressions.tsx": "87751eac1c18b65b71831642618471be",
+      "src/routes/_authenticated/team.tsx": "0f62094b659e15a8b253d1a4202ce14e",
+      "src/routes/_authenticated/templates.tsx": "bbf64e6e6723eee7dfea613cb02b2c4d",
+      "src/routes/_authenticated/webhooks.tsx": "9af52c96f34460bc4558bf3b97282161",
+      "src/routes/about.tsx": "f2b909efc535eb07d826b3d225cb4877",
+      "src/routes/api/public/emails/$id.ts": "6bc132d45322eb43b21ade401021e2c0",
+      "src/routes/api/public/emails/index.ts": "fe0030f21a66ea091bd0bd44ead3aabb",
+      "src/routes/auth.tsx": "3376655311e2d23f65e3d6c894152fa8",
+      "src/routes/blog.$slug.tsx": "40a0d1325dedb58cad93d7e93c611022",
+      "src/routes/blog.index.tsx": "643d01466f93a093685a719d9904b52b",
+      "src/routes/changelog.tsx": "162b43d7fb9aafb4943da06625e0e06d",
+      "src/routes/docs.tsx": "ac20f5ce66020ae22f522561c40849af",
+      "src/routes/early-access.tsx": "d9c75a27b78f843a408a485e61486955",
+      "src/routes/faq.tsx": "9c9b665bd33cc6f016a210d6096c657d",
+      "src/routes/features.tsx": "fc9f2b1a564723b8f36d8a5398f35716",
+      "src/routes/how-it-works.tsx": "fe4e9934ba6aed39314fd1318308bc4b",
+      "src/routes/index.tsx": "d8be3a5ddaf8ea210ed8e2a384ff7d05",
+      "src/routes/pricing.tsx": "d6f83bb778a4fe53c6c282cf2ec77402",
+      "src/routes/privacy.tsx": "4d1433563d40be8414765f9f7ffb1426",
+      "src/routes/product.tsx": "ca8f4b9a688e666c31d136e741035008",
+      "src/routes/roadmap.tsx": "8b2ec60b06b5c439913efcec0f128b7d",
+      "src/routes/security.tsx": "7dd44febee3e82e91bcbf5b7c5aa3527",
+      "src/routes/self-hosting.tsx": "89daa721c99494dcf28562f623eb8858",
+      "src/routes/terms.tsx": "abbc57c98dc762f2a788058cc6a3b89c",
+      "src/server.ts": "91c9b724fb9ad417dc7702ca0fb39157",
+      "src/start.ts": "376e3ef31dcaf46ebf76439f89a0ea0d",
+      "src/styles.css": "9400f682272a2bd0f35efeed1a269103",
+      "src/test/app-routing.test.tsx": "dda0393c89450a1e5b7874b424dca80d",
+      "src/test/email-api.test.ts": "4aa82f05c719cdd511e7f9ecd33f6ec7",
+      "src/test/postal.test.ts": "100713bb03598c6e70c220a0ec4fabc3",
+      "src/test/setup.ts": "ef5807c07db57482ab718e40246688a2",
+      "supabase/config.toml": "016fb15f974959212d63a1a261295f05",
+      "tsconfig.json": "3d34aff71739a382bec105bad1c6948f",
+      "vite.config.ts": "180b60beec140d99f0bb7ed91fbaa4b4",
+      "vitest.config.ts": "cdf9aff9538e6bc3eb92842264b030a9"
+    },
+    "pipeline_version": 8
+  },
+  "tokens": {
+    "color": [
+      {
+        "name": "--background",
+        "raw": "oklch(0.984 0.003 247.858)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--foreground",
+        "raw": "oklch(0.21 0.034 264.665)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--card",
+        "raw": "oklch(1 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--card-foreground",
+        "raw": "oklch(0.21 0.034 264.665)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--popover",
+        "raw": "oklch(1 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--popover-foreground",
+        "raw": "oklch(0.21 0.034 264.665)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--primary",
+        "raw": "oklch(0.58 0.24 277)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--primary-foreground",
+        "raw": "oklch(1 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--secondary",
+        "raw": "oklch(0.95 0.02 277)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--secondary-foreground",
+        "raw": "oklch(0.22 0.06 266)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--muted",
+        "raw": "oklch(0.968 0.007 247.896)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--muted-foreground",
+        "raw": "oklch(0.446 0.043 257.281)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--accent",
+        "raw": "oklch(0.95 0.03 172)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--accent-foreground",
+        "raw": "oklch(0.22 0.06 266)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--destructive",
+        "raw": "oklch(0.577 0.215 27.325)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--destructive-foreground",
+        "raw": "oklch(1 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--success",
+        "raw": "oklch(0.6 0.13 172)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--warning",
+        "raw": "oklch(0.65 0.15 70)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--border",
+        "raw": "oklch(0.929 0.013 255.508)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--input",
+        "raw": "oklch(0.929 0.013 255.508)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--ring",
+        "raw": "oklch(0.58 0.24 277 / 45%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chart-1",
+        "raw": "oklch(0.58 0.24 277)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chart-2",
+        "raw": "oklch(0.74 0.13 172)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chart-3",
+        "raw": "oklch(0.22 0.06 266)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chart-4",
+        "raw": "oklch(0.7 0.15 250)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--chart-5",
+        "raw": "oklch(0.66 0.2 22)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sidebar",
+        "raw": "oklch(1 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sidebar-foreground",
+        "raw": "oklch(0.21 0.034 264.665)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sidebar-primary",
+        "raw": "oklch(0.58 0.24 277)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sidebar-primary-foreground",
+        "raw": "oklch(1 0 0)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sidebar-accent",
+        "raw": "oklch(0.95 0.02 277)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sidebar-accent-foreground",
+        "raw": "oklch(0.22 0.06 266)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sidebar-border",
+        "raw": "oklch(0.929 0.013 255.508)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--sidebar-ring",
+        "raw": "oklch(0.58 0.24 277 / 45%)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--navy",
+        "raw": "oklch(0.22 0.06 266)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--mint",
+        "raw": "oklch(0.74 0.13 172)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--glow-primary",
+        "raw": "radial-gradient(60% 50% at 50% 0%, color-mix(in oklab, var(--primary) 10%, transparent), transparent)",
+        "source": "src/styles.css"
+      }
+    ],
+    "typography": [
+      {
+        "name": "--font-sans",
+        "raw": "\"Inter\", ui-sans-serif, system-ui, sans-serif",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--font-mono",
+        "raw": "\"JetBrains Mono\", ui-monospace, monospace",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--font-display",
+        "raw": "\"Inter\", ui-sans-serif, system-ui, sans-serif",
+        "source": "src/styles.css"
+      }
+    ],
+    "radius": [
+      {
+        "name": "--radius-sm",
+        "raw": "calc(var(--radius) - 4px)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--radius-md",
+        "raw": "calc(var(--radius) - 2px)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--radius-xl",
+        "raw": "calc(var(--radius) + 4px)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--radius-2xl",
+        "raw": "calc(var(--radius) + 8px)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--radius-3xl",
+        "raw": "calc(var(--radius) + 12px)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--radius-4xl",
+        "raw": "calc(var(--radius) + 16px)",
+        "source": "src/styles.css"
+      },
+      {
+        "name": "--radius",
+        "raw": "0.625rem",
+        "source": "src/styles.css"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "CopyButton",
+      "file": "src/components/code-block",
+      "import_path": ""
+    },
+    {
+      "name": "CodeBlock",
+      "file": "src/components/code-block",
+      "import_path": ""
+    },
+    {
+      "name": "Logo",
+      "file": "src/components/logo",
+      "import_path": ""
+    },
+    {
+      "name": "PageHeader",
+      "file": "src/components/page-header",
+      "import_path": ""
+    },
+    {
+      "name": "QueryError",
+      "file": "src/components/page-header",
+      "import_path": ""
+    },
+    {
+      "name": "EmptyState",
+      "file": "src/components/page-header",
+      "import_path": ""
+    },
+    {
+      "name": "SiteHeader",
+      "file": "src/components/public-layout",
+      "import_path": ""
+    },
+    {
+      "name": "SiteFooter",
+      "file": "src/components/public-layout",
+      "import_path": ""
+    },
+    {
+      "name": "PublicPage",
+      "file": "src/components/public-layout",
+      "import_path": ""
+    },
+    {
+      "name": "PageHero",
+      "file": "src/components/public-layout",
+      "import_path": ""
+    },
+    {
+      "name": "PlannedBadge",
+      "file": "src/components/public-layout",
+      "import_path": ""
+    },
+    {
+      "name": "LiveBadge",
+      "file": "src/components/public-layout",
+      "import_path": ""
+    },
+    {
+      "name": "FeatureGrid",
+      "file": "src/components/public-layout",
+      "import_path": ""
+    },
+    {
+      "name": "CtaBand",
+      "file": "src/components/public-layout",
+      "import_path": ""
+    },
+    {
+      "name": "Badge",
+      "file": "src/components/ui/badge",
+      "import_path": "",
+      "props": [
+        {
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "default",
+            "secondary",
+            "destructive",
+            "outline"
+          ],
+          "default": "default"
+        }
+      ]
+    },
+    {
+      "name": "Button",
+      "file": "src/components/ui/button",
+      "import_path": "",
+      "props": [
+        {
+          "name": "variant",
+          "type": "enum",
+          "values": [
+            "default",
+            "destructive",
+            "outline",
+            "secondary",
+            "ghost",
+            "link"
+          ],
+          "default": "default"
+        },
+        {
+          "name": "size",
+          "type": "enum",
+          "values": [
+            "default",
+            "sm",
+            "lg",
+            "icon"
+          ],
+          "default": "default"
+        },
+        {
+          "name": "asChild",
+          "type": "boolean",
+          "default": "false"
+        }
+      ]
+    },
+    {
+      "name": "Constants",
+      "file": "src/integrations/supabase/types",
+      "import_path": ""
+    }
+  ]
+}
