@@ -16,6 +16,7 @@ import { Route as DocsRouteImport } from './routes/docs'
 import { Route as AuthenticatedApiKeysRouteImport } from './routes/_authenticated/api-keys'
 import { Route as AuthenticatedDomainsRouteImport } from './routes/_authenticated/domains'
 import { Route as AuthenticatedEmailsRouteImport } from './routes/_authenticated/emails'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedWebhooksRouteImport } from './routes/_authenticated/webhooks'
 import { Route as ApiPublicEmailsIndexRouteImport } from './routes/api/public/emails/index'
 import { Route as ApiPublicEmailsIdRouteImport } from './routes/api/public/emails/$id'
@@ -54,6 +55,11 @@ const AuthenticatedEmailsRoute = AuthenticatedEmailsRouteImport.update({
   path: '/emails',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedWebhooksRoute = AuthenticatedWebhooksRouteImport.update({
   id: '/webhooks',
   path: '/webhooks',
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/api-keys': typeof AuthenticatedApiKeysRoute
   '/domains': typeof AuthenticatedDomainsRoute
   '/emails': typeof AuthenticatedEmailsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/webhooks': typeof AuthenticatedWebhooksRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
   '/api/public/emails/': typeof ApiPublicEmailsIndexRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByTo {
   '/api-keys': typeof AuthenticatedApiKeysRoute
   '/domains': typeof AuthenticatedDomainsRoute
   '/emails': typeof AuthenticatedEmailsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/webhooks': typeof AuthenticatedWebhooksRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
   '/api/public/emails': typeof ApiPublicEmailsIndexRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   '/_authenticated/api-keys': typeof AuthenticatedApiKeysRoute
   '/_authenticated/domains': typeof AuthenticatedDomainsRoute
   '/_authenticated/emails': typeof AuthenticatedEmailsRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/webhooks': typeof AuthenticatedWebhooksRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
   '/api/public/emails/': typeof ApiPublicEmailsIndexRoute
@@ -114,6 +123,7 @@ export interface FileRouteTypes {
     | '/api-keys'
     | '/domains'
     | '/emails'
+    | '/settings'
     | '/webhooks'
     | '/api/public/emails/$id'
     | '/api/public/emails/'
@@ -125,6 +135,7 @@ export interface FileRouteTypes {
     | '/api-keys'
     | '/domains'
     | '/emails'
+    | '/settings'
     | '/webhooks'
     | '/api/public/emails/$id'
     | '/api/public/emails'
@@ -137,6 +148,7 @@ export interface FileRouteTypes {
     | '/_authenticated/api-keys'
     | '/_authenticated/domains'
     | '/_authenticated/emails'
+    | '/_authenticated/settings'
     | '/_authenticated/webhooks'
     | '/api/public/emails/$id'
     | '/api/public/emails/'
@@ -202,6 +214,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEmailsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/webhooks': {
       id: '/_authenticated/webhooks'
       path: '/webhooks'
@@ -230,6 +249,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedApiKeysRoute: typeof AuthenticatedApiKeysRoute
   AuthenticatedDomainsRoute: typeof AuthenticatedDomainsRoute
   AuthenticatedEmailsRoute: typeof AuthenticatedEmailsRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedWebhooksRoute: typeof AuthenticatedWebhooksRoute
 }
 
@@ -237,6 +257,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedApiKeysRoute: AuthenticatedApiKeysRoute,
   AuthenticatedDomainsRoute: AuthenticatedDomainsRoute,
   AuthenticatedEmailsRoute: AuthenticatedEmailsRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedWebhooksRoute: AuthenticatedWebhooksRoute,
 }
 

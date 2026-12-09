@@ -1,17 +1,28 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, Outlet, createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { BookOpen, Globe, KeyRound, LogOut, Mail, Webhook } from "lucide-react";
+import { BookOpen, Globe, KeyRound, LogOut, Mail, Settings, Webhook } from "lucide-react";
 
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { providerLabel } from "@/lib/provider-label";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth" });
-    return { userEmail: data.user.email ?? "" };
+    const meta = data.user.user_metadata ?? {};
+    const userName =
+      (typeof meta["full_name"] === "string" && meta["full_name"]) ||
+      (typeof meta["name"] === "string" && meta["name"]) ||
+      data.user.email?.split("@")[0] ||
+      "Account";
+    return {
+      userEmail: data.user.email ?? "",
+      userName,
+      userProvider: providerLabel(data.user.app_metadata?.provider as string | undefined),
+    };
   },
   component: DashboardLayout,
 });
@@ -21,15 +32,18 @@ const NAV = [
   { to: "/api-keys", label: "API keys", icon: KeyRound },
   { to: "/domains", label: "Domains", icon: Globe },
   { to: "/webhooks", label: "Webhooks", icon: Webhook },
+  { to: "/docs", label: "Docs", icon: BookOpen },
+  { to: "/settings", label: "Settings", icon: Settings },
 ] as const;
 
 const navItem =
-  "flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[status=active]:bg-accent data-[status=active]:text-foreground";
+  "flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[status=active]:bg-accent data-[status=active]:font-medium data-[status=active]:text-foreground";
 
 function DashboardLayout() {
-  const { userEmail } = Route.useRouteContext();
+  const { userEmail, userName } = Route.useRouteContext();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const initial = (userName || userEmail || "?").trim().charAt(0).toUpperCase();
 
   async function handleSignOut() {
     await queryClient.cancelQueries();
@@ -38,29 +52,49 @@ function DashboardLayout() {
     void navigate({ to: "/auth", replace: true });
   }
 
+  const userBlock = (
+    <div className="flex min-w-0 items-center gap-2.5 px-2">
+      <span
+        aria-hidden="true"
+        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-foreground"
+      >
+        {initial}
+      </span>
+      <span className="min-w-0">
+        <span className="block truncate text-sm font-medium text-foreground">{userName}</span>
+        <span className="block truncate text-xs text-muted-foreground">{userEmail}</span>
+      </span>
+    </div>
+  );
+
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
       <aside className="flex shrink-0 flex-col border-b bg-sidebar md:w-60 md:border-r md:border-b-0">
-        <div className="px-5 py-4">
+        <div className="flex items-center justify-between gap-3 px-5 py-4">
           <Link to="/" aria-label="Replay home">
             <Logo />
           </Link>
+          <div className="md:hidden">{userBlock}</div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col md:overflow-visible">
+        <nav
+          aria-label="Dashboard"
+          className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col md:overflow-visible"
+        >
           {NAV.map(({ to, label, icon: Icon }) => (
-            <Link key={to} to={to} className={navItem}>
+            <Link key={to} to={to} className={navItem} activeProps={{ "aria-current": "page" }}>
               <Icon className="size-4" />
               {label}
             </Link>
           ))}
-          <Link to="/docs" className={navItem}>
-            <BookOpen className="size-4" />
-            Docs
-          </Link>
         </nav>
-        <div className="hidden border-t p-3 md:block">
-          <p className="truncate px-2 pb-2 text-xs text-muted-foreground">{userEmail}</p>
-          <Button variant="ghost" size="sm" className="w-full justify-start" onClick={handleSignOut}>
+        <div className="border-t p-3">
+          <div className="hidden pb-2 md:block">{userBlock}</div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="w-full justify-start"
+            onClick={() => void handleSignOut()}
+          >
             <LogOut />
             Sign out
           </Button>
@@ -69,12 +103,6 @@ function DashboardLayout() {
       <main className="min-w-0 flex-1 px-5 py-8 md:px-10">
         <div className="mx-auto max-w-5xl">
           <Outlet />
-        </div>
-        <div className="mx-auto mt-10 max-w-5xl md:hidden">
-          <Button variant="outline" size="sm" onClick={handleSignOut}>
-            <LogOut />
-            Sign out
-          </Button>
         </div>
       </main>
     </div>
