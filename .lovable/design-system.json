@@ -216,7 +216,8 @@
       {
         "name": "--secondary-foreground",
         "raw": "oklch(0.22 0.06 266)",
-        "source": "src/styles.css"
+        "source": "src/styles.css",
+        "usage": "Use for text and icons placed on --secondary surfaces—such as secondary buttons, badges, and subtle interactive controls—to preserve legible contrast."
       },
       {
         "name": "--muted",
