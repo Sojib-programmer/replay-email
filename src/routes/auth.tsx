@@ -1,5 +1,4 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Github } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -76,7 +75,7 @@ function MicrosoftLogo() {
 const providerButton =
   "h-10 w-full gap-2.5 border border-[#8E918F] bg-[#131314] px-3 text-sm font-medium text-[#E3E3E3] shadow-none hover:bg-[#1f1f20] hover:text-[#E3E3E3]";
 
-type Provider = "google" | "github" | "microsoft";
+type Provider = "google" | "microsoft";
 
 function AuthPage() {
   const navigate = useNavigate();
@@ -98,18 +97,6 @@ function AuthPage() {
   async function signIn(provider: Provider) {
     setBusy(provider);
     try {
-      if (provider === "github") {
-        // GitHub is not offered by the Lovable OAuth broker; use native Supabase OAuth.
-        const { error } = await supabase.auth.signInWithOAuth({
-          provider: "github",
-          options: { redirectTo: `${window.location.origin}/auth` },
-        });
-        if (error) {
-          setBusy(null);
-          toast.error("GitHub sign-in is not enabled yet. Please use Google or Microsoft.");
-        }
-        return;
-      }
       const result = await lovable.auth.signInWithOAuth(provider, {
         redirect_uri: `${window.location.origin}/auth`,
       });
@@ -119,11 +106,7 @@ function AuthPage() {
       void navigate({ to: "/emails", replace: true });
     } catch {
       setBusy(null);
-      toast.error(
-        provider === "github"
-          ? "GitHub sign-in is not enabled yet. Please use Google or Microsoft."
-          : "Sign-in failed. Please try again.",
-      );
+      toast.error("Sign-in failed. Please try again.");
     }
   }
 
@@ -146,15 +129,6 @@ function AuthPage() {
           >
             <GoogleLogo />
             Continue with Google
-          </Button>
-          <Button
-            type="button"
-            className={providerButton}
-            disabled={busy !== null}
-            onClick={() => void signIn("github")}
-          >
-            <Github className="size-[18px]!" />
-            Continue with GitHub
           </Button>
           <Button
             type="button"
