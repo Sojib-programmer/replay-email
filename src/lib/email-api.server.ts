@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import { API_KEY_PREFIX, hashApiKey, isSenderAllowed, senderDomain, signWebhook, verificationRecord, type SendEmailInput } from "./email-api";
+import { sendViaPostal } from "./postal.server";
 
 export type ApiCaller = { userId: string; keyId: string };
 
@@ -16,7 +17,7 @@ export async function authenticateApiKey(request: Request): Promise<ApiCaller | 
   return { userId: data.user_id, keyId: data.id };
 }
 
-type AcceptResult = { ok: true; id: string } | { ok: false; status: number; message: string };
+type AcceptResult = { ok: true; id: string; status: "queued" | "sent" | "failed" } | { ok: false; status: number; message: string };
 
 export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Promise<AcceptResult> {
   const { data: domains, error: domainError } = await supabaseAdmin.from("domains").select("name").eq("user_id", caller.userId).eq("status", "verified");
@@ -43,7 +44,34 @@ export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Pro
   if (error || !data) return { ok: false, status: 500, message: "Could not store the email" };
 
   await dispatchWebhooks(caller.userId, "email.queued", { email_id: data.id, from: input.from, to: input.to, subject: input.subject, created_at: data.created_at });
-  return { ok: true, id: data.id };
+
+  // Delivery step: Postal when configured; otherwise stays honestly queued.
+  const delivery = await sendViaPostal(input);
+  if (!delivery.configured) return { ok: true, id: data.id, status: "queued" };
+
+  if (delivery.ok) {
+    await supabaseAdmin.from("emails").update({ status: "sent", provider_id: delivery.providerId, error: null }).eq("id", data.id);
+    await dispatchWebhooks(caller.userId, "email.sent", {
+      email_id: data.id,
+      provider_id: delivery.providerId,
+      from: input.from,
+      to: input.to,
+      subject: input.subject,
+      created_at: data.created_at,
+    });
+    return { ok: true, id: data.id, status: "sent" };
+  }
+
+  await supabaseAdmin.from("emails").update({ status: "failed", error: delivery.error }).eq("id", data.id);
+  await dispatchWebhooks(caller.userId, "email.failed", {
+    email_id: data.id,
+    error: delivery.error,
+    from: input.from,
+    to: input.to,
+    subject: input.subject,
+    created_at: data.created_at,
+  });
+  return { ok: true, id: data.id, status: "failed" };
 }
 
 async function dispatchWebhooks(userId: string, type: string, data: Record<string, unknown>) {

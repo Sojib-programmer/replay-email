@@ -28,7 +28,7 @@ export const Route = createFileRoute("/api/public/emails/")({
 
         const result = await acceptEmail(caller, parsed.data);
         if (!result.ok) return json(result.status, { name: result.status === 403 ? "domain_not_verified" : "internal_error", message: result.message });
-        return json(200, { id: result.id, status: "queued" });
+        return json(200, { id: result.id, status: result.status });
       },
     },
   },

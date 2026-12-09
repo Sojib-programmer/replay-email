@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const MAX_RECIPIENTS = 50;
 export const API_KEY_PREFIX = "rp_";
-export const WEBHOOK_EVENTS = ["email.queued"] as const;
+export const WEBHOOK_EVENTS = ["email.queued", "email.sent", "email.failed"] as const;
 
 const ADDRESS = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
@@ -35,6 +35,9 @@ export const sendEmailSchema = z
     to: z
       .union([address, z.array(address).min(1, "At least one recipient is required").max(MAX_RECIPIENTS, `At most ${MAX_RECIPIENTS} recipients per email`)])
       .transform((v) => (Array.isArray(v) ? v : [v])),
+    cc: z.array(address).max(MAX_RECIPIENTS).optional(),
+    bcc: z.array(address).max(MAX_RECIPIENTS).optional(),
+    reply_to: address.optional(),
     subject: z.string().min(1, "Subject is required").max(998),
     html: z.string().max(500_000).optional(),
     text: z.string().max(500_000).optional(),

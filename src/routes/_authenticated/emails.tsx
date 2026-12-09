@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
+import { deliveryStatus } from "@/lib/dashboard.functions";
 
 export const Route = createFileRoute("/_authenticated/emails")({
   head: () => ({ meta: [{ title: "Emails — Replay" }, { name: "robots", content: "noindex" }] }),
@@ -29,14 +30,19 @@ function EmailsPage() {
     },
   });
   const open = emails.find((e) => e.id === openId);
+  const { data: delivery } = useQuery({ queryKey: ["delivery-status"], queryFn: () => deliveryStatus() });
 
   return (
     <>
       <PageHeader title="Emails" description="The latest 100 emails accepted by the API." />
-      <div className="mb-6 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
-        <span className="font-medium text-warning">Delivery is not connected yet.</span>{" "}
-        <span className="text-muted-foreground">Emails are validated, stored and reported to your webhooks as queued, but nothing is sent to inboxes.</span>
-      </div>
+      {delivery && !delivery.configured ? (
+        <div className="mb-6 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
+          <span className="font-medium text-warning">Delivery is not connected yet.</span>{" "}
+          <span className="text-muted-foreground">
+            Emails are validated, stored and reported to your webhooks as queued, but nothing is sent to inboxes until the Postal server is connected.
+          </span>
+        </div>
+      ) : null}
       {isPending ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
       ) : isError ? (
