@@ -43,7 +43,7 @@ const NAV = [
 ] as const;
 
 const navItem =
-  "flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[status=active]:bg-accent data-[status=active]:font-medium data-[status=active]:text-foreground";
+  "flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm text-muted-foreground transition hover:bg-accent hover:text-foreground data-[status=active]:bg-gradient-corporate data-[status=active]:font-medium data-[status=active]:text-white data-[status=active]:shadow-md data-[status=active]:shadow-primary/25";
 
 function DashboardLayout() {
   const { userEmail, userName } = Route.useRouteContext();
@@ -62,7 +62,7 @@ function DashboardLayout() {
     <div className="flex min-w-0 items-center gap-2.5 px-2">
       <span
         aria-hidden="true"
-        className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-foreground"
+        className="icon-chip flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
       >
         {initial}
       </span>

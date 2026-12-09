@@ -89,7 +89,7 @@ function Index() {
             replay.email · under development
           </p>
           <h1 className="mt-4 text-5xl leading-[1.02] font-semibold text-balance sm:text-6xl">
-            The email API you own.
+            The email API <span className="text-gradient">you own.</span>
           </h1>
           <p className="mt-5 max-w-md text-lg text-muted-foreground">{description}</p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -154,8 +154,8 @@ function Index() {
           Managed plans are planned and not purchasable.
         </p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PLANS.map((p) => (
-            <article key={p.name} className="rounded-xl border bg-card p-5">
+          {PLANS.map((p, i) => (
+            <article key={p.name} className={i === 1 ? "gradient-border rounded-xl p-5" : "rounded-xl border bg-card p-5"}>
               <h3 className="font-semibold">{p.name}</h3>
               <p className="mt-2 text-3xl font-semibold">
                 {p.price} <span className="text-sm font-normal text-muted-foreground">{p.period}</span>

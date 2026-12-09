@@ -83,17 +83,17 @@
   color-scheme: light;
   --radius: 0.625rem;
   --background: oklch(0.984 0.003 247.858);
-  --foreground: oklch(0.21 0.034 264.665);
+  --foreground: oklch(0.19 0.045 266);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.21 0.034 264.665);
+  --card-foreground: oklch(0.19 0.045 266);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.034 264.665);
-  --primary: oklch(0.58 0.24 277);
+  --popover-foreground: oklch(0.19 0.045 266);
+  --primary: oklch(0.54 0.24 277);
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.95 0.02 277);
   --secondary-foreground: oklch(0.22 0.06 266);
   --muted: oklch(0.968 0.007 247.896);
-  --muted-foreground: oklch(0.446 0.043 257.281);
+  --muted-foreground: oklch(0.4 0.04 260);
   --accent: oklch(0.95 0.03 172);
   --accent-foreground: oklch(0.22 0.06 266);
   --destructive: oklch(0.577 0.215 27.325);
@@ -102,7 +102,7 @@
   --warning: oklch(0.65 0.15 70);
   --border: oklch(0.929 0.013 255.508);
   --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.58 0.24 277 / 45%);
+  --ring: oklch(0.54 0.24 277 / 65%);
   --chart-1: oklch(0.58 0.24 277);
   --chart-2: oklch(0.74 0.13 172);
   --chart-3: oklch(0.22 0.06 266);
@@ -115,10 +115,95 @@
   --sidebar-accent: oklch(0.95 0.02 277);
   --sidebar-accent-foreground: oklch(0.22 0.06 266);
   --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.58 0.24 277 / 45%);
+  --sidebar-ring: oklch(0.54 0.24 277 / 65%);
   --navy: oklch(0.22 0.06 266);
   --mint: oklch(0.74 0.13 172);
+  /* Corporate gradient pattern: navy #101B38 -> indigo #635BFF -> mint #28C9A8.
+     Mint is decorative only (never small text); white text sits on navy/indigo. */
+  --gradient-corporate: linear-gradient(135deg, var(--navy) 0%, var(--primary) 100%);
+  --gradient-accent: linear-gradient(135deg, var(--primary) 0%, var(--mint) 130%);
+  --gradient-text: linear-gradient(92deg, var(--navy) 0%, var(--primary) 70%);
+  --shadow-chip: 0 6px 16px -6px color-mix(in oklab, var(--primary) 55%, transparent),
+    inset 0 1px 0 oklch(1 0 0 / 25%);
   --glow-primary: radial-gradient(60% 50% at 50% 0%, color-mix(in oklab, var(--primary) 10%, transparent), transparent);
+}
+
+@layer components {
+  .bg-gradient-corporate {
+    background-image: var(--gradient-corporate);
+  }
+  .bg-gradient-accent {
+    background-image: var(--gradient-accent);
+  }
+  .text-gradient {
+    background-image: var(--gradient-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .icon-chip {
+    background-image: var(--gradient-corporate);
+    box-shadow: var(--shadow-chip);
+    outline: 1px solid color-mix(in oklab, var(--primary) 35%, transparent);
+    outline-offset: -1px;
+  }
+  .gradient-border {
+    border: 1.5px solid transparent;
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      var(--gradient-accent) border-box;
+    box-shadow: 0 12px 32px -16px color-mix(in oklab, var(--primary) 45%, transparent);
+  }
+  /* Premium capability card: gradient top edge, layered shadow, hover lift. */
+  .feature-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--card), color-mix(in oklab, var(--primary) 3%, var(--card)));
+    box-shadow:
+      0 1px 2px color-mix(in oklab, var(--navy) 6%, transparent),
+      0 8px 24px -16px color-mix(in oklab, var(--navy) 25%, transparent);
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+  }
+  .feature-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background-image: var(--gradient-accent);
+    opacity: 0.9;
+  }
+  .feature-card:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in oklab, var(--primary) 35%, var(--border));
+    box-shadow:
+      0 2px 4px color-mix(in oklab, var(--navy) 6%, transparent),
+      0 20px 40px -20px color-mix(in oklab, var(--primary) 50%, transparent);
+  }
+  /* Large coded icon tile: gradient, inner highlight, ring, deep shadow. */
+  .icon-tile {
+    position: relative;
+    background-image:
+      radial-gradient(120% 90% at 20% 0%, oklch(1 0 0 / 28%), transparent 55%),
+      var(--gradient-corporate);
+    box-shadow:
+      0 10px 20px -8px color-mix(in oklab, var(--primary) 65%, transparent),
+      inset 0 1px 0 oklch(1 0 0 / 35%),
+      inset 0 -8px 16px -8px color-mix(in oklab, var(--navy) 60%, transparent);
+    outline: 1px solid color-mix(in oklab, var(--primary) 45%, transparent);
+    outline-offset: -1px;
+  }
+  .icon-tile::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: inherit;
+    border: 1px solid oklch(1 0 0 / 18%);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .feature-card { transition: none; }
+    .feature-card:hover { transform: none; }
+  }
 }
 
 @layer base {
@@ -137,5 +222,10 @@
   h3 {
     font-family: var(--font-display);
     letter-spacing: -0.02em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }

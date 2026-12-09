@@ -3,6 +3,7 @@ import { Github, Menu, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Logo } from "@/components/logo";
+import { IconChip } from "@/components/icon-chip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -198,16 +199,27 @@ export function PageHero({ eyebrow, title, lead }: { eyebrow: string; title: str
   );
 }
 
-export function PlannedBadge() {
+export function PlannedBadge({ className }: { className?: string | undefined }) {
   return (
-    <Badge variant="outline" className="border-mint/60 text-[11px] font-medium">
+    <Badge
+      variant="outline"
+      className={cn(
+        "gap-1.5 rounded-full border-mint/70 bg-mint/10 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-foreground",
+        className,
+      )}
+    >
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-mint" />
       Planned
     </Badge>
   );
 }
 export function LiveBadge() {
   return (
-    <Badge variant="secondary" className="text-[11px] font-medium">
+    <Badge
+      variant="secondary"
+      className="gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-navy"
+    >
+      <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
       Implemented
     </Badge>
   );
@@ -219,15 +231,17 @@ export function FeatureGrid({
   items: { icon: ReactNode; title: string; body: string; planned?: boolean }[];
 }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((f) => (
-        <article key={f.title} className="rounded-xl border bg-card p-5 shadow-[0_1px_2px_rgba(16,27,56,0.04)]">
-          <div className="flex items-center justify-between">
-            <span className="text-primary">{f.icon}</span>
+        <article key={f.title} className="feature-card rounded-2xl border p-6">
+          <div className="flex items-start justify-between gap-3">
+            <IconChip className="icon-tile size-14 rounded-2xl [&_svg]:size-7 [&_svg]:stroke-[1.75]">
+              {f.icon}
+            </IconChip>
             {f.planned ? <PlannedBadge /> : <LiveBadge />}
           </div>
-          <h3 className="mt-3 font-semibold">{f.title}</h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
+          <h3 className="mt-5 text-[17px] font-semibold tracking-tight text-foreground">{f.title}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
         </article>
       ))}
     </div>
@@ -236,14 +250,14 @@ export function FeatureGrid({
 
 export function CtaBand() {
   return (
-    <section className="my-16 rounded-2xl bg-navy px-6 py-10 text-center text-white">
+    <section className="bg-gradient-corporate my-16 rounded-2xl px-6 py-10 text-center text-white shadow-xl shadow-primary/20">
       <h2 className="text-2xl font-semibold">Your email. Your infrastructure. Your control.</h2>
-      <p className="mx-auto mt-2 max-w-xl text-sm text-white/70">
+      <p className="mx-auto mt-2 max-w-xl text-sm text-white/85">
         Replay.email is under development. Join early access to follow the self-hosted release; managed
         plans are planned and not purchasable yet.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <Button asChild size="lg">
+        <Button asChild size="lg" className="bg-none bg-white text-navy shadow-lg hover:bg-white/90">
           <Link to="/early-access">Get early access</Link>
         </Button>
         <Button asChild size="lg" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">

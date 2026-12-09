@@ -15,11 +15,11 @@ function Page() {
     <PublicPage wide>
       <PageHero eyebrow="Pricing" title="Pay for infrastructure, not permission" lead={d} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {PLANS.map((p) => (
-          <article key={p.name} className="flex flex-col rounded-xl border bg-card p-6">
+        {PLANS.map((p, i) => (
+          <article key={p.name} className={i === 1 ? "gradient-border flex flex-col rounded-xl p-6" : "flex flex-col rounded-xl border bg-card p-6"}>
             <div className="flex items-start justify-between gap-2">
               <h2 className="font-semibold">{p.name}</h2>
-              <PlannedBadge />
+              <PlannedBadge className={i === 1 ? "bg-gradient-corporate border-transparent text-white" : undefined} />
             </div>
             <p className="mt-3 text-4xl font-semibold">{p.price}</p>
             <p className="text-sm text-muted-foreground">{p.period}</p>

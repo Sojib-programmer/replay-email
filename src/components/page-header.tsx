@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { Inbox } from "lucide-react";
+
+import { IconChip } from "@/components/icon-chip";
 
 export function PageHeader({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
   return (
@@ -32,7 +35,10 @@ export function QueryError({ label, onRetry }: { label: string; onRetry: () => v
 
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-dashed px-6 py-12 text-center">
+    <div className="rounded-lg border border-dashed bg-card px-6 py-12 text-center">
+      <IconChip className="mx-auto mb-3 size-12 rounded-2xl [&_svg]:size-6">
+        <Inbox />
+      </IconChip>
       <p className="font-medium">{title}</p>
       {children ? <div className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">{children}</div> : null}
     </div>
