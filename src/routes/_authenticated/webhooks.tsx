@@ -7,7 +7,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { CopyButton } from "@/components/code-block";
-import { EmptyState, PageHeader } from "@/components/page-header";
+import { EmptyState, PageHeader, QueryError } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,7 +32,7 @@ function WebhooksPage() {
   const [url, setUrl] = useState("");
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ["webhooks"] });
 
-  const { data: hooks = [], isPending } = useQuery({
+  const { data: hooks = [], isPending, isError, refetch } = useQuery({
     queryKey: ["webhooks"],
     queryFn: async () => {
       const { data, error } = await supabase.from("webhooks").select("id, url, secret, events, last_delivery_status, last_delivery_at").order("created_at", { ascending: false });
@@ -77,6 +77,8 @@ function WebhooksPage() {
       </form>
       {isPending ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : isError ? (
+        <QueryError label="webhooks" onRetry={() => void refetch()} />
       ) : hooks.length === 0 ? (
         <EmptyState title="No webhooks yet">Add an https endpoint to receive events.</EmptyState>
       ) : (

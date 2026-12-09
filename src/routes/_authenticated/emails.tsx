@@ -3,7 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { formatDistanceToNow } from "date-fns";
 import { useState } from "react";
 
-import { EmptyState, PageHeader } from "@/components/page-header";
+import { EmptyState, PageHeader, QueryError } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/emails")({
 
 function EmailsPage() {
   const [openId, setOpenId] = useState<string | null>(null);
-  const { data: emails = [], isPending } = useQuery({
+  const { data: emails = [], isPending, isError, refetch } = useQuery({
     queryKey: ["emails"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -39,6 +39,8 @@ function EmailsPage() {
       </div>
       {isPending ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : isError ? (
+        <QueryError label="emails" onRetry={() => void refetch()} />
       ) : emails.length === 0 ? (
         <EmptyState title="No emails yet">
           Create an API key, verify a domain, then follow the{" "}

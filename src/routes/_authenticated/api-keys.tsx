@@ -7,7 +7,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { CopyButton } from "@/components/code-block";
-import { EmptyState, PageHeader } from "@/components/page-header";
+import { EmptyState, PageHeader, QueryError } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -28,7 +28,7 @@ function ApiKeysPage() {
   const [name, setName] = useState("");
   const [newKey, setNewKey] = useState<string | null>(null);
 
-  const { data: keys = [], isPending } = useQuery({
+  const { data: keys = [], isPending, isError, refetch } = useQuery({
     queryKey: ["api-keys"],
     queryFn: async () => {
       const { data, error } = await supabase.from("api_keys").select("id, name, key_prefix, created_at, last_used_at").order("created_at", { ascending: false });
@@ -83,6 +83,8 @@ function ApiKeysPage() {
       />
       {isPending ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : isError ? (
+        <QueryError label="API keys" onRetry={() => void refetch()} />
       ) : keys.length === 0 ? (
         <EmptyState title="No API keys yet">Create a key to start calling the API.</EmptyState>
       ) : (

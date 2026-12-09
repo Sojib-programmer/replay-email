@@ -6,7 +6,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { CopyButton } from "@/components/code-block";
-import { EmptyState, PageHeader } from "@/components/page-header";
+import { EmptyState, PageHeader, QueryError } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +26,7 @@ function DomainsPage() {
   const [name, setName] = useState("");
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ["domains"] });
 
-  const { data: domains = [], isPending } = useQuery({
+  const { data: domains = [], isPending, isError, refetch } = useQuery({
     queryKey: ["domains"],
     queryFn: async () => {
       const { data, error } = await supabase.from("domains").select("id, name, status, verification_token, created_at").order("created_at", { ascending: false });
@@ -82,6 +82,8 @@ function DomainsPage() {
       </form>
       {isPending ? (
         <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : isError ? (
+        <QueryError label="domains" onRetry={() => void refetch()} />
       ) : domains.length === 0 ? (
         <EmptyState title="No domains yet">Add the domain you want in your From address, then publish the DNS record we give you.</EmptyState>
       ) : (

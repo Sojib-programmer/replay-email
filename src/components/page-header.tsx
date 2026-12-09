@@ -12,6 +12,24 @@ export function PageHeader({ title, description, action }: { title: string; desc
   );
 }
 
+export function QueryError({ label, onRetry }: { label: string; onRetry: () => void }) {
+  return (
+    <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-6 py-8 text-center">
+      <p className="font-medium">Could not load {label}.</p>
+      <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
+        This is a loading error, not an empty account. Check your connection and try again.
+      </p>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="mt-4 rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-accent"
+      >
+        Retry
+      </button>
+    </div>
+  );
+}
+
 export function EmptyState({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="rounded-lg border border-dashed px-6 py-12 text-center">
