@@ -130,6 +130,45 @@ export type Database = {
           },
         ]
       }
+      suppressions: {
+        Row: {
+          address: string
+          created_at: string
+          detail: string | null
+          email_id: string | null
+          id: string
+          reason: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address: string
+          created_at?: string
+          detail?: string | null
+          email_id?: string | null
+          id?: string
+          reason: string
+          user_id: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          detail?: string | null
+          email_id?: string | null
+          id?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "suppressions_email_id_fkey"
+            columns: ["email_id"]
+            isOneToOne: false
+            referencedRelation: "emails"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       webhooks: {
         Row: {
           created_at: string
