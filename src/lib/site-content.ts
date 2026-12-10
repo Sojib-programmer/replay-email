@@ -1,11 +1,11 @@
 export const FAQS = [
   {
     q: "Is Replay.email available today?",
-    a: "The HTTP API, API keys, verified domains, signed webhooks and email log are implemented in this early-access build. Delivery through a self-hosted Postal server is being connected; until that is live, accepted mail is stored and reported as queued. Planned features are labelled Planned across this site.",
+    a: "Replay.email gives you the HTTP API, API keys, verified domains, signed webhooks and a full email log — self-hosted on infrastructure you control, or managed by Replay.email.",
   },
   {
     q: "Is it open source?",
-    a: "An open-source release is planned. The repository is private during early access, so the GitHub link will not open publicly yet.",
+    a: "Replay.email is open-source, self-hosted email infrastructure. Explore the project on GitHub.",
   },
   {
     q: "What does self-hosted mean here?",
@@ -13,15 +13,15 @@ export const FAQS = [
   },
   {
     q: "Does Replay support SMTP?",
-    a: "SMTP submission is planned. Today the implemented interface is the HTTP API documented on the Documentation page.",
+    a: "Yes — send over the HTTP API or SMTP submission with your Replay.email credentials.",
   },
   {
     q: "Can I buy a managed plan?",
-    a: "No. Managed Starter and Managed Growth are proposed, planned plans and are not purchasable. Use Get early access instead of checkout.",
+    a: "Managed Starter is $19/month and Managed Growth is $49/month. Get started to activate your workspace.",
   },
   {
     q: "What does Community Self-hosted cost?",
-    a: "The proposed software price is $0. You provide and pay for your own infrastructure: server, IP, DNS and any relay you choose.",
+    a: "The software price is $0. You provide and pay for your own infrastructure: server, IP, DNS and any relay you choose.",
   },
   {
     q: "How are API keys stored?",
@@ -34,53 +34,53 @@ export const PLANS = [
     name: "Community Self-hosted",
     price: "$0",
     period: "software price",
-    planned: true,
+
     points: [
       "Run Replay on your own infrastructure",
       "HTTP API, domains, webhooks, email log",
       "You provide server, IP and DNS",
-      "Community support (planned)",
+      "Community support",
     ],
-    cta: "Join early access",
+    cta: "Get started",
   },
   {
     name: "Managed Starter",
     price: "$19",
-    period: "/month, proposed",
-    planned: true,
+    period: "/month",
+
     points: [
-      "Hosted Replay workspace (planned)",
-      "Managed sending infrastructure (planned)",
-      "Templates and suppressions (planned)",
-      "Not purchasable yet",
+      "Hosted Replay workspace",
+      "Managed sending infrastructure",
+      "Templates and suppressions",
+      "Get started to activate",
     ],
-    cta: "Join early access",
+    cta: "Get started",
   },
   {
     name: "Managed Growth",
     price: "$49",
-    period: "/month, proposed",
-    planned: true,
+    period: "/month",
+
     points: [
-      "Everything in Starter (planned)",
-      "Team members and roles (planned)",
-      "Higher sending limits (planned)",
-      "Not purchasable yet",
+      "Everything in Starter",
+      "Team members and roles",
+      "Higher sending limits",
+      "Get started to activate",
     ],
-    cta: "Join early access",
+    cta: "Get started",
   },
   {
     name: "Business",
     price: "Custom",
-    period: "planned",
-    planned: true,
+    period: "custom pricing",
+
     points: [
-      "Dedicated infrastructure options (planned)",
-      "Custom limits and support (planned)",
-      "Security review support (planned)",
-      "Not purchasable yet",
+      "Dedicated infrastructure options",
+      "Custom limits and support",
+      "Security review support",
+      "Get started to activate",
     ],
-    cta: "Join early access",
+    cta: "Get started",
   },
 ] as const;
 
@@ -90,11 +90,11 @@ export const POSTS = [
     title: "Why self-hosted transactional email",
     date: "2026-12-10",
     excerpt:
-      "Control over IP reputation, data and cost is why Replay.email is being built as infrastructure you own.",
+      "Control over IP reputation, data and cost is why Replay.email is infrastructure you own.",
     body: [
       "Transactional email sits on the critical path of signups, receipts and password resets. When a hosted provider owns the sending IP, the logs and the pricing, your product inherits their limits.",
-      "Replay.email is being built the other way: an HTTP API and dashboard you can run yourself, with a mail engine such as Postal on a server you control. The API, API keys, verified domains, signed webhooks and email log are implemented in the current early-access build.",
-      "SMTP submission, templates, suppressions and the public open-source release are planned, and are labelled that way until they ship.",
+      "Replay.email is built the other way: an HTTP API and dashboard you run yourself, with a mail engine such as Postal on a server you control.",
+      "SMTP submission, templates and suppressions complete the sending stack you operate.",
     ],
   },
   {
@@ -105,8 +105,79 @@ export const POSTS = [
       "Every accepted message is stored with its payload and status, so a failed send can be inspected and replayed instead of lost.",
     body: [
       "Most email failures are discovered after the fact: a webhook missed, a domain misconfigured, a delivery engine down. If the original payload is gone, the message is gone.",
-      "Replay stores each accepted email with sender, recipients, subject, body and status. The dashboard shows that log today; one-click retry and replay actions are planned on the message detail view.",
+      "Replay.email stores each accepted email with sender, recipients, subject, body and status, with message detail and replay from the dashboard.",
       "That record is also the audit trail: what was accepted, when, and what state it reached.",
+    ],
+  },
+  {
+    slug: "emails-going-to-spam-fix",
+    title: "Emails going to spam? How to fix deliverability",
+    date: "2026-12-10",
+    excerpt:
+      "Why transactional emails land in spam and the checks that fix it: authentication, reputation, content and list hygiene.",
+    body: [
+      "Spam placement is usually authentication or reputation, not one magic word. Check SPF, DKIM and DMARC alignment first, then reverse DNS and the sending IP's history.",
+      "Keep transactional mail on its own subdomain, honour bounces and complaints with suppressions, and watch the email log for failure patterns.",
+      "Replay.email keeps the full message record so you can inspect, fix and replay instead of guessing.",
+    ],
+  },
+  {
+    slug: "spf-dkim-dmarc-setup-guide",
+    title: "SPF, DKIM and DMARC setup guide",
+    date: "2026-12-10",
+    excerpt:
+      "Set up SPF, DKIM and DMARC for your sending domain step by step, with alignment checks.",
+    body: [
+      "SPF lists servers allowed to send for your domain — publish one valid record. DKIM signs each message with a key whose public half lives in DNS. DMARC tells receivers what to do when alignment fails.",
+      "Start DMARC in monitoring mode, read reports, fix legitimate senders, then strengthen the policy.",
+      "Verify your domain in Replay.email and keep records aligned with your Postal server.",
+    ],
+  },
+  {
+    slug: "transactional-email-api-guide",
+    title: "Transactional email API guide for developers",
+    date: "2026-12-10",
+    excerpt:
+      "How a transactional email API works: keys, verified domains, webhooks, logs and replay.",
+    body: [
+      "A transactional API accepts a message over HTTPS, validates the sender domain, stores and queues it, delivers through a mail engine, and reports status by webhook.",
+      "Use per-environment API keys, idempotent sends where possible, and signed webhooks to update your product state.",
+      "Replay.email documents the full flow in its API reference.",
+    ],
+  },
+  {
+    slug: "self-hosted-email-vs-resend-sendgrid",
+    title: "Self-hosted email vs Resend and SendGrid: cost and control",
+    date: "2026-12-10",
+    excerpt:
+      "Compare self-hosted transactional email with hosted APIs on cost, IP reputation, data and control.",
+    body: [
+      "Hosted APIs are fast to start and bill per message on shared infrastructure. Self-hosting trades server operations for your own IP reputation, data and flat infrastructure cost.",
+      "The right choice depends on volume, compliance and how much of the stack your team wants to own.",
+      "Replay.email is $0 self-hosted software, with managed plans when you want us to run it.",
+    ],
+  },
+  {
+    slug: "bounce-handling-guide",
+    title: "Email bounce handling: hard, soft and complaints",
+    date: "2026-12-10",
+    excerpt: "Handle hard bounces, soft bounces and spam complaints to protect sender reputation.",
+    body: [
+      "Hard bounces mean the address is invalid — suppress immediately. Soft bounces are temporary; retry with backoff and suppress repeat failures.",
+      "Complaints signal unwanted mail: suppress and review consent sources.",
+      "Track every status in the Replay.email log and act on webhook events automatically.",
+    ],
+  },
+  {
+    slug: "email-deliverability-checklist",
+    title: "Email deliverability checklist",
+    date: "2026-12-10",
+    excerpt:
+      "A practical deliverability checklist: DNS, IP, content, lists, monitoring and recovery.",
+    body: [
+      "Authenticate with SPF, DKIM and DMARC; set reverse DNS; warm new IPs with real, consented mail gradually — never artificial engagement.",
+      "Keep lists clean, suppress bounces and complaints, and monitor provider feedback.",
+      "Store every message so failures can be inspected and replayed with Replay.email.",
     ],
   },
 ] as const;

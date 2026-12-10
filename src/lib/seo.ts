@@ -11,6 +11,8 @@ export function seo(path: string, title: string, description: string) {
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Replay.email" },
+      { property: "og:locale", content: "en_US" },
       { property: "og:url", content: url },
       { property: "og:image", content: `${SITE}/og-image.png` },
       { name: "twitter:card", content: "summary_large_image" },

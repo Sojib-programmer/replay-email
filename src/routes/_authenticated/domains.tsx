@@ -6,7 +6,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { CopyButton } from "@/components/code-block";
-import { EmptyState, PageHeader, QueryError } from "@/components/page-header";
+import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,7 +15,9 @@ import { addDomain, verifyDomain } from "@/lib/dashboard.functions";
 import { domainNameSchema, verificationRecord } from "@/lib/email-api";
 
 export const Route = createFileRoute("/_authenticated/domains")({
-  head: () => ({ meta: [{ title: "Domains — Replay" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [{ title: "Domains — Replay.email" }, { name: "robots", content: "noindex" }],
+  }),
   component: DomainsPage,
 });
 
@@ -103,7 +105,7 @@ function DomainsPage() {
         </Button>
       </form>
       {isPending ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <LoadingSkeleton />
       ) : isError ? (
         <QueryError label="domains" onRetry={() => void refetch()} />
       ) : domains.length === 0 ? (

@@ -18,4 +18,17 @@
   <url><loc>https://replay.email/privacy</loc></url>
   <url><loc>https://replay.email/terms</loc></url>
   <url><loc>https://replay.email/early-access</loc></url>
+  <url><loc>https://replay.email/acceptable-use</loc></url>
+  <url><loc>https://replay.email/refund-policy</loc></url>
+  <url><loc>https://replay.email/cookie-policy</loc></url>
+  <url><loc>https://replay.email/blog/emails-going-to-spam-fix</loc></url>
+  <url><loc>https://replay.email/blog/spf-dkim-dmarc-setup-guide</loc></url>
+  <url><loc>https://replay.email/blog/transactional-email-api-guide</loc></url>
+  <url><loc>https://replay.email/blog/self-hosted-email-vs-resend-sendgrid</loc></url>
+  <url><loc>https://replay.email/blog/bounce-handling-guide</loc></url>
+  <url><loc>https://replay.email/blog/email-deliverability-checklist</loc></url>
+  <url><loc>https://replay.email/guides/email-deliverability</loc></url>
+  <url><loc>https://replay.email/guides/transactional-email-api</loc></url>
+  <url><loc>https://replay.email/guides/self-hosted-email</loc></url>
+  <url><loc>https://replay.email/guides/email-authentication</loc></url>
 </urlset>

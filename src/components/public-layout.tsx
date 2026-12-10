@@ -52,7 +52,7 @@ export function SiteHeader() {
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            title="Repository is private during early access"
+            title="Replay.email on GitHub"
           >
             <Github className="size-4" /> GitHub
           </a>
@@ -68,7 +68,9 @@ export function SiteHeader() {
             </Button>
           )}
           <Button asChild size="sm">
-            <Link to="/early-access">Get early access</Link>
+            <Link to="/auth" search={{ mode: "signup" }}>
+              Create account
+            </Link>
           </Button>
           <button
             type="button"
@@ -99,7 +101,7 @@ export function SiteHeader() {
             rel="noreferrer"
             className="rounded-md px-3 py-2 text-sm hover:bg-accent"
           >
-            GitHub (private during early access)
+            GitHub
           </a>
           <Link
             to={signedIn ? "/overview" : "/auth"}
@@ -108,6 +110,16 @@ export function SiteHeader() {
           >
             {signedIn ? "Dashboard" : "Sign in"}
           </Link>
+          {!signedIn ? (
+            <Link
+              to="/auth"
+              search={{ mode: "signup" }}
+              onClick={() => setOpen(false)}
+              className="rounded-md px-3 py-2 text-sm font-medium hover:bg-accent"
+            >
+              Create account
+            </Link>
+          ) : null}
         </nav>
       ) : null}
     </header>
@@ -132,7 +144,7 @@ const FOOTER: { title: string; links: { label: string; to?: string; href?: strin
       { label: "Documentation", to: "/docs" },
       { label: "API reference", to: "/docs" },
       { label: "Changelog", to: "/changelog" },
-      { label: "GitHub (private, early access)", href: GITHUB_URL },
+      { label: "GitHub", href: GITHUB_URL },
     ],
   },
   {
@@ -140,8 +152,12 @@ const FOOTER: { title: string; links: { label: string; to?: string; href?: strin
     links: [
       { label: "FAQ", to: "/faq" },
       { label: "Blog", to: "/blog" },
+      { label: "Deliverability guide", to: "/guides/email-deliverability" },
+      { label: "Transactional API guide", to: "/guides/transactional-email-api" },
+      { label: "Self-hosted guide", to: "/guides/self-hosted-email" },
+      { label: "SPF/DKIM/DMARC guide", to: "/guides/email-authentication" },
       { label: "About", to: "/about" },
-      { label: "Get early access", to: "/early-access" },
+      { label: "Get started", to: "/early-access" },
     ],
   },
   {
@@ -150,6 +166,9 @@ const FOOTER: { title: string; links: { label: string; to?: string; href?: strin
       { label: "Security", to: "/security" },
       { label: "Privacy", to: "/privacy" },
       { label: "Terms", to: "/terms" },
+      { label: "Acceptable use", to: "/acceptable-use" },
+      { label: "Refund policy", to: "/refund-policy" },
+      { label: "Cookie policy", to: "/cookie-policy" },
     ],
   },
 ];
@@ -161,8 +180,19 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-3 max-w-xs text-sm text-muted-foreground">
-            Your email. Your infrastructure. Your control. Replay.email is under development;
-            planned features are labelled as planned.
+            Your email. Your infrastructure. Your control.
+          </p>
+          <p className="mt-3 text-sm text-muted-foreground">
+            A{" "}
+            <a
+              href="https://marketsyncglobal.com"
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-foreground underline-offset-4 hover:underline"
+            >
+              MarketSync Global
+            </a>{" "}
+            product
           </p>
         </div>
         {FOOTER.map((col) => (
@@ -193,7 +223,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t">
         <p className="mx-auto w-full max-w-6xl px-5 py-4 text-xs text-muted-foreground">
-          Replay.email — open-source release planned; the repository is private during early access.
+          Replay.email — Your email. Your infrastructure. Your control.
         </p>
       </div>
     </footer>
@@ -202,9 +232,18 @@ export function SiteFooter() {
 
 export function PublicPage({ children, wide }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="gradient-wash flex min-h-screen flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-card focus:px-4 focus:py-2"
+      >
+        Skip to content
+      </a>
       <SiteHeader />
-      <main className={cn("mx-auto w-full flex-1 px-5", wide ? "max-w-6xl" : "max-w-3xl")}>
+      <main
+        id="main-content"
+        className={cn("mx-auto w-full flex-1 px-5", wide ? "max-w-6xl" : "max-w-3xl")}
+      >
         {children}
       </main>
       <SiteFooter />
@@ -230,36 +269,10 @@ export function PageHero({
   );
 }
 
-export function PlannedBadge({ className }: { className?: string | undefined }) {
-  return (
-    <Badge
-      variant="outline"
-      className={cn(
-        "gap-1.5 rounded-full border-mint/70 bg-mint/10 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-foreground",
-        className,
-      )}
-    >
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-mint" />
-      Planned
-    </Badge>
-  );
-}
-export function LiveBadge() {
-  return (
-    <Badge
-      variant="secondary"
-      className="gap-1.5 rounded-full border border-primary/25 bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-navy"
-    >
-      <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
-      Implemented
-    </Badge>
-  );
-}
-
 export function FeatureGrid({
   items,
 }: {
-  items: { icon: ReactNode; title: string; body: string; planned?: boolean }[];
+  items: { icon: ReactNode; title: string; body: string }[];
 }) {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -269,7 +282,6 @@ export function FeatureGrid({
             <IconChip className="icon-tile size-14 rounded-2xl [&_svg]:size-7 [&_svg]:stroke-[1.75]">
               {f.icon}
             </IconChip>
-            {f.planned ? <PlannedBadge /> : <LiveBadge />}
           </div>
           <h3 className="mt-5 text-[17px] font-semibold tracking-tight text-foreground">
             {f.title}
@@ -286,8 +298,7 @@ export function CtaBand() {
     <section className="bg-gradient-corporate my-16 rounded-2xl px-6 py-10 text-center text-white shadow-xl shadow-primary/20">
       <h2 className="text-2xl font-semibold">Your email. Your infrastructure. Your control.</h2>
       <p className="mx-auto mt-2 max-w-xl text-sm text-white/85">
-        Replay.email is under development. Join early access to follow the self-hosted release;
-        managed plans are planned and not purchasable yet.
+        Start sending with the email API you own — self-hosted or managed.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <Button
@@ -295,7 +306,7 @@ export function CtaBand() {
           size="lg"
           className="bg-none bg-white text-navy shadow-lg hover:bg-white/90"
         >
-          <Link to="/early-access">Get early access</Link>
+          <Link to="/early-access">Get started</Link>
         </Button>
         <Button
           asChild

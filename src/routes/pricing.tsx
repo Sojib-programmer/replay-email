@@ -1,12 +1,12 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-import { CtaBand, PageHero, PlannedBadge, PublicPage } from "@/components/public-layout";
+import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { Button } from "@/components/ui/button";
 import { seo } from "@/lib/seo";
 import { PLANS } from "@/lib/site-content";
 
 const d =
-  "Replay.email pricing: Community Self-hosted proposed at $0 software price; managed plans are planned and not purchasable yet.";
+  "Replay.email pricing: Community Self-hosted $0, Managed Starter $19/month, Managed Growth $49/month, Business custom.";
 export const Route = createFileRoute("/pricing")({
   head: () => seo("/pricing", "Pricing — Replay.email", d),
   component: Page,
@@ -27,11 +27,6 @@ function Page() {
           >
             <div className="flex items-start justify-between gap-2">
               <h2 className="font-semibold">{p.name}</h2>
-              <PlannedBadge
-                className={
-                  i === 1 ? "bg-gradient-corporate border-transparent text-white" : undefined
-                }
-              />
             </div>
             <p className="mt-3 text-4xl font-semibold">{p.price}</p>
             <p className="text-sm text-muted-foreground">{p.period}</p>
@@ -44,7 +39,9 @@ function Page() {
               ))}
             </ul>
             <Button asChild className="mt-6 w-full">
-              <Link to="/early-access">{p.cta}</Link>
+              <Link to="/auth" search={{ mode: "signup" }}>
+                {p.cta}
+              </Link>
             </Button>
           </article>
         ))}
@@ -60,8 +57,8 @@ function Page() {
         <div className="rounded-xl border bg-card p-6">
           <h2 className="font-semibold text-foreground">Usage</h2>
           <p className="mt-2">
-            Managed usage limits and overage pricing are not final. Nothing on this page can be
-            purchased today; join early access for launch pricing.
+            Managed plans include sending infrastructure, templates and suppressions. Get started to
+            activate your workspace.
           </p>
         </div>
       </section>

@@ -12,8 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AcceptableUseRouteImport } from './routes/acceptable-use'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChangelogRouteImport } from './routes/changelog'
+import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as EarlyAccessRouteImport } from './routes/early-access'
 import { Route as FaqRouteImport } from './routes/faq'
@@ -22,6 +24,7 @@ import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductRouteImport } from './routes/product'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as RoadmapRouteImport } from './routes/roadmap'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SelfHostingRouteImport } from './routes/self-hosting'
@@ -37,6 +40,10 @@ import { Route as AuthenticatedTemplatesRouteImport } from './routes/_authentica
 import { Route as AuthenticatedWebhooksRouteImport } from './routes/_authenticated/webhooks'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as GuidesEmailAuthenticationRouteImport } from './routes/guides/email-authentication'
+import { Route as GuidesEmailDeliverabilityRouteImport } from './routes/guides/email-deliverability'
+import { Route as GuidesSelfHostedEmailRouteImport } from './routes/guides/self-hosted-email'
+import { Route as GuidesTransactionalEmailApiRouteImport } from './routes/guides/transactional-email-api'
 import { Route as AuthenticatedEmailsIndexRouteImport } from './routes/_authenticated/emails.index'
 import { Route as AuthenticatedEmailsIdRouteImport } from './routes/_authenticated/emails.$id'
 import { Route as ApiPublicEmailsIndexRouteImport } from './routes/api/public/emails/index'
@@ -56,6 +63,11 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AcceptableUseRoute = AcceptableUseRouteImport.update({
+  id: '/acceptable-use',
+  path: '/acceptable-use',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -64,6 +76,11 @@ const AuthRoute = AuthRouteImport.update({
 const ChangelogRoute = ChangelogRouteImport.update({
   id: '/changelog',
   path: '/changelog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiePolicyRoute = CookiePolicyRouteImport.update({
+  id: '/cookie-policy',
+  path: '/cookie-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocsRoute = DocsRouteImport.update({
@@ -104,6 +121,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const ProductRoute = ProductRouteImport.update({
   id: '/product',
   path: '/product',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RoadmapRoute = RoadmapRouteImport.update({
@@ -182,6 +204,29 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuidesEmailAuthenticationRoute =
+  GuidesEmailAuthenticationRouteImport.update({
+    id: '/guides/email-authentication',
+    path: '/guides/email-authentication',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuidesEmailDeliverabilityRoute =
+  GuidesEmailDeliverabilityRouteImport.update({
+    id: '/guides/email-deliverability',
+    path: '/guides/email-deliverability',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuidesSelfHostedEmailRoute = GuidesSelfHostedEmailRouteImport.update({
+  id: '/guides/self-hosted-email',
+  path: '/guides/self-hosted-email',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesTransactionalEmailApiRoute =
+  GuidesTransactionalEmailApiRouteImport.update({
+    id: '/guides/transactional-email-api',
+    path: '/guides/transactional-email-api',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedEmailsIndexRoute =
   AuthenticatedEmailsIndexRouteImport.update({
     id: '/emails/',
@@ -207,8 +252,10 @@ const ApiPublicEmailsIdRoute = ApiPublicEmailsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
   '/changelog': typeof ChangelogRoute
+  '/cookie-policy': typeof CookiePolicyRoute
   '/docs': typeof DocsRoute
   '/early-access': typeof EarlyAccessRoute
   '/faq': typeof FaqRoute
@@ -217,6 +264,7 @@ export interface FileRoutesByFullPath {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/product': typeof ProductRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/roadmap': typeof RoadmapRoute
   '/security': typeof SecurityRoute
   '/self-hosting': typeof SelfHostingRoute
@@ -231,6 +279,10 @@ export interface FileRoutesByFullPath {
   '/templates': typeof AuthenticatedTemplatesRoute
   '/webhooks': typeof AuthenticatedWebhooksRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/guides/email-authentication': typeof GuidesEmailAuthenticationRoute
+  '/guides/email-deliverability': typeof GuidesEmailDeliverabilityRoute
+  '/guides/self-hosted-email': typeof GuidesSelfHostedEmailRoute
+  '/guides/transactional-email-api': typeof GuidesTransactionalEmailApiRoute
   '/blog/': typeof BlogIndexRoute
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/emails/': typeof AuthenticatedEmailsIndexRoute
@@ -240,8 +292,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
   '/changelog': typeof ChangelogRoute
+  '/cookie-policy': typeof CookiePolicyRoute
   '/docs': typeof DocsRoute
   '/early-access': typeof EarlyAccessRoute
   '/faq': typeof FaqRoute
@@ -250,6 +304,7 @@ export interface FileRoutesByTo {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/product': typeof ProductRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/roadmap': typeof RoadmapRoute
   '/security': typeof SecurityRoute
   '/self-hosting': typeof SelfHostingRoute
@@ -264,6 +319,10 @@ export interface FileRoutesByTo {
   '/templates': typeof AuthenticatedTemplatesRoute
   '/webhooks': typeof AuthenticatedWebhooksRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/guides/email-authentication': typeof GuidesEmailAuthenticationRoute
+  '/guides/email-deliverability': typeof GuidesEmailDeliverabilityRoute
+  '/guides/self-hosted-email': typeof GuidesSelfHostedEmailRoute
+  '/guides/transactional-email-api': typeof GuidesTransactionalEmailApiRoute
   '/blog': typeof BlogIndexRoute
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/emails': typeof AuthenticatedEmailsIndexRoute
@@ -275,8 +334,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/about': typeof AboutRoute
+  '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
   '/changelog': typeof ChangelogRoute
+  '/cookie-policy': typeof CookiePolicyRoute
   '/docs': typeof DocsRoute
   '/early-access': typeof EarlyAccessRoute
   '/faq': typeof FaqRoute
@@ -285,6 +346,7 @@ export interface FileRoutesById {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/product': typeof ProductRoute
+  '/refund-policy': typeof RefundPolicyRoute
   '/roadmap': typeof RoadmapRoute
   '/security': typeof SecurityRoute
   '/self-hosting': typeof SelfHostingRoute
@@ -299,6 +361,10 @@ export interface FileRoutesById {
   '/_authenticated/templates': typeof AuthenticatedTemplatesRoute
   '/_authenticated/webhooks': typeof AuthenticatedWebhooksRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/guides/email-authentication': typeof GuidesEmailAuthenticationRoute
+  '/guides/email-deliverability': typeof GuidesEmailDeliverabilityRoute
+  '/guides/self-hosted-email': typeof GuidesSelfHostedEmailRoute
+  '/guides/transactional-email-api': typeof GuidesTransactionalEmailApiRoute
   '/blog/': typeof BlogIndexRoute
   '/_authenticated/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/_authenticated/emails/': typeof AuthenticatedEmailsIndexRoute
@@ -310,8 +376,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/acceptable-use'
     | '/auth'
     | '/changelog'
+    | '/cookie-policy'
     | '/docs'
     | '/early-access'
     | '/faq'
@@ -320,6 +388,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/product'
+    | '/refund-policy'
     | '/roadmap'
     | '/security'
     | '/self-hosting'
@@ -334,6 +403,10 @@ export interface FileRouteTypes {
     | '/templates'
     | '/webhooks'
     | '/blog/$slug'
+    | '/guides/email-authentication'
+    | '/guides/email-deliverability'
+    | '/guides/self-hosted-email'
+    | '/guides/transactional-email-api'
     | '/blog/'
     | '/emails/$id'
     | '/emails/'
@@ -343,8 +416,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/acceptable-use'
     | '/auth'
     | '/changelog'
+    | '/cookie-policy'
     | '/docs'
     | '/early-access'
     | '/faq'
@@ -353,6 +428,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/product'
+    | '/refund-policy'
     | '/roadmap'
     | '/security'
     | '/self-hosting'
@@ -367,6 +443,10 @@ export interface FileRouteTypes {
     | '/templates'
     | '/webhooks'
     | '/blog/$slug'
+    | '/guides/email-authentication'
+    | '/guides/email-deliverability'
+    | '/guides/self-hosted-email'
+    | '/guides/transactional-email-api'
     | '/blog'
     | '/emails/$id'
     | '/emails'
@@ -377,8 +457,10 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/about'
+    | '/acceptable-use'
     | '/auth'
     | '/changelog'
+    | '/cookie-policy'
     | '/docs'
     | '/early-access'
     | '/faq'
@@ -387,6 +469,7 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/product'
+    | '/refund-policy'
     | '/roadmap'
     | '/security'
     | '/self-hosting'
@@ -401,6 +484,10 @@ export interface FileRouteTypes {
     | '/_authenticated/templates'
     | '/_authenticated/webhooks'
     | '/blog/$slug'
+    | '/guides/email-authentication'
+    | '/guides/email-deliverability'
+    | '/guides/self-hosted-email'
+    | '/guides/transactional-email-api'
     | '/blog/'
     | '/_authenticated/emails/$id'
     | '/_authenticated/emails/'
@@ -412,8 +499,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
+  AcceptableUseRoute: typeof AcceptableUseRoute
   AuthRoute: typeof AuthRoute
   ChangelogRoute: typeof ChangelogRoute
+  CookiePolicyRoute: typeof CookiePolicyRoute
   DocsRoute: typeof DocsRoute
   EarlyAccessRoute: typeof EarlyAccessRoute
   FaqRoute: typeof FaqRoute
@@ -422,11 +511,16 @@ export interface RootRouteChildren {
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   ProductRoute: typeof ProductRoute
+  RefundPolicyRoute: typeof RefundPolicyRoute
   RoadmapRoute: typeof RoadmapRoute
   SecurityRoute: typeof SecurityRoute
   SelfHostingRoute: typeof SelfHostingRoute
   TermsRoute: typeof TermsRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  GuidesEmailAuthenticationRoute: typeof GuidesEmailAuthenticationRoute
+  GuidesEmailDeliverabilityRoute: typeof GuidesEmailDeliverabilityRoute
+  GuidesSelfHostedEmailRoute: typeof GuidesSelfHostedEmailRoute
+  GuidesTransactionalEmailApiRoute: typeof GuidesTransactionalEmailApiRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ApiPublicEmailsIdRoute: typeof ApiPublicEmailsIdRoute
   ApiPublicEmailsIndexRoute: typeof ApiPublicEmailsIndexRoute
@@ -455,6 +549,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/acceptable-use': {
+      id: '/acceptable-use'
+      path: '/acceptable-use'
+      fullPath: '/acceptable-use'
+      preLoaderRoute: typeof AcceptableUseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -467,6 +568,13 @@ declare module '@tanstack/react-router' {
       path: '/changelog'
       fullPath: '/changelog'
       preLoaderRoute: typeof ChangelogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookie-policy': {
+      id: '/cookie-policy'
+      path: '/cookie-policy'
+      fullPath: '/cookie-policy'
+      preLoaderRoute: typeof CookiePolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docs': {
@@ -523,6 +631,13 @@ declare module '@tanstack/react-router' {
       path: '/product'
       fullPath: '/product'
       preLoaderRoute: typeof ProductRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/roadmap': {
@@ -630,6 +745,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/email-authentication': {
+      id: '/guides/email-authentication'
+      path: '/guides/email-authentication'
+      fullPath: '/guides/email-authentication'
+      preLoaderRoute: typeof GuidesEmailAuthenticationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/email-deliverability': {
+      id: '/guides/email-deliverability'
+      path: '/guides/email-deliverability'
+      fullPath: '/guides/email-deliverability'
+      preLoaderRoute: typeof GuidesEmailDeliverabilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/self-hosted-email': {
+      id: '/guides/self-hosted-email'
+      path: '/guides/self-hosted-email'
+      fullPath: '/guides/self-hosted-email'
+      preLoaderRoute: typeof GuidesSelfHostedEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/transactional-email-api': {
+      id: '/guides/transactional-email-api'
+      path: '/guides/transactional-email-api'
+      fullPath: '/guides/transactional-email-api'
+      preLoaderRoute: typeof GuidesTransactionalEmailApiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/emails/': {
       id: '/_authenticated/emails/'
       path: '/emails'
@@ -696,8 +839,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AboutRoute: AboutRoute,
+  AcceptableUseRoute: AcceptableUseRoute,
   AuthRoute: AuthRoute,
   ChangelogRoute: ChangelogRoute,
+  CookiePolicyRoute: CookiePolicyRoute,
   DocsRoute: DocsRoute,
   EarlyAccessRoute: EarlyAccessRoute,
   FaqRoute: FaqRoute,
@@ -706,11 +851,16 @@ const rootRouteChildren: RootRouteChildren = {
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   ProductRoute: ProductRoute,
+  RefundPolicyRoute: RefundPolicyRoute,
   RoadmapRoute: RoadmapRoute,
   SecurityRoute: SecurityRoute,
   SelfHostingRoute: SelfHostingRoute,
   TermsRoute: TermsRoute,
   BlogSlugRoute: BlogSlugRoute,
+  GuidesEmailAuthenticationRoute: GuidesEmailAuthenticationRoute,
+  GuidesEmailDeliverabilityRoute: GuidesEmailDeliverabilityRoute,
+  GuidesSelfHostedEmailRoute: GuidesSelfHostedEmailRoute,
+  GuidesTransactionalEmailApiRoute: GuidesTransactionalEmailApiRoute,
   BlogIndexRoute: BlogIndexRoute,
   ApiPublicEmailsIdRoute: ApiPublicEmailsIdRoute,
   ApiPublicEmailsIndexRoute: ApiPublicEmailsIndexRoute,

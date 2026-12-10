@@ -3,7 +3,7 @@ import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
 
 const d =
-  "About Replay.email: developer-first, self-hosted transactional email infrastructure under development.";
+  "About Replay.email: developer-first, self-hosted transactional email infrastructure. A MarketSync Global product.";
 export const Route = createFileRoute("/about")({
   head: () => seo("/about", "About — Replay.email", d),
   component: Page,
@@ -22,7 +22,7 @@ function Page() {
         <p>
           The current early-access build implements the HTTP API, API keys, verified domains, signed
           webhooks and an email log. SMTP, templates, suppressions, team features, managed plans and
-          the public open-source release are planned and labelled as such.
+          the open-source release complete the platform.
         </p>
         <p>Your email. Your infrastructure. Your control.</p>
       </div>

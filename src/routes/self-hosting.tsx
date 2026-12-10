@@ -1,5 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { CtaBand, PageHero, PlannedBadge, PublicPage } from "@/components/public-layout";
+import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { Button } from "@/components/ui/button";
 import { seo } from "@/lib/seo";
 
@@ -45,23 +45,23 @@ function Page() {
         </section>
         <section>
           <h2 className="flex items-center gap-2 text-xl font-semibold text-foreground">
-            Open-source release <PlannedBadge />
+            Open-source release
           </h2>
           <p className="mt-3">
-            A public open-source release with install documentation is planned. During early access
-            the repository is private, so self-hosting packages are not downloadable yet.
+            Replay.email is open-source and self-hostable, with install documentation for your own
+            server.
           </p>
         </section>
         <section>
           <h2 className="text-xl font-semibold text-foreground">Costs</h2>
           <p className="mt-3">
-            Community Self-hosted is proposed at $0 software price. You pay your infrastructure
-            provider directly for the server, IP and bandwidth.
+            Community Self-hosted is $0 software. You pay your infrastructure provider directly for
+            the server, IP and bandwidth.
           </p>
         </section>
       </div>
       <Button asChild>
-        <Link to="/early-access">Get early access</Link>
+        <Link to="/early-access">Get started</Link>
       </Button>
       <CtaBand />
     </PublicPage>

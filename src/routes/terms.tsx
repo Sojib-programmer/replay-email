@@ -1,32 +1,75 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
-
-const d = "Terms for using the Replay.email early-access build.";
+const d = "Terms for the Replay.email self-hosted and managed transactional email API.";
 export const Route = createFileRoute("/terms")({
-  head: () => seo("/terms", "Terms — Replay.email", d),
+  head: () => seo("/terms", "Terms of Service — Replay.email", d),
   component: Page,
 });
 function Page() {
   return (
     <PublicPage>
-      <PageHero eyebrow="Terms" title="Terms" lead={d} />
-      <div className="grid gap-5 pb-20 text-[15px] leading-relaxed text-muted-foreground">
-        <p>
-          Replay.email is provided in early access, under development, without uptime or delivery
-          guarantees. Planned features may change or not ship.
-        </p>
-        <p>
-          You are responsible for the mail you send, the domains you verify, and compliance with
-          anti-spam and privacy law in your jurisdiction.
-        </p>
-        <p>
-          Managed plans shown on the pricing page are proposed and not purchasable; no payment is
-          taken through this site.
-        </p>
+      <PageHero eyebrow="Terms of Service" title="Terms of Service" lead={d} />
+      <div className="grid gap-7 pb-20 text-[15px] leading-relaxed text-muted-foreground">
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">1. Service</h2>
+          <p className="mt-2">
+            Replay.email provides a transactional email API, dashboard, verified domains, API keys,
+            webhooks and email log, available self-hosted and as managed plans.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">2. Accounts</h2>
+          <p className="mt-2">
+            You are responsible for your account, sign-in provider and all activity under it. Keep
+            credentials secure and notify us of unauthorised use.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">3. Acceptable use and anti-spam</h2>
+          <p className="mt-2">
+            Send only mail recipients have consented to or that is transactional for your product.
+            No spam, purchased lists, phishing, malware or deceptive headers. See the Acceptable Use
+            Policy.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">4. API keys</h2>
+          <p className="mt-2">
+            Keys are shown once and stored as hashes. You are responsible for keys you create;
+            revoke compromised keys immediately.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">5. Sending rules</h2>
+          <p className="mt-2">
+            Send only from verified domains. Maintain valid SPF, DKIM and DMARC, honour unsubscribes
+            and suppressions, and comply with anti-spam and privacy law in your jurisdiction.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">6. Suspension</h2>
+          <p className="mt-2">
+            We may suspend sending or accounts that violate these terms, harm deliverability, or
+            create security or legal risk.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">7. Liability</h2>
+          <p className="mt-2">
+            Replay.email is provided without inbox-placement guarantees. To the extent permitted by
+            law, liability is limited to fees paid for the service in the prior three months.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">8. Governing terms</h2>
+          <p className="mt-2">
+            These terms are governed by the laws applicable to MarketSync Global. Updates are posted
+            on this page with a new date.
+          </p>
+        </section>
         <p className="text-sm">
-          Last updated 2026-12-10. This page describes the early-access build and will be revised
-          before general availability.
+          Last updated 2026-12-10. Replay.email is a MarketSync Global product.
         </p>
       </div>
     </PublicPage>

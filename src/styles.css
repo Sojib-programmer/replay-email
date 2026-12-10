@@ -229,3 +229,35 @@
     outline-offset: 2px;
   }
 }
+
+@layer utilities {
+  .orb{position:absolute;border-radius:9999px;filter:blur(60px);opacity:.35;pointer-events:none}
+  .orb-a{width:320px;height:320px;background:var(--primary);top:-40px;left:-80px;animation:float 9s ease-in-out infinite}
+  .orb-b{width:260px;height:260px;background:var(--mint);bottom:-30px;right:-60px;animation:float 11s ease-in-out infinite reverse}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
+  .marquee-track{animation:marquee 28s linear infinite;width:max-content}
+  @keyframes marquee{to{transform:translateX(-50%)}}
+  .status-dot{width:8px;height:8px;border-radius:9999px;background:var(--mint);animation:pulse-dot 1.8s ease-in-out infinite}
+  @keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+  .typing{overflow:hidden;white-space:nowrap;animation:typing 3.2s steps(42) infinite alternate}
+  @keyframes typing{from{max-width:0}to{max-width:100%}}
+  .feature-card{position:relative;overflow:hidden}
+  .feature-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,oklch(1 0 0/.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s ease;pointer-events:none}
+  .feature-card:hover::after{transform:translateX(120%)}
+  .feature-card:hover .icon-tile{transform:scale(1.06) rotate(-2deg)}
+  .icon-tile{transition:transform .3s ease}
+  .reveal{animation:reveal .8s ease both}
+  @keyframes reveal{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){
+    .orb,.marquee-track,.status-dot,.typing,.reveal{animation:none}
+    .feature-card::after{display:none}
+    .feature-card:hover .icon-tile{transform:none}
+  }
+}
+
+@layer utilities{
+ .glass{background:linear-gradient(135deg,oklch(1 0 0/.75),oklch(1 0 0/.45));backdrop-filter:blur(12px);border:1px solid oklch(1 0 0/.6);box-shadow:0 20px 40px -24px color-mix(in oklab,var(--navy) 35%,transparent);transition:transform .35s ease,box-shadow .35s ease}
+ .glass:hover{transform:translateY(-3px)}
+ .gradient-wash{background:linear-gradient(180deg,color-mix(in oklab,var(--primary) 7%,var(--background)),var(--background) 55%,color-mix(in oklab,var(--mint) 6%,var(--background)))}
+ @media (prefers-reduced-motion: reduce){.glass{transition:none}.glass:hover{transform:none}}
+}

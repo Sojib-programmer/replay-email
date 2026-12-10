@@ -7,7 +7,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { CopyButton } from "@/components/code-block";
-import { EmptyState, PageHeader, QueryError } from "@/components/page-header";
+import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +16,9 @@ import { createWebhook } from "@/lib/dashboard.functions";
 import { webhookUrlSchema } from "@/lib/email-api";
 
 export const Route = createFileRoute("/_authenticated/webhooks")({
-  head: () => ({ meta: [{ title: "Webhooks — Replay" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [{ title: "Webhooks — Replay.email" }, { name: "robots", content: "noindex" }],
+  }),
   component: WebhooksPage,
 });
 
@@ -93,7 +95,7 @@ function WebhooksPage() {
         </Button>
       </form>
       {isPending ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <LoadingSkeleton />
       ) : isError ? (
         <QueryError label="webhooks" onRetry={() => void refetch()} />
       ) : hooks.length === 0 ? (

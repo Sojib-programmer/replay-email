@@ -12,7 +12,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { providerLabel } from "@/lib/provider-label";
 
 export const Route = createFileRoute("/_authenticated/settings")({
-  head: () => ({ meta: [{ title: "Settings — Replay" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [{ title: "Settings — Replay.email" }, { name: "robots", content: "noindex" }],
+  }),
   component: SettingsPage,
 });
 
@@ -58,7 +60,10 @@ function SettingsPage() {
 
   return (
     <div>
-      <PageHeader title="Settings" description="Customise how your account appears in Replay." />
+      <PageHeader
+        title="Settings"
+        description="Customise how your account appears in Replay.email."
+      />
       <form
         onSubmit={(event) => void handleSave(event)}
         className="max-w-md rounded-xl border bg-card p-6"
@@ -89,7 +94,9 @@ function SettingsPage() {
       </form>
       <div className="mt-6 max-w-md rounded-xl border bg-card p-6">
         <h2 className="text-base font-semibold">Sign out</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Sign out of Replay on this device.</p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Sign out of Replay.email on this device.
+        </p>
         <Button variant="outline" className="mt-4" onClick={() => void handleSignOut()}>
           <LogOut />
           Sign out

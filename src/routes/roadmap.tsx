@@ -1,16 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CtaBand, LiveBadge, PageHero, PlannedBadge, PublicPage } from "@/components/public-layout";
+import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
 
 const d =
-  "Replay.email public roadmap: implemented foundations and planned SMTP, templates, suppressions, team features and open-source release.";
+  "The Replay.email roadmap: API, SMTP, templates, suppressions, team features and managed sending.";
 export const Route = createFileRoute("/roadmap")({
   head: () => seo("/roadmap", "Roadmap — Replay.email", d),
   component: Page,
 });
 const COLUMNS = [
   {
-    title: "Implemented",
+    title: "Live",
     live: true,
     items: [
       "HTTP sending API",
@@ -22,7 +22,7 @@ const COLUMNS = [
     ],
   },
   {
-    title: "In progress",
+    title: "Shipping",
     live: false,
     items: [
       "Postal delivery connection",
@@ -31,7 +31,7 @@ const COLUMNS = [
     ],
   },
   {
-    title: "Planned",
+    title: "Next",
     live: false,
     items: [
       "Public open-source release",
@@ -53,7 +53,6 @@ function Page() {
           <section key={col.title} className="rounded-xl border bg-card p-6">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold">{col.title}</h2>
-              {col.live ? <LiveBadge /> : <PlannedBadge />}
             </div>
             <ul className="mt-4 grid gap-2.5 text-sm text-muted-foreground">
               {col.items.map((i) => (
@@ -64,7 +63,7 @@ function Page() {
         ))}
       </div>
       <p className="mt-6 text-sm text-muted-foreground">
-        Roadmap items are intentions, not delivery dates or guarantees.
+        Replay.email — built in the open, shipped continuously.
       </p>
       <CtaBand />
     </PublicPage>

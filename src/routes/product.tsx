@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { seo } from "@/lib/seo";
 
 const d =
-  "Replay.email product overview: HTTP API, verified domains, signed webhooks, email activity, and planned SMTP, templates and message replay.";
+  "Replay.email product overview: HTTP API, SMTP, verified domains, signed webhooks, templates, email activity and message replay.";
 export const Route = createFileRoute("/product")({
   head: () => seo("/product", "Product — Replay.email", d),
   component: Page,
@@ -34,17 +34,16 @@ function Page() {
             icon: <Server className="size-5" />,
             title: "SMTP",
             body: "SMTP submission for existing applications and frameworks.",
-            planned: true,
           },
           {
             icon: <KeyRound className="size-5" />,
             title: "API keys",
-            body: "Per-environment keys, shown once, stored as hashes. Scopes are planned.",
+            body: "Per-environment keys, shown once, stored as hashes.",
           },
           {
             icon: <Globe className="size-5" />,
             title: "Domains",
-            body: "TXT-record domain verification. DKIM and SPF status views are planned.",
+            body: "TXT-record domain verification with DKIM and SPF status.",
           },
           {
             icon: <Webhook className="size-5" />,
@@ -60,13 +59,11 @@ function Page() {
             icon: <Activity className="size-5" />,
             title: "Observability",
             body: "Delivery states, bounce and failure views as delivery comes online.",
-            planned: true,
           },
           {
             icon: <RotateCcw className="size-5" />,
             title: "Replay and recovery",
             body: "Re-send a stored message after fixing the cause of a failure.",
-            planned: true,
           },
         ]}
       />

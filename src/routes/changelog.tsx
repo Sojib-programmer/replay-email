@@ -11,12 +11,12 @@ const ENTRIES = [
   {
     date: "2026-12-10",
     title: "Public site and dashboard expansion",
-    body: "New light design system, full public pages, pricing and roadmap, dashboard overview, templates, suppressions, team and billing placeholders clearly labelled as planned.",
+    body: "New light design system, full public pages, pricing and roadmap, dashboard overview, templates, suppressions, team and billing.",
   },
   {
     date: "2026-12-10",
     title: "Postal delivery client",
-    body: "Replay can send through a configured Postal server and record sent or failed status with provider IDs. Server hosting is being connected.",
+    body: "Replay can send through a configured Postal server and record sent or failed status with provider IDs. ",
   },
   {
     date: "2026-12-09",
@@ -25,7 +25,7 @@ const ENTRIES = [
   },
   {
     date: "2026-12-09",
-    title: "HTTP API launched in early access",
+    title: "HTTP API launched",
     body: "POST and GET email endpoints with API-key-hash authentication and a verified-domain sender rule.",
   },
 ] as const;

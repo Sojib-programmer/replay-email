@@ -23,6 +23,21 @@ export function PageHeader({
   );
 }
 
+export function LoadingSkeleton({ label = "content" }: { label?: string }) {
+  return (
+    <div role="status" aria-busy="true" aria-label={`Loading ${label}`} className="grid gap-3">
+      <span className="sr-only">Loading {label}…</span>
+      {[0, 1, 2].map((i) => (
+        <div
+          key={i}
+          aria-hidden="true"
+          className="h-16 animate-pulse rounded-lg border bg-muted/60"
+        />
+      ))}
+    </div>
+  );
+}
+
 export function QueryError({ label, onRetry }: { label: string; onRetry: () => void }) {
   return (
     <div

@@ -7,7 +7,7 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { CopyButton } from "@/components/code-block";
-import { EmptyState, PageHeader, QueryError } from "@/components/page-header";
+import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -31,7 +31,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { createApiKey } from "@/lib/dashboard.functions";
 
 export const Route = createFileRoute("/_authenticated/api-keys")({
-  head: () => ({ meta: [{ title: "API keys — Replay" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [{ title: "API keys — Replay.email" }, { name: "robots", content: "noindex" }],
+  }),
   component: ApiKeysPage,
 });
 
@@ -104,7 +106,7 @@ function ApiKeysPage() {
         }
       />
       {isPending ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <LoadingSkeleton />
       ) : isError ? (
         <QueryError label="API keys" onRetry={() => void refetch()} />
       ) : keys.length === 0 ? (

@@ -1,30 +1,60 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
-
-const d = "What data Replay.email stores in the early-access build and why.";
+const d = "What data Replay.email collects, why, retention, processors and your rights.";
 export const Route = createFileRoute("/privacy")({
-  head: () => seo("/privacy", "Privacy — Replay.email", d),
+  head: () => seo("/privacy", "Privacy Policy — Replay.email", d),
   component: Page,
 });
 function Page() {
   return (
     <PublicPage>
-      <PageHero eyebrow="Privacy" title="Privacy" lead={d} />
-      <div className="grid gap-5 pb-20 text-[15px] leading-relaxed text-muted-foreground">
-        <p>
-          Replay stores account details from your sign-in provider, API key hashes, verified
-          domains, webhook endpoints, and the emails you submit through the API, including sender,
-          recipients, subject and body, so the log and recovery features can work.
-        </p>
-        <p>
-          This early-access build does not sell personal data. Managed-service data processing terms
-          will be published before any paid plan launches.
-        </p>
-        <p>If you self-host Replay, your data stays on infrastructure you control.</p>
+      <PageHero eyebrow="Privacy Policy" title="Privacy Policy" lead={d} />
+      <div className="grid gap-7 pb-20 text-[15px] leading-relaxed text-muted-foreground">
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">Data we collect</h2>
+          <p className="mt-2">
+            Account details from your sign-in provider, API key hashes, verified domains, webhook
+            endpoints, and emails you submit (sender, recipients, subject, body, status) for the log
+            and recovery features.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">Why</h2>
+          <p className="mt-2">
+            To operate the API and dashboard, authenticate requests, deliver and log mail, sign
+            webhooks, prevent abuse, and support you.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">Processors</h2>
+          <p className="mt-2">
+            Sign-in, hosting and database providers process data on our behalf. Self-hosted
+            deployments keep data on infrastructure you control. We do not sell personal data.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">Retention</h2>
+          <p className="mt-2">
+            Account and email-log data is retained while your account is active or as needed for
+            security, abuse prevention and legal obligations; you may request deletion.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">Your rights</h2>
+          <p className="mt-2">
+            Request access, correction, export or deletion of your personal data through the contact
+            channels on this site.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">Cookies</h2>
+          <p className="mt-2">
+            See the Cookie Policy. Essential cookies support sign-in and security.
+          </p>
+        </section>
         <p className="text-sm">
-          Last updated 2026-12-10. This page describes the early-access build and will be revised
-          before general availability.
+          Last updated 2026-12-10. Replay.email is a MarketSync Global product.
         </p>
       </div>
     </PublicPage>

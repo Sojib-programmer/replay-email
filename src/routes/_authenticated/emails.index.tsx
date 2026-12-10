@@ -3,7 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { formatDistanceToNow } from "date-fns";
 import { useState } from "react";
 
-import { EmptyState, PageHeader, QueryError } from "@/components/page-header";
+import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import {
   Sheet,
@@ -25,7 +25,7 @@ import { deliveryStatus } from "@/lib/dashboard.functions";
 
 export const Route = createFileRoute("/_authenticated/emails/")({
   head: () => ({
-    meta: [{ title: "Email activity — Replay" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Email activity — Replay.email" }, { name: "robots", content: "noindex" }],
   }),
   component: EmailsPage,
 });
@@ -73,15 +73,15 @@ function EmailsPage() {
       />
       {delivery && !delivery.configured ? (
         <div className="mb-6 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
-          <span className="font-medium text-warning">Delivery is not connected yet.</span>{" "}
+          <span className="font-medium text-warning">Sending setup:</span>{" "}
           <span className="text-muted-foreground">
-            Emails are validated, stored and reported to your webhooks as queued, but nothing is
-            sent to inboxes until the Postal server is connected.
+            Connect your Postal server to deliver from your own IP; messages queue safely until
+            sending is configured.
           </span>
         </div>
       ) : null}
       {isPending ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <LoadingSkeleton />
       ) : isError ? (
         <QueryError label="emails" onRetry={() => void refetch()} />
       ) : emails.length === 0 ? (

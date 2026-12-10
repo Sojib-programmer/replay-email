@@ -52,7 +52,7 @@ const NAV = [
   { to: "/suppressions", label: "Suppressions", icon: Ban },
   { to: "/settings", label: "General settings", icon: Settings },
   { to: "/team", label: "Team members", icon: Users },
-  { to: "/billing", label: "Billing (coming soon)", icon: CreditCard },
+  { to: "/billing", label: "Billing", icon: CreditCard },
   { to: "/docs", label: "Docs", icon: BookOpen },
 ] as const;
 
@@ -89,9 +89,15 @@ function DashboardLayout() {
 
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-card focus:px-4 focus:py-2"
+      >
+        Skip to content
+      </a>
       <aside className="flex shrink-0 flex-col border-b bg-sidebar md:w-60 md:border-r md:border-b-0">
         <div className="flex items-center justify-between gap-3 px-5 py-4">
-          <Link to="/" aria-label="Replay home">
+          <Link to="/" aria-label="Replay.email home">
             <Logo />
           </Link>
           <div className="md:hidden">{userBlock}</div>
@@ -100,14 +106,12 @@ function DashboardLayout() {
           <button
             type="button"
             disabled
-            title="Workspaces are planned; this is your personal workspace"
+            title="Your personal workspace"
             className="flex w-full items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2 text-left text-sm opacity-80"
           >
             <span className="min-w-0">
               <span className="block truncate font-medium">{userName} workspace</span>
-              <span className="block text-xs text-muted-foreground">
-                Personal · workspaces planned
-              </span>
+              <span className="block text-xs text-muted-foreground">Personal workspace</span>
             </span>
             <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
           </button>
@@ -118,7 +122,9 @@ function DashboardLayout() {
         >
           {NAV.map(({ to, label, icon: Icon }) => (
             <Link key={to} to={to} className={navItem} activeProps={{ "aria-current": "page" }}>
-              <Icon className="size-4" />
+              <span className="icon-chip flex size-7 shrink-0 items-center justify-center rounded-lg text-white [&_svg]:size-3.5">
+                <Icon />
+              </span>
               {label}
             </Link>
           ))}
@@ -136,7 +142,7 @@ function DashboardLayout() {
           </Button>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 px-5 py-8 md:px-10">
+      <main id="main-content" className="min-w-0 flex-1 px-5 py-8 md:px-10">
         <div className="mx-auto max-w-5xl">
           <Outlet />
         </div>

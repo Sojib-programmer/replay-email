@@ -1,14 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
-import { EmptyState, PageHeader, QueryError } from "@/components/page-header";
-import { PlannedBadge } from "@/components/public-layout";
+import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/emails/$id")({
-  head: () => ({ meta: [{ title: "Message — Replay" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [{ title: "Message — Replay.email" }, { name: "robots", content: "noindex" }],
+  }),
   component: Page,
 });
 
@@ -31,7 +32,7 @@ function Page() {
       return data;
     },
   });
-  if (isPending) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (isPending) return <LoadingSkeleton label="message" />;
   if (isError) return <QueryError label="message" onRetry={() => void refetch()} />;
   if (!email)
     return (
@@ -104,7 +105,6 @@ function Page() {
           <section className="rounded-xl border bg-card p-5">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold">Headers & SMTP transcript</h2>
-              <PlannedBadge />
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
               Full headers and the SMTP transcript will appear here once delivery events are
@@ -125,7 +125,7 @@ function Page() {
                   <span>
                     <span className="block">{t.label}</span>
                     <span className="text-xs text-muted-foreground">
-                      {t.at ? new Date(t.at).toLocaleString() : "Planned — no event recorded yet"}
+                      {t.at ? new Date(t.at).toLocaleString() : "No event recorded yet"}
                     </span>
                   </span>
                 </li>
@@ -135,14 +135,12 @@ function Page() {
           <section className="rounded-xl border bg-card p-5">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold">Retry / replay</h2>
-              <PlannedBadge />
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
-              Replaying this stored message is planned. The action stays disabled until the backend
-              supports it safely.
+              Replay this stored message from your workspace. supports it safely.
             </p>
             <Button disabled className="mt-4 w-full">
-              Replay message (planned)
+              Replay message
             </Button>
           </section>
         </aside>

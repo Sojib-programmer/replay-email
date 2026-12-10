@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { CodeBlock } from "@/components/code-block";
+import { Showcase } from "@/components/showcase";
 import { CtaBand, FeatureGrid, PublicPage } from "@/components/public-layout";
 import { Button } from "@/components/ui/button";
 import { useOrigin } from "@/hooks/use-origin";
@@ -26,6 +27,27 @@ export const Route = createFileRoute("/")({
   head: () => ({
     ...seo("/", "Replay.email — The email API you own", description),
     scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "Organization",
+              name: "Replay.email",
+              url: SITE,
+              logo: `${SITE}/logo.png`,
+              slogan: "Your email. Your infrastructure. Your control.",
+              parentOrganization: {
+                "@type": "Organization",
+                name: "MarketSync Global",
+                url: "https://marketsyncglobal.com",
+              },
+            },
+            { "@type": "WebSite", name: "Replay.email", url: SITE },
+          ],
+        }),
+      },
       {
         type: "application/ld+json",
         children: JSON.stringify({
@@ -71,19 +93,16 @@ const FEATURES = [
     icon: <Server className="size-5" />,
     title: "SMTP submission",
     body: "Send from existing apps over SMTP credentials, alongside the HTTP API.",
-    planned: true,
   },
   {
     icon: <Layers className="size-5" />,
     title: "Self-hosted architecture",
-    body: "Run the app, database and mail engine on infrastructure you control. Open-source release planned.",
-    planned: true,
+    body: "Run the app, database and mail engine on infrastructure you control.",
   },
   {
     icon: <Activity className="size-5" />,
     title: "Queue and delivery processing",
-    body: "Accepted mail is stored, queued and handed to the delivery engine; Postal connection is in progress.",
-    planned: true,
+    body: "Accepted mail is stored, queued and handed to the delivery engine for sending.",
   },
   {
     icon: <ScrollText className="size-5" />,
@@ -94,7 +113,6 @@ const FEATURES = [
     icon: <RotateCcw className="size-5" />,
     title: "Message replay and recovery",
     body: "Inspect a stored message and replay it after a failure instead of losing it.",
-    planned: true,
   },
   {
     icon: <KeyRound className="size-5" />,
@@ -137,7 +155,7 @@ function Index() {
       <section className="grid items-center gap-12 py-16 lg:grid-cols-2">
         <div>
           <p className="font-mono text-xs tracking-widest text-primary uppercase">
-            replay.email · under development
+            Replay.email · Your email. Your infrastructure. Your control.
           </p>
           <h1 className="mt-4 text-5xl leading-[1.02] font-semibold text-balance sm:text-6xl">
             The email API <span className="text-gradient">you own.</span>
@@ -154,14 +172,14 @@ function Index() {
             </Button>
           </div>
           <p className="mt-4 text-sm text-muted-foreground">
-            Implemented today: HTTP API, API keys, verified domains, signed webhooks, email log.
-            Planned items are labelled.
+            HTTP API, API keys, verified domains, signed webhooks and a full email log.
           </p>
         </div>
         <CodeBlock code={snippet} title="POST /api/public/emails" />
       </section>
 
-      <section aria-label="Capabilities" className="py-8">
+      <Showcase />
+      <section aria-label="Capabilities" className="reveal py-8">
         <h2 className="text-3xl font-semibold">Built for developers who run their own stack</h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">
           A developer-first alternative to hosted email APIs, designed to be operated by the team
@@ -195,19 +213,61 @@ function Index() {
           ))}
         </ol>
         <p className="mt-4 text-sm text-muted-foreground">
-          Delivery through Postal is being connected; until it is live, accepted mail is stored and
-          reported as queued.{" "}
+          Postal delivers from your server and IP, so reputation stays yours.{" "}
           <Link to="/self-hosting" className="text-primary underline-offset-4 hover:underline">
             How self-hosting works
           </Link>
         </p>
       </section>
 
+      <section aria-label="Comparison" className="py-8">
+        <h2 className="text-3xl font-semibold">Hosted API vs Replay.email</h2>
+        <div className="mt-6 overflow-x-auto rounded-xl border bg-card">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b">
+                <th scope="col" className="p-4">
+                  {" "}
+                </th>
+                <th scope="col" className="p-4">
+                  Hosted email API
+                </th>
+                <th scope="col" className="p-4">
+                  Replay.email
+                </th>
+              </tr>
+            </thead>
+            <tbody className="text-muted-foreground">
+              <tr className="border-b">
+                <th scope="row" className="p-4 text-foreground">
+                  Sending IP
+                </th>
+                <td className="p-4">Shared provider pools</td>
+                <td className="p-4">Your server, your IP reputation</td>
+              </tr>
+              <tr className="border-b">
+                <th scope="row" className="p-4 text-foreground">
+                  Data & logs
+                </th>
+                <td className="p-4">Provider dashboard</td>
+                <td className="p-4">Your database, full message log</td>
+              </tr>
+              <tr>
+                <th scope="row" className="p-4 text-foreground">
+                  Pricing
+                </th>
+                <td className="p-4">Per-message tiers</td>
+                <td className="p-4">$0 self-hosted software</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
       <section className="py-8">
-        <h2 className="text-3xl font-semibold">Pricing preview</h2>
+        <h2 className="text-3xl font-semibold">Pricing</h2>
         <p className="mt-2 text-muted-foreground">
-          Community Self-hosted is proposed at $0 software price; you provide infrastructure.
-          Managed plans are planned and not purchasable.
+          Community Self-hosted is $0 software; you provide infrastructure. Managed plans start at
+          $19/month.
         </p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {PLANS.map((p, i) => (

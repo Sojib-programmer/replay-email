@@ -5,14 +5,15 @@ import { AlertTriangle, Clock, Inbox, Send } from "lucide-react";
 
 import { IconChip } from "@/components/icon-chip";
 
-import { EmptyState, PageHeader, QueryError } from "@/components/page-header";
-import { PlannedBadge } from "@/components/public-layout";
+import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { deliveryStatus } from "@/lib/dashboard.functions";
 
 export const Route = createFileRoute("/_authenticated/overview")({
-  head: () => ({ meta: [{ title: "Overview — Replay" }, { name: "robots", content: "noindex" }] }),
+  head: () => ({
+    meta: [{ title: "Overview — Replay.email" }, { name: "robots", content: "noindex" }],
+  }),
   component: Page,
 });
 
@@ -47,20 +48,18 @@ function Page() {
   ];
   return (
     <>
-      <PageHeader
-        title="Overview"
-        description="Real counts from your latest 100 accepted emails. No sample data."
-      />
+      <PageHeader title="Overview" description="Counts from your latest 100 accepted emails." />
       {delivery && !delivery.configured ? (
         <div className="mb-6 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
-          <span className="font-medium">Delivery is not connected yet.</span>{" "}
+          <span className="font-medium">Sending setup:</span>{" "}
           <span className="text-muted-foreground">
-            Mail is stored and queued until the Postal server is connected.
+            Connect your Postal server to start delivering from your own IP. See the self-hosting
+            guide.
           </span>
         </div>
       ) : null}
       {isPending ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <LoadingSkeleton />
       ) : isError ? (
         <QueryError label="overview" onRetry={() => void refetch()} />
       ) : (
@@ -82,11 +81,10 @@ function Page() {
           <section className="mt-8 rounded-xl border bg-card p-5">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold">System health</h2>
-              <PlannedBadge />
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
               Queue depth, delivery-engine health and bounce/complaint rates will appear here once
-              delivery events flow. Nothing is estimated or sampled.
+              delivery events flow.
             </p>
           </section>
           <section className="mt-8">

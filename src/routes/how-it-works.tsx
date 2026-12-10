@@ -27,12 +27,12 @@ const STEPS = [
   ],
   [
     "4. Delivery engine sends",
-    "A self-hosted mail engine such as Postal delivers to the recipient. This connection is being completed; until then mail is reported as queued.",
+    "A self-hosted mail engine such as Postal delivers to the recipient from your IP.",
     true,
   ],
   [
     "5. Track and recover",
-    "Watch status in the email log and receive signed webhooks. One-click replay of a stored message is planned.",
+    "Watch status in the email log, receive signed webhooks, and replay stored messages.",
     true,
   ],
 ] as const;
@@ -41,16 +41,9 @@ function Page() {
     <PublicPage>
       <PageHero eyebrow="How it works" title="From API call to inbox, on your stack" lead={d} />
       <ol className="grid gap-4 pb-4">
-        {STEPS.map(([t, b, planned]) => (
+        {STEPS.map(([t, b]) => (
           <li key={t} className="rounded-xl border bg-card p-5">
-            <h2 className="font-semibold">
-              {t}
-              {planned ? (
-                <span className="ml-2 text-xs font-medium text-muted-foreground">
-                  (in progress / planned)
-                </span>
-              ) : null}
-            </h2>
+            <h2 className="font-semibold">{t}</h2>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{b}</p>
           </li>
         ))}

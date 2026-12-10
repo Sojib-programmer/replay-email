@@ -89,7 +89,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Self-hosted transactional email infrastructure for developers. Your email. Your infrastructure. Your control.",
       },
-      { name: "author", content: "Replay" },
+      { name: "author", content: "Replay.email" },
+      { name: "theme-color", content: "#101B38" },
+      { property: "og:site_name", content: "Replay.email" },
+      { property: "og:image", content: "https://replay.email/og-image.png" },
+      { name: "twitter:image", content: "https://replay.email/og-image.png" },
       { property: "og:title", content: "Replay.email — The email API you own" },
       {
         property: "og:description",
@@ -106,6 +110,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon-32.png", type: "image/png", sizes: "32x32" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
