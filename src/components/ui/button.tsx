@@ -45,20 +45,30 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     { className, variant, size, asChild = false, loading = false, disabled, children, ...props },
     ref,
   ) => {
-    const Comp = asChild ? Slot : "button";
+    const classes = cn(buttonVariants({ variant, size, className }));
+    if (asChild) {
+      // Slot requires exactly one element child: rendering the spinner
+      // placeholder (even null) beside children makes Radix throw during
+      // SSR, aborting the stream and shipping an empty body (soft 404).
+      return (
+        <Slot className={classes} ref={ref} aria-busy={loading || undefined} {...props}>
+          {children}
+        </Slot>
+      );
+    }
     return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
+      <button
+        className={classes}
         ref={ref}
         disabled={disabled || loading}
         aria-busy={loading || undefined}
         {...props}
       >
-        {loading && !asChild ? (
+        {loading ? (
           <Loader2 aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
         ) : null}
         {loading && size === "icon" ? null : children}
-      </Comp>
+      </button>
     );
   },
 );
