@@ -14,7 +14,7 @@ import {
 
 import { ArchitectureFlow } from "@/components/architecture-flow";
 import { DashboardMock, Showcase } from "@/components/showcase";
-import { CtaBand, FeatureGrid, PublicPage } from "@/components/public-layout";
+import { FeatureGrid, FinalCta, PublicPage } from "@/components/public-layout";
 import { Button } from "@/components/ui/button";
 import { useOrigin } from "@/hooks/use-origin";
 import { ORGANIZATION, seo, SITE } from "@/lib/seo";
@@ -290,7 +290,7 @@ function Index() {
           </Link>
         </p>
       </section>
-      <CtaBand />
+      <FinalCta />
     </PublicPage>
   );
 }
