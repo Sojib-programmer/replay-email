@@ -88,16 +88,16 @@ function DashboardLayout() {
   );
 
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
+    <div className="gradient-wash flex min-h-screen flex-col md:flex-row">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-card focus:px-4 focus:py-2"
       >
         Skip to content
       </a>
-      <aside className="flex shrink-0 flex-col border-b bg-sidebar md:w-60 md:border-r md:border-b-0">
+      <aside className="glass-sidebar flex shrink-0 flex-col border-b md:sticky md:top-0 md:h-screen md:w-60 md:border-r md:border-b-0">
         <div className="flex items-center justify-between gap-3 px-5 py-4">
-          <Link to="/" aria-label="Replay.email home">
+          <Link to="/" aria-label="Replay home">
             <Logo />
           </Link>
           <div className="md:hidden">{userBlock}</div>
@@ -107,7 +107,7 @@ function DashboardLayout() {
             type="button"
             disabled
             title="Your personal workspace"
-            className="flex w-full items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2 text-left text-sm opacity-80"
+            className="glass-panel flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm opacity-90"
           >
             <span className="min-w-0">
               <span className="block truncate font-medium">{userName} workspace</span>

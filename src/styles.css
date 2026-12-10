@@ -255,9 +255,130 @@
   }
 }
 
-@layer utilities{
- .glass{background:linear-gradient(135deg,oklch(1 0 0/.75),oklch(1 0 0/.45));backdrop-filter:blur(12px);border:1px solid oklch(1 0 0/.6);box-shadow:0 20px 40px -24px color-mix(in oklab,var(--navy) 35%,transparent);transition:transform .35s ease,box-shadow .35s ease}
- .glass:hover{transform:translateY(-3px)}
- .gradient-wash{background:linear-gradient(180deg,color-mix(in oklab,var(--primary) 7%,var(--background)),var(--background) 55%,color-mix(in oklab,var(--mint) 6%,var(--background)))}
- @media (prefers-reduced-motion: reduce){.glass{transition:none}.glass:hover{transform:none}}
+/* Class / glass effect: frosted translucent surfaces over the gradient wash.
+   Opacity stays high (>=72% white) so dark text keeps AA contrast; blur is
+   enhancement only, with an opaque fallback where backdrop-filter is absent. */
+@layer utilities {
+  .glass,
+  .glass-card,
+  .glass-panel {
+    background: linear-gradient(
+      145deg,
+      oklch(1 0 0 / 88%),
+      oklch(1 0 0 / 72%) 55%,
+      color-mix(in oklab, var(--primary) 5%, oklch(1 0 0 / 78%))
+    );
+    border: 1px solid color-mix(in oklab, var(--primary) 14%, oklch(1 0 0 / 70%));
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 90%),
+      inset 0 -1px 0 color-mix(in oklab, var(--navy) 4%, transparent),
+      0 1px 2px color-mix(in oklab, var(--navy) 5%, transparent),
+      0 18px 38px -24px color-mix(in oklab, var(--navy) 35%, transparent);
+    backdrop-filter: blur(14px) saturate(1.5);
+    -webkit-backdrop-filter: blur(14px) saturate(1.5);
+    transition:
+      transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 300ms ease,
+      border-color 300ms ease,
+      background-color 300ms ease;
+  }
+  .glass-card:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in oklab, var(--primary) 32%, oklch(1 0 0 / 70%));
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 95%),
+      0 2px 4px color-mix(in oklab, var(--navy) 6%, transparent),
+      0 26px 48px -26px color-mix(in oklab, var(--primary) 55%, transparent);
+  }
+  .glass-header {
+    background: linear-gradient(
+      180deg,
+      oklch(1 0 0 / 86%),
+      color-mix(in oklab, var(--background) 78%, transparent)
+    );
+    border-bottom: 1px solid color-mix(in oklab, var(--primary) 13%, oklch(1 0 0 / 65%));
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 90%),
+      0 10px 30px -22px color-mix(in oklab, var(--navy) 45%, transparent);
+    backdrop-filter: blur(18px) saturate(1.6);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  }
+  .glass-sidebar {
+    background: linear-gradient(
+      180deg,
+      oklch(1 0 0 / 88%),
+      color-mix(in oklab, var(--primary) 4%, oklch(1 0 0 / 80%))
+    );
+    border-color: color-mix(in oklab, var(--primary) 13%, oklch(1 0 0 / 65%));
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 90%),
+      14px 0 34px -30px color-mix(in oklab, var(--navy) 45%, transparent);
+    backdrop-filter: blur(16px) saturate(1.5);
+    -webkit-backdrop-filter: blur(16px) saturate(1.5);
+  }
+  /* Frosted band over the corporate gradient: white text stays on navy/indigo. */
+  .glass-cta {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid oklch(1 0 0 / 28%);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 35%),
+      inset 0 -18px 34px -22px color-mix(in oklab, var(--navy) 65%, transparent),
+      0 24px 48px -26px color-mix(in oklab, var(--primary) 65%, transparent);
+  }
+  .glass-cta::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(55% 90% at 18% 0%, oklch(1 0 0 / 22%), transparent 60%),
+      radial-gradient(45% 80% at 88% 110%, color-mix(in oklab, var(--mint) 32%, transparent), transparent 65%);
+    pointer-events: none;
+  }
+  .glass-cta > * {
+    position: relative;
+  }
+  .glass-dark {
+    background: linear-gradient(
+      150deg,
+      color-mix(in oklab, var(--navy) 92%, transparent),
+      color-mix(in oklab, var(--primary) 24%, var(--navy))
+    );
+    border: 1px solid oklch(1 0 0 / 18%);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 22%),
+      0 20px 42px -26px color-mix(in oklab, var(--navy) 70%, transparent);
+    backdrop-filter: blur(12px) saturate(1.4);
+    -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  }
+  .gradient-wash {
+    background: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--primary) 7%, var(--background)),
+      var(--background) 55%,
+      color-mix(in oklab, var(--mint) 6%, var(--background))
+    );
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass,
+    .glass-card,
+    .glass-panel,
+    .glass-header,
+    .glass-sidebar {
+      background: var(--card);
+    }
+    .glass-dark {
+      background: var(--navy);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .glass,
+    .glass-card,
+    .glass-panel {
+      transition: none;
+    }
+    .glass-card:hover {
+      transform: none;
+    }
+  }
 }

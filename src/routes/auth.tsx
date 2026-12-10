@@ -148,7 +148,7 @@ function AuthPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-(image:--glow-primary) px-4">
       <div className="w-full max-w-sm rounded-xl border bg-card p-8">
-        <Link to="/" aria-label="Replay.email home">
+        <Link to="/" aria-label="Replay home">
           <Logo />
         </Link>
         <h1 className="mt-6 text-2xl font-semibold">

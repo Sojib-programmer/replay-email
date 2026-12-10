@@ -14,7 +14,7 @@ export function Logo({ className }: { className?: string }) {
         decoding="async"
         className="size-8 rounded-lg object-cover"
       />
-      Replay<span className="text-primary">.email</span>
+      Replay
     </span>
   );
 }

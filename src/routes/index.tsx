@@ -200,7 +200,7 @@ function Index() {
         <ol className="mt-8 flex flex-col items-stretch gap-2 md:flex-row md:items-center">
           {ARCH.map((step, i) => (
             <li key={step} className="flex items-center gap-2 md:flex-1">
-              <span className="flex-1 rounded-xl border bg-card px-4 py-3 text-center text-sm font-medium shadow-[0_1px_2px_rgba(16,27,56,0.04)]">
+              <span className="glass-card flex-1 rounded-xl border px-4 py-3 text-center text-sm font-medium">
                 {step}
               </span>
               {i < ARCH.length - 1 ? (
@@ -222,7 +222,7 @@ function Index() {
 
       <section aria-label="Comparison" className="py-8">
         <h2 className="text-3xl font-semibold">Hosted API vs Replay.email</h2>
-        <div className="mt-6 overflow-x-auto rounded-xl border bg-card">
+        <div className="glass-panel mt-6 overflow-x-auto rounded-xl border">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b">
@@ -274,7 +274,9 @@ function Index() {
             <article
               key={p.name}
               className={
-                i === 1 ? "gradient-border rounded-xl p-5" : "rounded-xl border bg-card p-5"
+                i === 1
+                  ? "gradient-border glass-card rounded-xl p-5"
+                  : "glass-card rounded-xl border p-5"
               }
             >
               <h3 className="font-semibold">{p.name}</h3>
@@ -297,7 +299,7 @@ function Index() {
 
       <section className="py-14">
         <h2 className="text-3xl font-semibold">Frequently asked questions</h2>
-        <div className="mt-6 divide-y rounded-xl border bg-card">
+        <div className="glass-panel mt-6 divide-y rounded-xl border">
           {FAQS.slice(0, 4).map((f) => (
             <details key={f.q} className="group px-5 py-4">
               <summary className="cursor-pointer font-medium">{f.q}</summary>

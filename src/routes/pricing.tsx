@@ -21,8 +21,8 @@ function Page() {
             key={p.name}
             className={
               i === 1
-                ? "gradient-border flex flex-col rounded-xl p-6"
-                : "flex flex-col rounded-xl border bg-card p-6"
+                ? "gradient-border glass-card flex flex-col rounded-xl p-6"
+                : "glass-card flex flex-col rounded-xl border p-6"
             }
           >
             <div className="flex items-start justify-between gap-2">
@@ -47,14 +47,14 @@ function Page() {
         ))}
       </div>
       <section className="mt-12 grid gap-4 text-[15px] leading-relaxed text-muted-foreground md:grid-cols-2">
-        <div className="rounded-xl border bg-card p-6">
+        <div className="glass-card rounded-xl border p-6">
           <h2 className="font-semibold text-foreground">Infrastructure costs</h2>
           <p className="mt-2">
             Self-hosted pricing excludes your server, IP address, bandwidth and any SMTP relay.
             Those are billed by your providers, not by Replay.
           </p>
         </div>
-        <div className="rounded-xl border bg-card p-6">
+        <div className="glass-card rounded-xl border p-6">
           <h2 className="font-semibold text-foreground">Usage</h2>
           <p className="mt-2">
             Managed plans include sending infrastructure, templates and suppressions. Get started to

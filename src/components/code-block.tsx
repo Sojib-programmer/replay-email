@@ -32,7 +32,7 @@ export function CodeBlock({
   className?: string;
 }) {
   return (
-    <div className={cn("overflow-hidden rounded-lg border bg-card", className)}>
+    <div className={cn("glass-panel overflow-hidden rounded-lg border", className)}>
       <div className="flex items-center justify-between border-b px-4 py-1.5">
         <span className="font-mono text-xs text-muted-foreground">{title ?? "shell"}</span>
         <CopyButton value={code} label="Copy code" />

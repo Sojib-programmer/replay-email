@@ -56,7 +56,7 @@ export function Showcase() {
             ].map((r) => (
               <div
                 key={r.t}
-                className="flex items-center gap-3 rounded-xl border bg-background px-4 py-3"
+                className="glass-panel flex items-center gap-3 rounded-xl border px-4 py-3"
               >
                 <IconChip className="icon-tile size-10 rounded-xl [&_svg]:size-5">
                   {r.icon}
@@ -84,7 +84,7 @@ export function Showcase() {
                   "flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition",
                   tab === t.id
                     ? "bg-gradient-corporate text-white shadow-md shadow-primary/25"
-                    : "bg-card hover:bg-accent",
+                    : "glass-panel hover:bg-accent",
                 )}
               >
                 <span className="[&_svg]:size-4">{t.icon}</span>
@@ -92,7 +92,7 @@ export function Showcase() {
               </button>
             ))}
           </div>
-          <pre className="mt-4 overflow-x-auto rounded-xl border bg-navy p-5 font-mono text-[13px] leading-relaxed text-white">
+          <pre className="glass-dark mt-4 overflow-x-auto rounded-xl border p-5 font-mono text-[13px] leading-relaxed text-white">
             {active.code}
           </pre>
           <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
@@ -105,7 +105,7 @@ export function Showcase() {
       </div>
       <div
         aria-hidden="true"
-        className="marquee mt-10 overflow-hidden rounded-full border bg-card py-2.5"
+        className="marquee glass-panel mt-10 overflow-hidden rounded-full border py-2.5"
       >
         <div className="marquee-track flex gap-8 whitespace-nowrap text-sm font-medium text-muted-foreground">
           {Array.from({ length: 2 }).map((_, i) => (

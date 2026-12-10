@@ -32,9 +32,9 @@ export function SiteHeader() {
     return () => data.subscription.unsubscribe();
   }, []);
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
+    <header className="glass-header sticky top-0 z-40">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 py-3.5">
-        <Link to="/" aria-label="Replay.email home" className="shrink-0">
+        <Link to="/" aria-label="Replay home" className="shrink-0">
           <Logo />
         </Link>
         <nav aria-label="Public" className="hidden items-center gap-0.5 xl:flex">
@@ -84,7 +84,10 @@ export function SiteHeader() {
         </div>
       </div>
       {open ? (
-        <nav aria-label="Public mobile" className="grid gap-1 border-t px-5 py-3 xl:hidden">
+        <nav
+          aria-label="Public mobile"
+          className="glass-panel grid gap-1 border-t px-5 py-3 xl:hidden"
+        >
           {NAV.map((n) => (
             <Link
               key={n.to}
@@ -175,7 +178,7 @@ const FOOTER: { title: string; links: { label: string; to?: string; href?: strin
 
 export function SiteFooter() {
   return (
-    <footer className="border-t bg-card">
+    <footer className="glass-panel border-t">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-12 md:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div>
           <Logo />
@@ -277,7 +280,7 @@ export function FeatureGrid({
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((f) => (
-        <article key={f.title} className="feature-card rounded-2xl border p-6">
+        <article key={f.title} className="feature-card glass-card rounded-2xl border p-6">
           <div className="flex items-start justify-between gap-3">
             <IconChip className="icon-tile size-14 rounded-2xl [&_svg]:size-7 [&_svg]:stroke-[1.75]">
               {f.icon}
@@ -295,7 +298,7 @@ export function FeatureGrid({
 
 export function CtaBand() {
   return (
-    <section className="bg-gradient-corporate my-16 rounded-2xl px-6 py-10 text-center text-white shadow-xl shadow-primary/20">
+    <section className="bg-gradient-corporate glass-cta my-16 rounded-2xl px-6 py-10 text-center text-white">
       <h2 className="text-2xl font-semibold">Your email. Your infrastructure. Your control.</h2>
       <p className="mx-auto mt-2 max-w-xl text-sm text-white/85">
         Start sending with the email API you own — self-hosted or managed.
@@ -312,7 +315,7 @@ export function CtaBand() {
           asChild
           size="lg"
           variant="outline"
-          className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
+          className="border-white/40 bg-white/10 text-white backdrop-blur hover:bg-white/20 hover:text-white"
         >
           <Link to="/docs">Explore documentation</Link>
         </Button>
