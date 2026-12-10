@@ -16,17 +16,20 @@ function Page() {
         <section className="rounded-xl border bg-card p-6">
           <h2 className="font-semibold">Start sending</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Sign in to create API keys, verify a domain, configure webhooks and inspect the email
-            log and start sending.
+            Create your account, add an API key, verify your sending domain and configure webhooks —
+            then send your first email and track it in the log.
           </p>
           <Button asChild className="mt-4">
-            <Link to="/auth">Sign in</Link>
+            <Link to="/auth" search={{ mode: "signup" }}>
+              Create account
+            </Link>
           </Button>
         </section>
         <section className="rounded-xl border bg-card p-6">
-          <h2 className="font-semibold">Follow the open-source release</h2>
+          <h2 className="font-semibold">Self-host Replay</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Replay is open-source. Explore the project and self-hosting guides on GitHub.
+            Run the open-source stack on your own infrastructure. Explore the project and
+            self-hosting guides on GitHub.
           </p>
           <Button asChild variant="outline" className="mt-4">
             <a href={GITHUB_URL} target="_blank" rel="noreferrer">

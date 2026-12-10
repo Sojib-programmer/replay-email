@@ -143,6 +143,7 @@ function ApiKeysPage() {
                       variant="ghost"
                       size="icon"
                       aria-label={`Delete ${key.name}`}
+                      loading={deleteMutation.isPending && deleteMutation.variables === key.id}
                       onClick={() => deleteMutation.mutate(key.id)}
                     >
                       <Trash2 />
@@ -196,7 +197,7 @@ function ApiKeysPage() {
                 />
               </div>
               <DialogFooter>
-                <Button type="submit" disabled={!name.trim() || createMutation.isPending}>
+                <Button type="submit" disabled={!name.trim()} loading={createMutation.isPending}>
                   {createMutation.isPending ? "Creating…" : "Create"}
                 </Button>
               </DialogFooter>

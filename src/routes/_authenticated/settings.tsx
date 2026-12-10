@@ -60,7 +60,7 @@ function SettingsPage() {
 
   return (
     <div>
-      <PageHeader title="Settings" description="Customise how your account appears in Replay." />
+      <PageHeader title="Settings" description="Customize how your account appears in Replay." />
       <form
         onSubmit={(event) => void handleSave(event)}
         className="max-w-md rounded-xl border bg-card p-6"
@@ -85,7 +85,7 @@ function SettingsPage() {
             <dd className="font-medium">{provider}</dd>
           </div>
         </dl>
-        <Button type="submit" className="mt-6" disabled={saving}>
+        <Button type="submit" className="mt-6" loading={saving}>
           {saving ? "Saving…" : "Save changes"}
         </Button>
       </form>

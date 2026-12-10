@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { lovable } from "@/integrations/lovable";
+import { tablistKeyDown } from "@/lib/tablist-keys";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/auth")({
@@ -158,6 +159,7 @@ function AuthPage() {
         <div
           role="tablist"
           aria-label="Authentication"
+          onKeyDown={tablistKeyDown}
           className="mt-6 grid grid-cols-2 gap-1 rounded-lg border bg-muted p-1"
         >
           {(["signin", "signup"] as const).map((m) => (
@@ -165,11 +167,12 @@ function AuthPage() {
               key={m}
               role="tab"
               aria-selected={mode === m}
+              tabIndex={mode === m ? 0 : -1}
               onClick={() => setMode(m)}
               className={
                 mode === m
-                  ? "rounded-md bg-card px-3 py-2 text-sm font-medium shadow-sm"
-                  : "rounded-md px-3 py-2 text-sm text-muted-foreground"
+                  ? "min-h-11 rounded-md bg-card px-3 py-2 text-sm font-medium shadow-sm"
+                  : "min-h-11 rounded-md px-3 py-2 text-sm text-muted-foreground"
               }
             >
               {m === "signin" ? "Sign in" : "Create account"}
@@ -185,6 +188,7 @@ function AuthPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={formError ? true : undefined}
               aria-describedby={formError ? "auth-error" : undefined}
               required
             />
@@ -197,6 +201,7 @@ function AuthPage() {
               autoComplete={mode === "signup" ? "new-password" : "current-password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={formError ? true : undefined}
               aria-describedby={formError ? "auth-error" : undefined}
               required
             />
@@ -206,7 +211,12 @@ function AuthPage() {
               {formError}
             </p>
           ) : null}
-          <Button type="submit" disabled={busy !== null} className="h-10 w-full">
+          <Button
+            type="submit"
+            disabled={busy !== null}
+            loading={busy === "email"}
+            className="h-10 w-full"
+          >
             {busy === "email" ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
           </Button>
         </form>
@@ -216,6 +226,7 @@ function AuthPage() {
             type="button"
             className={providerButton}
             disabled={busy !== null}
+            loading={busy === "google"}
             onClick={() => void signIn("google")}
           >
             <GoogleLogo />
@@ -225,6 +236,7 @@ function AuthPage() {
             type="button"
             className={providerButton}
             disabled={busy !== null}
+            loading={busy === "microsoft"}
             onClick={() => void signIn("microsoft")}
           >
             <MicrosoftLogo />

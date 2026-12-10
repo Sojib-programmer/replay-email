@@ -15,13 +15,16 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AcceptableUseRouteImport } from './routes/acceptable-use'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChangelogRouteImport } from './routes/changelog'
+import { Route as CompareRouteImport } from './routes/compare'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
 import { Route as DocsRouteImport } from './routes/docs'
+import { Route as DownloadRouteImport } from './routes/download'
 import { Route as EarlyAccessRouteImport } from './routes/early-access'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as PartnershipRouteImport } from './routes/partnership'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductRouteImport } from './routes/product'
@@ -80,6 +83,11 @@ const ChangelogRoute = ChangelogRouteImport.update({
   path: '/changelog',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompareRoute = CompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -93,6 +101,11 @@ const CookiePolicyRoute = CookiePolicyRouteImport.update({
 const DocsRoute = DocsRouteImport.update({
   id: '/docs',
   path: '/docs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DownloadRoute = DownloadRouteImport.update({
+  id: '/download',
+  path: '/download',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EarlyAccessRoute = EarlyAccessRouteImport.update({
@@ -113,6 +126,11 @@ const FeaturesRoute = FeaturesRouteImport.update({
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnershipRoute = PartnershipRouteImport.update({
+  id: '/partnership',
+  path: '/partnership',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -267,13 +285,16 @@ export interface FileRoutesByFullPath {
   '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
   '/changelog': typeof ChangelogRoute
+  '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/docs': typeof DocsRoute
+  '/download': typeof DownloadRoute
   '/early-access': typeof EarlyAccessRoute
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/partnership': typeof PartnershipRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/product': typeof ProductRoute
@@ -309,13 +330,16 @@ export interface FileRoutesByTo {
   '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
   '/changelog': typeof ChangelogRoute
+  '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/docs': typeof DocsRoute
+  '/download': typeof DownloadRoute
   '/early-access': typeof EarlyAccessRoute
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/partnership': typeof PartnershipRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/product': typeof ProductRoute
@@ -353,13 +377,16 @@ export interface FileRoutesById {
   '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
   '/changelog': typeof ChangelogRoute
+  '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/docs': typeof DocsRoute
+  '/download': typeof DownloadRoute
   '/early-access': typeof EarlyAccessRoute
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/partnership': typeof PartnershipRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/product': typeof ProductRoute
@@ -397,13 +424,16 @@ export interface FileRouteTypes {
     | '/acceptable-use'
     | '/auth'
     | '/changelog'
+    | '/compare'
     | '/contact'
     | '/cookie-policy'
     | '/docs'
+    | '/download'
     | '/early-access'
     | '/faq'
     | '/features'
     | '/how-it-works'
+    | '/partnership'
     | '/pricing'
     | '/privacy'
     | '/product'
@@ -439,13 +469,16 @@ export interface FileRouteTypes {
     | '/acceptable-use'
     | '/auth'
     | '/changelog'
+    | '/compare'
     | '/contact'
     | '/cookie-policy'
     | '/docs'
+    | '/download'
     | '/early-access'
     | '/faq'
     | '/features'
     | '/how-it-works'
+    | '/partnership'
     | '/pricing'
     | '/privacy'
     | '/product'
@@ -482,13 +515,16 @@ export interface FileRouteTypes {
     | '/acceptable-use'
     | '/auth'
     | '/changelog'
+    | '/compare'
     | '/contact'
     | '/cookie-policy'
     | '/docs'
+    | '/download'
     | '/early-access'
     | '/faq'
     | '/features'
     | '/how-it-works'
+    | '/partnership'
     | '/pricing'
     | '/privacy'
     | '/product'
@@ -526,13 +562,16 @@ export interface RootRouteChildren {
   AcceptableUseRoute: typeof AcceptableUseRoute
   AuthRoute: typeof AuthRoute
   ChangelogRoute: typeof ChangelogRoute
+  CompareRoute: typeof CompareRoute
   ContactRoute: typeof ContactRoute
   CookiePolicyRoute: typeof CookiePolicyRoute
   DocsRoute: typeof DocsRoute
+  DownloadRoute: typeof DownloadRoute
   EarlyAccessRoute: typeof EarlyAccessRoute
   FaqRoute: typeof FaqRoute
   FeaturesRoute: typeof FeaturesRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  PartnershipRoute: typeof PartnershipRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   ProductRoute: typeof ProductRoute
@@ -596,6 +635,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChangelogRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/compare': {
+      id: '/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -615,6 +661,13 @@ declare module '@tanstack/react-router' {
       path: '/docs'
       fullPath: '/docs'
       preLoaderRoute: typeof DocsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/download': {
+      id: '/download'
+      path: '/download'
+      fullPath: '/download'
+      preLoaderRoute: typeof DownloadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/early-access': {
@@ -643,6 +696,13 @@ declare module '@tanstack/react-router' {
       path: '/how-it-works'
       fullPath: '/how-it-works'
       preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partnership': {
+      id: '/partnership'
+      path: '/partnership'
+      fullPath: '/partnership'
+      preLoaderRoute: typeof PartnershipRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -882,13 +942,16 @@ const rootRouteChildren: RootRouteChildren = {
   AcceptableUseRoute: AcceptableUseRoute,
   AuthRoute: AuthRoute,
   ChangelogRoute: ChangelogRoute,
+  CompareRoute: CompareRoute,
   ContactRoute: ContactRoute,
   CookiePolicyRoute: CookiePolicyRoute,
   DocsRoute: DocsRoute,
+  DownloadRoute: DownloadRoute,
   EarlyAccessRoute: EarlyAccessRoute,
   FaqRoute: FaqRoute,
   FeaturesRoute: FeaturesRoute,
   HowItWorksRoute: HowItWorksRoute,
+  PartnershipRoute: PartnershipRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   ProductRoute: ProductRoute,

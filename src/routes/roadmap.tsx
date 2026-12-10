@@ -63,7 +63,7 @@ function Page() {
         ))}
       </div>
       <p className="mt-6 text-sm text-muted-foreground">
-        Replay — built in the open, shipped continuously.
+        Replay launched 10 December 2026 — built by MarketSync Global, shipped continuously.
       </p>
       <CtaBand />
     </PublicPage>

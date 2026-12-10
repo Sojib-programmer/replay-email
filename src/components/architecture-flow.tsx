@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { IconChip } from "@/components/icon-chip";
+import { tablistKeyDown } from "@/lib/tablist-keys";
 import { cn } from "@/lib/utils";
 
 type Step = { id: string; label: string; icon: ReactNode; detail: string };
@@ -195,6 +196,7 @@ export function ArchitectureFlow() {
         <div
           role="tablist"
           aria-label="Architecture flow"
+          onKeyDown={tablistKeyDown}
           className="glass-card relative grid grid-cols-3 rounded-2xl border p-1.5 shadow-inner"
         >
           <span
@@ -211,12 +213,13 @@ export function ArchitectureFlow() {
               type="button"
               role="tab"
               aria-selected={modeIndex === i}
+              tabIndex={modeIndex === i ? 0 : -1}
               onClick={() => {
                 setModeIndex(i);
                 setActive(0);
               }}
               className={cn(
-                "relative z-10 flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold tracking-tight whitespace-nowrap transition-colors duration-300 sm:px-5 [&_svg]:size-4",
+                "relative z-10 flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold tracking-tight whitespace-nowrap transition-colors duration-300 sm:px-5 [&_svg]:size-4",
                 modeIndex === i ? "text-white" : "text-muted-foreground hover:text-foreground",
               )}
             >

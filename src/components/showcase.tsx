@@ -3,6 +3,7 @@ import { Globe, KeyRound, Mail, RotateCcw, Send, Server, ShieldCheck, Webhook } 
 
 import { CodeBlock } from "@/components/code-block";
 import { IconChip } from "@/components/icon-chip";
+import { tablistKeyDown } from "@/lib/tablist-keys";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -34,7 +35,7 @@ const TABS = [
 
 export function DashboardMock() {
   return (
-    <div className="mock-window glass rounded-2xl border p-5 shadow-2xl shadow-primary/15">
+    <div className="glass rounded-2xl border p-5 shadow-2xl shadow-primary/15">
       <div className="flex items-center gap-2" aria-hidden="true">
         <span className="size-2.5 rounded-full bg-primary" />
         <span className="size-2.5 rounded-full bg-mint" />
@@ -76,15 +77,21 @@ export function Showcase({ snippet }: { snippet: string }) {
         <CodeBlock code={snippet} title="POST /api/public/emails" />
         <div>
           <h2 className="text-3xl font-semibold">One stack, every sending surface</h2>
-          <div role="tablist" aria-label="Sending surfaces" className="mt-5 flex flex-wrap gap-2">
+          <div
+            role="tablist"
+            aria-label="Sending surfaces"
+            onKeyDown={tablistKeyDown}
+            className="mt-5 flex flex-wrap gap-2"
+          >
             {TABS.map((t) => (
               <button
                 key={t.id}
                 role="tab"
                 aria-selected={tab === t.id}
+                tabIndex={tab === t.id ? 0 : -1}
                 onClick={() => setTab(t.id)}
                 className={cn(
-                  "flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition",
+                  "flex min-h-11 items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition",
                   tab === t.id
                     ? "bg-gradient-corporate text-white shadow-md shadow-primary/25"
                     : "glass-panel hover:bg-accent",

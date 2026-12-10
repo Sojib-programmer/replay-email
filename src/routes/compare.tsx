@@ -1,0 +1,278 @@
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { Check, Minus } from "lucide-react";
+import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
+import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
+
+const d =
+  "Replay vs Resend, SendGrid, Postmark, Mailgun and Amazon SES: pricing checked December 2026, self-hosting, control, data ownership and who each service is best for.";
+
+const FAQS = [
+  {
+    q: "Which email API is cheapest?",
+    a: "At low volume, free tiers from Resend, Postmark and Mailgun cost $0. At scale, Amazon SES à la carte at $0.10 per 1,000 emails and self-hosted Replay at $0 software (you pay for your server) are usually the cheapest routes.",
+  },
+  {
+    q: "Which service gives the most control?",
+    a: "Self-hosted Replay: your server, your sending IP, your database and your message log. Hosted APIs run on the provider's infrastructure and shared or managed IPs.",
+  },
+  {
+    q: "When is a hosted API the better choice?",
+    a: "When you want to send today with no server operations, need mature deliverability tooling, or send marketing campaigns. Resend, Postmark, SendGrid and Mailgun win on time-to-first-email.",
+  },
+  {
+    q: "Is Replay a drop-in replacement for Resend or SendGrid?",
+    a: "Replay covers the transactional core — HTTP API, API keys, verified domains, signed webhooks and an email log — self-hosted or managed. It does not offer marketing campaign tooling.",
+  },
+] as const;
+
+export const Route = createFileRoute("/compare")({
+  head: () => ({
+    ...seo("/compare", "Replay vs Resend, SendGrid, Postmark, Mailgun & SES — Replay", d),
+    scripts: [
+      jsonLd(
+        breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Compare", path: "/compare" },
+        ]),
+      ),
+      jsonLd({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: FAQS.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      }),
+    ],
+  }),
+  component: Page,
+});
+
+const PROVIDERS = [
+  {
+    name: "Replay",
+    pricing: "Self-hosted $0 software; Managed Starter $19/mo, Growth $49/mo",
+    selfHost: "Yes — app, database and Postal engine on your server",
+    control: "Your IP, reputation, data and logs",
+    bestFor: "Teams that want to own their sending stack",
+    strengths: [
+      "Full infrastructure and data control",
+      "Flat cost as volume grows",
+      "Message log with replay and recovery",
+    ],
+    weaknesses: [
+      "You operate the server and IP reputation",
+      "Smaller ecosystem than hosted incumbents",
+    ],
+  },
+  {
+    name: "Resend",
+    pricing: "Free 3,000/mo (100/day); Pro $20/mo for 50,000",
+    selfHost: "No — hosted only",
+    control: "Provider infrastructure and IPs",
+    bestFor: "Developers who want the fastest modern DX",
+    strengths: [
+      "Excellent developer experience and docs",
+      "Generous free tier",
+      "React Email ecosystem",
+    ],
+    weaknesses: ["No self-hosting or data ownership", "Per-message cost grows with volume"],
+  },
+  {
+    name: "SendGrid",
+    pricing: "Trial 100/day; Essentials from $19.95/mo",
+    selfHost: "No — hosted only",
+    control: "Provider infrastructure and IPs",
+    bestFor: "Marketing + transactional email in one platform",
+    strengths: [
+      "Mature campaign and automation tooling",
+      "Large-scale sending infrastructure",
+      "Deep analytics",
+    ],
+    weaknesses: [
+      "Heavier product and pricing tiers",
+      "No self-hosting; support quality varies by plan",
+    ],
+  },
+  {
+    name: "Postmark",
+    pricing: "Free 100/mo; $15/mo for 10,000",
+    selfHost: "No — hosted only",
+    control: "Provider infrastructure and IPs",
+    bestFor: "Transactional email where speed and support matter",
+    strengths: [
+      "Fast, reliable transactional delivery",
+      "Strong support reputation",
+      "Clean, focused product",
+    ],
+    weaknesses: ["Transactional only — no marketing", "No self-hosting; smaller free tier"],
+  },
+  {
+    name: "Mailgun",
+    pricing: "Free 100/day; $15/mo for 10,000",
+    selfHost: "No — hosted only",
+    control: "Provider infrastructure and IPs",
+    bestFor: "API-first sending with validation and routing",
+    strengths: [
+      "Powerful APIs, validation and inbound routing",
+      "Good deliverability tooling",
+      "Flexible plans",
+    ],
+    weaknesses: ["No self-hosting", "Interface and pricing can feel complex"],
+  },
+  {
+    name: "Amazon SES",
+    pricing: "$0.10 per 1,000 à la carte; Essentials $0.16 per 1,000",
+    selfHost: "No — AWS hosted",
+    control: "AWS infrastructure; your AWS account and data",
+    bestFor: "High volume at the lowest per-message price",
+    strengths: ["Cheapest hosted per-message pricing", "Scales inside AWS", "No monthly minimum"],
+    weaknesses: [
+      "Bare-bones DX; you build logs, templates and tooling",
+      "Sandbox approval and AWS complexity",
+    ],
+  },
+] as const;
+
+const ROWS: { label: string; values: string[] }[] = [
+  { label: "Pricing (checked Dec 2026)", values: PROVIDERS.map((p) => p.pricing) },
+  { label: "Self-hosting", values: PROVIDERS.map((p) => p.selfHost) },
+  { label: "IP & data control", values: PROVIDERS.map((p) => p.control) },
+  {
+    label: "HTTP API + signed webhooks",
+    values: ["Yes", "Yes", "Yes", "Yes", "Yes", "API yes; events via SNS"],
+  },
+  {
+    label: "Marketing campaigns",
+    values: ["No — transactional focus", "Broadcasts", "Yes", "No", "Yes", "No"],
+  },
+  { label: "Best for", values: PROVIDERS.map((p) => p.bestFor) },
+];
+
+function Page() {
+  return (
+    <PublicPage wide>
+      <PageHero
+        eyebrow="Compare"
+        title="Replay vs the hosted email APIs"
+        lead={`${d} No ratings, no sponsored rankings — strengths, weaknesses and where competitors win.`}
+      />
+
+      <div className="glass-panel overflow-x-auto rounded-2xl border">
+        <table className="w-full min-w-[880px] text-left text-sm">
+          <thead>
+            <tr className="border-b">
+              <th scope="col" className="p-4 font-semibold">
+                {" "}
+              </th>
+              {PROVIDERS.map((p) => (
+                <th
+                  key={p.name}
+                  scope="col"
+                  className={`p-4 font-semibold tracking-tight ${p.name === "Replay" ? "text-primary" : ""}`}
+                >
+                  {p.name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {ROWS.map((row) => (
+              <tr key={row.label} className="border-b last:border-0 align-top">
+                <th scope="row" className="p-4 font-medium whitespace-nowrap">
+                  {row.label}
+                </th>
+                {row.values.map((v, i) => (
+                  <td
+                    key={PROVIDERS[i]?.name ?? i}
+                    className={`p-4 leading-relaxed text-muted-foreground ${i === 0 ? "font-medium text-foreground" : ""}`}
+                  >
+                    {v}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-3 text-xs text-muted-foreground">
+        Competitor pricing checked December 2026 from public pricing pages; plans and limits change
+        — verify before you buy.
+      </p>
+
+      <h2 className="mt-14 text-3xl font-semibold tracking-tight">Strengths and weaknesses</h2>
+      <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {PROVIDERS.map((p) => (
+          <article key={p.name} className="glass-card rounded-2xl border p-6">
+            <h3 className="text-lg font-semibold tracking-tight">{p.name}</h3>
+            <p className="mt-1 text-sm font-medium text-primary">Best for: {p.bestFor}</p>
+            <ul className="mt-4 grid gap-2 text-sm leading-relaxed text-muted-foreground">
+              {p.strengths.map((s) => (
+                <li key={s} className="flex gap-2">
+                  <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
+                  {s}
+                </li>
+              ))}
+              {p.weaknesses.map((s) => (
+                <li key={s} className="flex gap-2">
+                  <Minus aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-destructive" />
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+
+      <section className="glass-panel mt-14 rounded-2xl border p-7">
+        <h2 className="text-2xl font-semibold tracking-tight">The honest verdict</h2>
+        <div className="mt-4 grid gap-4 leading-relaxed text-muted-foreground">
+          <p>
+            <strong className="text-foreground">Choose a hosted API</strong> if you want to send
+            today with zero operations: Resend for developer experience, Postmark for focused
+            transactional reliability, SendGrid for marketing plus transactional, Mailgun for API
+            depth, and Amazon SES for raw per-message cost at volume. They win on maturity,
+            deliverability teams and time-to-first-email.
+          </p>
+          <p>
+            <strong className="text-foreground">Choose Replay</strong> if owning the stack matters
+            more: your server, your sending IP and reputation, your message data and logs, with flat
+            infrastructure cost instead of per-message pricing. The trade-off is real — you operate
+            the server and earn your own IP reputation.
+          </p>
+          <p>
+            Start with the{" "}
+            <Link to="/product" className="text-primary underline-offset-4 hover:underline">
+              product overview
+            </Link>
+            , read the{" "}
+            <Link
+              to="/guides/self-hosted-email"
+              className="text-primary underline-offset-4 hover:underline"
+            >
+              self-hosted email guide
+            </Link>
+            , or check{" "}
+            <Link to="/pricing" className="text-primary underline-offset-4 hover:underline">
+              Replay pricing
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
+
+      <h2 className="mt-14 text-3xl font-semibold tracking-tight">Frequently asked questions</h2>
+      <div className="glass-panel mt-6 divide-y rounded-2xl border">
+        {FAQS.map((f) => (
+          <details key={f.q} className="group p-5">
+            <summary className="cursor-pointer font-medium tracking-tight">{f.q}</summary>
+            <p className="mt-2 leading-relaxed text-muted-foreground">{f.a}</p>
+          </details>
+        ))}
+      </div>
+
+      <CtaBand />
+    </PublicPage>
+  );
+}

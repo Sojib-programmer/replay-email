@@ -90,7 +90,7 @@ function WebhooksPage() {
           placeholder="https://example.com/webhooks/replay"
           className="max-w-md font-mono"
         />
-        <Button type="submit" disabled={!url.trim() || createMutation.isPending}>
+        <Button type="submit" disabled={!url.trim()} loading={createMutation.isPending}>
           Add webhook
         </Button>
       </form>
@@ -110,6 +110,7 @@ function WebhooksPage() {
                   variant="ghost"
                   size="icon"
                   aria-label="Remove webhook"
+                  loading={deleteMutation.isPending && deleteMutation.variables === hook.id}
                   onClick={() => deleteMutation.mutate(hook.id)}
                 >
                   <Trash2 />

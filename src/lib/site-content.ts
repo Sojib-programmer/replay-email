@@ -17,7 +17,7 @@ export const FAQS = [
   },
   {
     q: "Can I buy a managed plan?",
-    a: "Managed Starter is $19/month and Managed Growth is $49/month. Get started to activate your workspace.",
+    a: "Managed Starter is $19/month and Managed Growth is $49/month. Create your account to choose the plan that fits your workspace.",
   },
   {
     q: "What does Community Self-hosted cost?",
@@ -52,7 +52,7 @@ export const PLANS = [
       "Hosted Replay workspace",
       "Managed sending infrastructure",
       "Templates and suppressions",
-      "Get started to activate",
+      "Verified domains and signed webhooks",
     ],
     cta: "Get started",
   },
@@ -65,7 +65,7 @@ export const PLANS = [
       "Everything in Starter",
       "Team members and roles",
       "Higher sending limits",
-      "Get started to activate",
+      "Suppressions and bounce handling",
     ],
     cta: "Get started",
   },
@@ -78,7 +78,7 @@ export const PLANS = [
       "Dedicated infrastructure options",
       "Custom limits and support",
       "Security review support",
-      "Get started to activate",
+      "Volume-based pricing",
     ],
     cta: "Get started",
   },
@@ -116,7 +116,7 @@ export const POSTS = [
       "Why transactional emails land in spam and the checks that fix it: authentication, reputation, content and list hygiene.",
     body: [
       "Spam placement is usually authentication or reputation, not one magic word. Check SPF, DKIM and DMARC alignment first, then reverse DNS and the sending IP's history.",
-      "Keep transactional mail on its own subdomain, honour bounces and complaints with suppressions, and watch the email log for failure patterns.",
+      "Keep transactional mail on its own subdomain, honor bounces and complaints with suppressions, and watch the email log for failure patterns.",
       "Replay keeps the full message record so you can inspect, fix and replay instead of guessing.",
     ],
   },
@@ -177,6 +177,30 @@ export const POSTS = [
       "Authenticate with SPF, DKIM and DMARC; set reverse DNS; warm new IPs with real, consented mail gradually — never artificial engagement.",
       "Keep lists clean, suppress bounces and complaints, and monitor provider feedback.",
       "Store every message so failures can be inspected and replayed with Replay.",
+    ],
+  },
+  {
+    slug: "webhook-signing-and-idempotency",
+    title: "Webhook signing and idempotency for email events",
+    date: "2026-12-10",
+    excerpt:
+      "Verify signed email webhooks, handle retries safely and make event processing idempotent.",
+    body: [
+      "Email webhooks drive product state: delivered, bounced, complained. Because anyone can POST to a public endpoint, every Replay webhook is signed with HMAC-SHA256 — verify the signature against the raw request body before trusting an event.",
+      "Delivery is at-least-once, so handlers must be idempotent: store the event ID, ignore duplicates, and make state transitions safe to repeat. Return a fast 2xx and process heavy work in a queue.",
+      "Pair signed webhooks with the Replay email log: when an event looks wrong, inspect the stored message, fix the cause and replay instead of guessing.",
+    ],
+  },
+  {
+    slug: "email-queue-retries-and-backoff",
+    title: "Email queues, retries and backoff explained",
+    date: "2026-12-10",
+    excerpt:
+      "How sending queues, retry schedules and exponential backoff keep transactional email reliable.",
+    body: [
+      "A queue separates accepting a message from delivering it. Your API call returns fast with the message stored, while workers hand mail to the delivery engine at a controlled rate that respects receiver limits.",
+      "Temporary failures — greylisting, throttling, a receiver outage — should retry with exponential backoff and jitter, while hard bounces stop immediately and land on the suppression list.",
+      "Replay stores every accepted message with its status, so queued, sent and failed mail stays observable and recoverable from one log.",
     ],
   },
 ] as const;

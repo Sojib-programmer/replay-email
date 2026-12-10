@@ -16,6 +16,7 @@ import { ArchitectureFlow } from "@/components/architecture-flow";
 import { DashboardMock, Showcase } from "@/components/showcase";
 import { FeatureGrid, FinalCta, PublicPage } from "@/components/public-layout";
 import { UseCaseCards } from "@/components/use-cases";
+import { VisionMission } from "@/components/vision-mission";
 import { Button } from "@/components/ui/button";
 import { useOrigin } from "@/hooks/use-origin";
 import { ORGANIZATION, seo, SITE } from "@/lib/seo";
@@ -292,8 +293,12 @@ function Index() {
         </p>
       </section>
 
+      <section aria-label="Vision and mission" className="reveal py-8">
+        <VisionMission />
+      </section>
+
       <section className="py-14">
-        <h2 className="text-3xl font-semibold">Frequently asked questions</h2>
+        <h2 className="text-3xl font-semibold tracking-tight">Frequently asked questions</h2>
         <div className="glass-panel mt-6 divide-y rounded-xl border">
           {FAQS.slice(0, 4).map((f) => (
             <details key={f.q} className="group px-5 py-4">

@@ -10,6 +10,21 @@ export const Route = createFileRoute("/_authenticated/templates")({
   component: Page,
 });
 
+const TEMPLATES = [
+  {
+    name: "Welcome email",
+    body: "Onboard new users with a branded greeting, account details and a clear first step.",
+  },
+  {
+    name: "Password reset",
+    body: "Secure reset links with expiry copy, sent the moment a user requests one.",
+  },
+  {
+    name: "Receipt",
+    body: "Order and payment receipts with itemized totals your customers can file and trust.",
+  },
+] as const;
+
 function Page() {
   return (
     <>
@@ -17,31 +32,16 @@ function Page() {
         title="Templates"
         description="Reusable email templates with HTML preview and editing."
       />
-      <div className="mb-6 flex items-center gap-2 rounded-lg border bg-card px-4 py-3 text-sm">
-        <span className="text-muted-foreground">Manage this area of your Replay workspace.</span>
-      </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <article className="rounded-xl border bg-card p-5">
-          <h2 className="font-semibold">Welcome email</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Reusable template for your workspace.
-          </p>
-        </article>
-        <article className="rounded-xl border bg-card p-5">
-          <h2 className="font-semibold">Password reset</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Reusable template for your workspace.
-          </p>
-        </article>
-        <article className="rounded-xl border bg-card p-5">
-          <h2 className="font-semibold">Receipt</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Reusable template for your workspace.
-          </p>
-        </article>
+        {TEMPLATES.map((t) => (
+          <article key={t.name} className="glass-card rounded-xl border p-5">
+            <h2 className="font-semibold tracking-tight">{t.name}</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t.body}</p>
+          </article>
+        ))}
       </div>
       <Button disabled className="mt-6">
-        Get started
+        New template
       </Button>
     </>
   );

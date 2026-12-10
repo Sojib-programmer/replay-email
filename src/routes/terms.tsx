@@ -43,7 +43,7 @@ function Page() {
         <section>
           <h2 className="text-lg font-semibold text-foreground">5. Sending rules</h2>
           <p className="mt-2">
-            Send only from verified domains. Maintain valid SPF, DKIM and DMARC, honour unsubscribes
+            Send only from verified domains. Maintain valid SPF, DKIM and DMARC, honor unsubscribes
             and suppressions, and comply with anti-spam and privacy law in your jurisdiction.
           </p>
         </section>

@@ -13,13 +13,20 @@
 - [About](https://replay.email/about): Replay, a MarketSync Global product.
 - [Contact](https://replay.email/contact): Product, security and policy contact.
 - [Security](https://replay.email/security): Key hashing, signed webhooks, verified domains.
+- [Compare](https://replay.email/compare): Replay vs Resend, SendGrid, Postmark, Mailgun and Amazon SES — pricing, control, data and who each is best for.
+- [Partnership](https://replay.email/partnership): Technology, integration, agency/reseller and referral partnerships.
+- [Download](https://replay.email/download): Replay v1.01 Android APK and Mac/Windows web app install.
 - [Blog](https://replay.email/blog): Self-hosted email and message replay.
+- [Why self-hosted transactional email](https://replay.email/blog/why-self-hosted-email): Control over IP reputation, data and cost.
+- [Message replay and recovery, explained](https://replay.email/blog/message-replay-and-recovery): Stored payloads, inspection and replay after failure.
 - [Emails going to spam? How to fix deliverability](https://replay.email/blog/emails-going-to-spam-fix): Why transactional emails land in spam and the checks that fix it: authentication, reputation, content and list hygiene.
 - [SPF, DKIM and DMARC setup guide](https://replay.email/blog/spf-dkim-dmarc-setup-guide): Set up SPF, DKIM and DMARC for your sending domain step by step, with alignment checks.
 - [Transactional email API guide for developers](https://replay.email/blog/transactional-email-api-guide): How a transactional email API works: keys, verified domains, webhooks, logs and replay.
 - [Self-hosted email vs Resend and SendGrid: cost and control](https://replay.email/blog/self-hosted-email-vs-resend-sendgrid): Compare self-hosted transactional email with hosted APIs on cost, IP reputation, data and control.
 - [Email bounce handling: hard, soft and complaints](https://replay.email/blog/bounce-handling-guide): Handle hard bounces, soft bounces and spam complaints to protect sender reputation.
 - [Email deliverability checklist](https://replay.email/blog/email-deliverability-checklist): A practical deliverability checklist: DNS, IP, content, lists, monitoring and recovery.
+- [Webhook signing and idempotency for email events](https://replay.email/blog/webhook-signing-and-idempotency): Verify signed webhooks and process events idempotently.
+- [Email queues, retries and backoff explained](https://replay.email/blog/email-queue-retries-and-backoff): Queues, retry schedules and exponential backoff for reliable sending.
 - [Terms](https://replay.email/terms) · [Privacy](https://replay.email/privacy) · [Security](https://replay.email/security) · [Acceptable use](https://replay.email/acceptable-use)
 - [Email deliverability guide](https://replay.email/guides/email-deliverability)
 - [Transactional email API guide](https://replay.email/guides/transactional-email-api)

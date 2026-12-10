@@ -34,13 +34,33 @@ export const ORGANIZATION = {
   alternateName: "replay.email",
   url: SITE,
   logo: `${SITE}/logo.png`,
+  foundingDate: "2026-12-10",
   slogan: "Your email. Your infrastructure. Your control.",
   description:
     "Replay (replay.email) is self-hosted transactional email infrastructure for developers, a MarketSync Global product.",
+  founder: {
+    "@type": "Person",
+    name: "Sojib Ahmmed",
+    jobTitle: "Founder & CEO",
+    url: "https://sojibahmmed.com",
+    sameAs: ["https://sojibahmmed.com", "https://github.com/Sojib-programmer"],
+    worksFor: {
+      "@type": "Organization",
+      name: "MarketSync Global",
+      url: PARENT_URL,
+    },
+  },
   parentOrganization: {
     "@type": "Organization",
     name: "MarketSync Global",
     url: PARENT_URL,
+    founder: {
+      "@type": "Person",
+      name: "Sojib Ahmmed",
+      jobTitle: "Founder & CEO",
+      url: "https://sojibahmmed.com",
+      sameAs: ["https://sojibahmmed.com", "https://github.com/Sojib-programmer"],
+    },
   },
   sameAs: [PARENT_URL, GITHUB_URL],
   contactPoint: {

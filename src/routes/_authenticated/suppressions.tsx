@@ -10,6 +10,21 @@ export const Route = createFileRoute("/_authenticated/suppressions")({
   component: Page,
 });
 
+const LISTS = [
+  {
+    name: "Hard bounces",
+    body: "Invalid addresses are suppressed automatically so they are never mailed again.",
+  },
+  {
+    name: "Complaints",
+    body: "Recipients who report spam are removed from future sends to protect your reputation.",
+  },
+  {
+    name: "Manual suppressions",
+    body: "Add addresses your team must never contact, checked before every send.",
+  },
+] as const;
+
 function Page() {
   return (
     <>
@@ -17,31 +32,16 @@ function Page() {
         title="Suppressions"
         description="Bounce and complaint suppression lists, checked before sending."
       />
-      <div className="mb-6 flex items-center gap-2 rounded-lg border bg-card px-4 py-3 text-sm">
-        <span className="text-muted-foreground">Manage this area of your Replay workspace.</span>
-      </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <article className="rounded-xl border bg-card p-5">
-          <h2 className="font-semibold">Hard bounces</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Suppression category for your workspace.
-          </p>
-        </article>
-        <article className="rounded-xl border bg-card p-5">
-          <h2 className="font-semibold">Complaints</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Suppression category for your workspace.
-          </p>
-        </article>
-        <article className="rounded-xl border bg-card p-5">
-          <h2 className="font-semibold">Manual suppressions</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Suppression category for your workspace.
-          </p>
-        </article>
+        {LISTS.map((l) => (
+          <article key={l.name} className="glass-card rounded-xl border p-5">
+            <h2 className="font-semibold tracking-tight">{l.name}</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{l.body}</p>
+          </article>
+        ))}
       </div>
       <Button disabled className="mt-6">
-        Get started
+        Add suppression
       </Button>
     </>
   );

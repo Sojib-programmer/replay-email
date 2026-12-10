@@ -10,32 +10,35 @@ export const Route = createFileRoute("/_authenticated/billing")({
   component: Page,
 });
 
+const PLANS = [
+  {
+    name: "Community Self-hosted — $0 software",
+    body: "Run Replay on your own server, IP and DNS. You own the full sending stack.",
+  },
+  {
+    name: "Managed Starter — $19/month",
+    body: "Hosted workspace with managed sending infrastructure, templates and suppressions.",
+  },
+  {
+    name: "Managed Growth — $49/month",
+    body: "Team members and roles, higher sending limits and bounce handling at scale.",
+  },
+] as const;
+
 function Page() {
   return (
     <>
-      <PageHeader
-        title="Billing"
-        description="Managed plans are available. No payment is taken here."
-      />
-      <div className="mb-6 flex items-center gap-2 rounded-lg border bg-card px-4 py-3 text-sm">
-        <span className="text-muted-foreground">Manage this area of your Replay workspace.</span>
-      </div>
+      <PageHeader title="Billing" description="Your plan, sending limits and invoices." />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <article className="rounded-xl border bg-card p-5">
-          <h2 className="font-semibold">Community Self-hosted — $0 software</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">You provide the infrastructure.</p>
-        </article>
-        <article className="rounded-xl border bg-card p-5">
-          <h2 className="font-semibold">Managed Starter — $19/month</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">Get started to activate.</p>
-        </article>
-        <article className="rounded-xl border bg-card p-5">
-          <h2 className="font-semibold">Managed Growth — $49/month</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">Get started to activate.</p>
-        </article>
+        {PLANS.map((p) => (
+          <article key={p.name} className="glass-card rounded-xl border p-5">
+            <h2 className="font-semibold tracking-tight">{p.name}</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
+          </article>
+        ))}
       </div>
       <Button disabled className="mt-6">
-        Get started
+        Manage plan
       </Button>
     </>
   );

@@ -6,10 +6,12 @@ import {
   Check,
   CircleHelp,
   Code2,
+  Download,
   Cookie,
   FileText,
   Gauge,
   Github,
+  Handshake,
   History,
   Inbox,
   LayoutDashboard,
@@ -45,17 +47,17 @@ import { cn } from "@/lib/utils";
 export const NAV = [
   { to: "/product", label: "Product", icon: <Package /> },
   { to: "/features", label: "Features", icon: <Sparkles /> },
-  { to: "/use-cases", label: "Use cases", icon: <Boxes /> },
+  { to: "/download", label: "Download", icon: <Download /> },
   { to: "/how-it-works", label: "How it works", icon: <Workflow /> },
   { to: "/self-hosting", label: "Self-hosting", icon: <Server /> },
+  { to: "/compare", label: "Compare", icon: <Scale /> },
+  { to: "/partnership", label: "Partnership", icon: <Handshake /> },
   { to: "/docs", label: "Documentation", icon: <BookOpen /> },
   { to: "/pricing", label: "Pricing", icon: <Tags /> },
-  { to: "/roadmap", label: "Roadmap", icon: <Map /> },
-  { to: "/changelog", label: "Changelog", icon: <History /> },
 ] as const;
 
 const mobileLinkClass =
-  "group flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[15px] font-semibold tracking-tight transition hover:bg-accent data-[status=active]:bg-accent";
+  "group flex min-h-11 items-center gap-3 rounded-2xl px-3 py-2.5 text-[15px] font-semibold tracking-tight transition hover:bg-accent data-[status=active]:bg-accent";
 
 export function SiteHeader() {
   const [signedIn, setSignedIn] = useState(false);
@@ -67,6 +69,14 @@ export function SiteHeader() {
     );
     return () => data.subscription.unsubscribe();
   }, []);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   return (
     <header className="glass-header sticky top-0 z-40">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 py-3.5">
@@ -78,7 +88,7 @@ export function SiteHeader() {
             <Link
               key={n.to}
               to={n.to}
-              className="rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[status=active]:font-medium data-[status=active]:text-foreground"
+              className="inline-flex min-h-11 items-center rounded-md px-2 py-1.5 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[status=active]:font-medium data-[status=active]:text-foreground"
             >
               {n.label}
             </Link>
@@ -87,7 +97,7 @@ export function SiteHeader() {
             href={GITHUB_URL}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="flex min-h-11 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             title="Replay on GitHub"
           >
             <Github className="size-4" /> GitHub
@@ -112,7 +122,8 @@ export function SiteHeader() {
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
-            className="rounded-md p-2 hover:bg-accent xl:hidden"
+            aria-controls="mobile-nav"
+            className="grid size-11 place-items-center rounded-md hover:bg-accent xl:hidden"
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -121,6 +132,7 @@ export function SiteHeader() {
       </div>
       {open ? (
         <nav
+          id="mobile-nav"
           aria-label="Public mobile"
           className="glass-panel grid gap-1 border-t px-4 py-3 xl:hidden"
         >
@@ -180,6 +192,9 @@ const FOOTER: { title: string; links: { label: string; to?: string; href?: strin
       { label: "Use cases", to: "/use-cases" },
       { label: "How it works", to: "/how-it-works" },
       { label: "Self-hosting", to: "/self-hosting" },
+      { label: "Compare", to: "/compare" },
+      { label: "Partnership", to: "/partnership" },
+      { label: "Download", to: "/download" },
       { label: "Pricing", to: "/pricing" },
       { label: "Roadmap", to: "/roadmap" },
     ],
@@ -233,6 +248,9 @@ const FOOTER_LINK_ICONS: Record<string, ReactNode> = {
   "Use cases": <Boxes />,
   "How it works": <Workflow />,
   "Self-hosting": <Server />,
+  Compare: <Scale />,
+  Partnership: <Handshake />,
+  Download: <Download />,
   Pricing: <Tags />,
   Roadmap: <Map />,
   Documentation: <BookOpen />,
@@ -309,7 +327,7 @@ export function SiteFooter() {
                   </>
                 );
                 const cls =
-                  "group flex items-center gap-2.5 rounded-lg px-1.5 py-1.5 transition hover:bg-accent/70 hover:text-foreground";
+                  "group flex min-h-11 items-center gap-2.5 rounded-lg px-1.5 py-1.5 transition hover:bg-accent/70 hover:text-foreground";
                 return (
                   <li key={l.label}>
                     {l.href ? (
@@ -337,7 +355,7 @@ export function SiteFooter() {
             </span>
           </p>
           <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
-            Self-hosted · API-first · No lock-in
+            Launched 10 December 2026 · Self-hosted · API-first · No lock-in
           </p>
         </div>
       </div>

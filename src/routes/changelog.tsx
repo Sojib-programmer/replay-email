@@ -2,12 +2,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
 
-const d = "Replay changelog: what has shipped in the early-access build.";
+const d = "Replay changelog: product updates, improvements and releases.";
 export const Route = createFileRoute("/changelog")({
   head: () => seo("/changelog", "Changelog — Replay", d),
   component: Page,
 });
 const ENTRIES = [
+  {
+    date: "2026-12-10",
+    title: "Replay launched",
+    body: "Replay launched on 10 December 2026: the self-hosted transactional email API you own, by MarketSync Global.",
+  },
   {
     date: "2026-12-10",
     title: "Public site and dashboard expansion",

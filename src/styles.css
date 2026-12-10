@@ -88,7 +88,7 @@
   --card-foreground: oklch(0.19 0.045 266);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.19 0.045 266);
-  --primary: oklch(0.54 0.24 277);
+  --primary: oklch(0.47 0.23 277);
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.95 0.02 277);
   --secondary-foreground: oklch(0.22 0.06 266);
@@ -383,5 +383,119 @@
     .glass-card:hover {
       transform: none;
     }
+  }
+}
+
+/* Loading effects: route progress, splash, shimmer skeletons, image fade-in.
+   All decorative and non-blocking; every animation is off under
+   prefers-reduced-motion and none of it delays content or navigation. */
+@layer utilities {
+  .route-progress-track {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 3px;
+    z-index: 100;
+    pointer-events: none;
+    background: color-mix(in oklab, var(--primary) 12%, transparent);
+  }
+  .route-progress-bar {
+    height: 100%;
+    background-image: linear-gradient(90deg, var(--navy), var(--primary) 60%, var(--mint));
+    box-shadow: 0 0 12px color-mix(in oklab, var(--primary) 65%, transparent);
+    border-radius: 0 9999px 9999px 0;
+    transition: width 220ms ease, opacity 240ms ease;
+  }
+  .splash-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    pointer-events: none;
+    background: color-mix(in oklab, var(--background) 88%, transparent);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    animation: splash-out 600ms ease forwards;
+  }
+  .splash-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+    animation: splash-pulse 600ms ease-in-out;
+  }
+  .splash-mark img {
+    box-shadow: var(--shadow-chip);
+  }
+  .splash-bar {
+    width: 132px;
+    height: 4px;
+    border-radius: 9999px;
+    overflow: hidden;
+    background: color-mix(in oklab, var(--primary) 15%, transparent);
+  }
+  .splash-bar-fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    transform-origin: left;
+    background-image: linear-gradient(90deg, var(--navy), var(--primary) 60%, var(--mint));
+    animation: splash-fill 550ms ease forwards;
+  }
+  @keyframes splash-out {
+    0%, 55% { opacity: 1; visibility: visible; }
+    100% { opacity: 0; visibility: hidden; }
+  }
+  @keyframes splash-pulse {
+    0% { transform: scale(0.94); opacity: 0.4; }
+    45% { transform: scale(1.03); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes splash-fill {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  /* Shimmer skeleton: gradient sweep over a muted base. */
+  .skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+    background: color-mix(in oklab, var(--primary) 8%, var(--muted));
+  }
+  .skeleton-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 20%,
+      color-mix(in oklab, var(--primary) 14%, oklch(1 0 0 / 55%)) 50%,
+      transparent 80%
+    );
+    transform: translateX(-100%);
+    animation: skeleton-sweep 1.4s ease-in-out infinite;
+  }
+  @keyframes skeleton-sweep {
+    to { transform: translateX(100%); }
+  }
+  /* Image fade-in once loaded (class toggled by the Logo component). */
+  .img-fade {
+    opacity: 0;
+    transition: opacity 320ms ease;
+  }
+  .img-fade-loaded {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .splash-loader { display: none; }
+    .route-progress-bar { transition: none; }
+    .skeleton-shimmer::after { animation: none; display: none; }
+    .img-fade { opacity: 1; transition: none; }
   }
 }

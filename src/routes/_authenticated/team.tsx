@@ -10,31 +10,35 @@ export const Route = createFileRoute("/_authenticated/team")({
   component: Page,
 });
 
+const CARDS = [
+  {
+    name: "Owner",
+    body: "Full workspace control: API keys, domains, webhooks, billing and members.",
+  },
+  {
+    name: "Admin / Member roles",
+    body: "Scoped permission levels so teammates get exactly the access their work needs.",
+  },
+  {
+    name: "Invitations",
+    body: "Invite teammates by email and assign a role before they join the workspace.",
+  },
+] as const;
+
 function Page() {
   return (
     <>
       <PageHeader title="Team members" description="Workspace members, roles and permissions." />
-      <div className="mb-6 flex items-center gap-2 rounded-lg border bg-card px-4 py-3 text-sm">
-        <span className="text-muted-foreground">Manage this area of your Replay workspace.</span>
-      </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <article className="rounded-xl border bg-card p-5">
-          <h2 className="font-semibold">Owner</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">You — the only real member today.</p>
-        </article>
-        <article className="rounded-xl border bg-card p-5">
-          <h2 className="font-semibold">Admin / Member roles</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">Permission levels for your team.</p>
-        </article>
-        <article className="rounded-xl border bg-card p-5">
-          <h2 className="font-semibold">Invitations</h2>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Invite teammates to your workspace.
-          </p>
-        </article>
+        {CARDS.map((c) => (
+          <article key={c.name} className="glass-card rounded-xl border p-5">
+            <h2 className="font-semibold tracking-tight">{c.name}</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{c.body}</p>
+          </article>
+        ))}
       </div>
       <Button disabled className="mt-6">
-        Get started
+        Invite member
       </Button>
     </>
   );

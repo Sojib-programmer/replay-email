@@ -13,6 +13,7 @@ import {
 
 import { CodeBlock } from "@/components/code-block";
 import { IconChip } from "@/components/icon-chip";
+import { UseCaseScene } from "@/components/use-case-scene";
 
 type UseCase = {
   id: string;
@@ -51,7 +52,7 @@ const USE_CASES: UseCase[] = [
     id: "saas-onboarding",
     icon: Rocket,
     title: "SaaS onboarding",
-    pain: "Welcome and activation emails set the first impression, but a shared sending pool means another sender's behaviour can hurt your reputation.",
+    pain: "Welcome and activation emails set the first impression, but a shared sending pool means another sender's behavior can hurt your reputation.",
     flow: [
       "Account created",
       "Welcome email queued",
@@ -190,25 +191,28 @@ export function UseCaseCards() {
       {USE_CASES.map((u) => (
         <article
           key={u.id}
-          className="feature-card glass-card flex flex-col rounded-2xl border p-6"
+          className="feature-card glass-card flex flex-col overflow-hidden rounded-2xl border"
         >
-          <IconChip className="icon-tile size-14 rounded-2xl [&_svg]:size-7 [&_svg]:stroke-[1.75]">
-            <u.icon />
-          </IconChip>
-          <h3 className="mt-5 text-[17px] font-semibold tracking-tight text-foreground">
-            {u.title}
-          </h3>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{u.pain}</p>
-          <div className="mt-4">
-            <FlowSteps steps={u.flow} />
+          <UseCaseScene id={u.id} title={u.title} />
+          <div className="flex flex-1 flex-col p-6">
+            <IconChip className="icon-tile size-14 rounded-2xl [&_svg]:size-7 [&_svg]:stroke-[1.75]">
+              <u.icon />
+            </IconChip>
+            <h3 className="mt-5 text-[17px] font-semibold tracking-tight text-foreground">
+              {u.title}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{u.pain}</p>
+            <div className="mt-4">
+              <FlowSteps steps={u.flow} />
+            </div>
+            <Link
+              to="/use-cases"
+              hash={u.id}
+              className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              See the flow <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
           </div>
-          <Link
-            to="/use-cases"
-            hash={u.id}
-            className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
-          >
-            See the flow <ArrowRight aria-hidden="true" className="size-4" />
-          </Link>
         </article>
       ))}
     </div>
@@ -236,6 +240,9 @@ export function UseCaseDetails() {
                 {u.pain}
               </p>
             </div>
+          </div>
+          <div className="mt-6 overflow-hidden rounded-2xl border shadow-lg shadow-primary/10">
+            <UseCaseScene id={u.id} title={u.title} />
           </div>
           <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
             <div>

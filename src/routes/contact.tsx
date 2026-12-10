@@ -3,7 +3,7 @@ import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { ORGANIZATION, jsonLd, seo } from "@/lib/seo";
 
 const d =
-  "Contact Replay (replay.email), a MarketSync Global product: product questions, security reports and policy enquiries.";
+  "Contact Replay (replay.email), a MarketSync Global product: product questions, security reports and policy inquiries.";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     ...seo("/contact", "Contact — Replay", d),

@@ -100,7 +100,7 @@ function DomainsPage() {
           placeholder="mail.example.com"
           className="max-w-xs font-mono"
         />
-        <Button type="submit" disabled={!name.trim() || addMutation.isPending}>
+        <Button type="submit" disabled={!name.trim()} loading={addMutation.isPending}>
           Add domain
         </Button>
       </form>
@@ -136,6 +136,7 @@ function DomainsPage() {
                         size="sm"
                         variant="outline"
                         disabled={verifyMutation.isPending}
+                        loading={verifyMutation.isPending && verifyMutation.variables === domain.id}
                         onClick={() => verifyMutation.mutate(domain.id)}
                       >
                         {verifyMutation.isPending && verifyMutation.variables === domain.id
@@ -147,6 +148,7 @@ function DomainsPage() {
                       variant="ghost"
                       size="icon"
                       aria-label={`Remove ${domain.name}`}
+                      loading={deleteMutation.isPending && deleteMutation.variables === domain.id}
                       onClick={() => deleteMutation.mutate(domain.id)}
                     >
                       <Trash2 />
