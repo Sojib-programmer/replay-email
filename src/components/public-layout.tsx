@@ -114,11 +114,13 @@ export function SiteHeader() {
               <Link to="/auth">Sign in</Link>
             </Button>
           )}
-          <Button asChild size="sm">
-            <Link to="/auth" search={{ mode: "signup" }}>
-              Create account
-            </Link>
-          </Button>
+          {!signedIn ? (
+            <Button asChild size="sm">
+              <Link to="/auth" search={{ mode: "signup" }}>
+                Create account
+              </Link>
+            </Button>
+          ) : null}
           <button
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}

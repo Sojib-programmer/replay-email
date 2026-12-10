@@ -28,6 +28,14 @@ export const FAQS = [
     a: "The software price is $0. You provide and pay for your own infrastructure: server, IP, DNS and any relay you choose.",
   },
   {
+    q: "How do I pay, and are taxes included?",
+    a: "There is no self-serve checkout yet, so no card is charged on this site today. Managed plan prices are in USD and exclude taxes; VAT or sales tax may apply depending on your country and will be shown before any payment is taken. The free trial needs no card.",
+  },
+  {
+    q: "Can I cancel anytime?",
+    a: "Yes. Cancel anytime; a paid managed plan stays active until the end of the current billing period and does not renew after that. Cancelling never deletes your self-hosted deployment or your data.",
+  },
+  {
     q: "How are API keys stored?",
     a: "Keys are shown once at creation and stored only as a hash. Webhook deliveries are signed with HMAC-SHA256 so your endpoint can verify the sender.",
   },

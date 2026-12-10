@@ -63,6 +63,22 @@ function Page() {
             workspace and domain, with suppression and rate-limit abuse controls.
           </p>
         </div>
+        <div className="glass-card rounded-xl border p-6">
+          <h2 className="font-semibold text-foreground">Payment and taxes</h2>
+          <p className="mt-2">
+            There is no self-serve checkout yet, so no card is charged on this site today — the free
+            trial needs no card. Managed prices are in USD and exclude taxes; VAT or sales tax may
+            apply depending on your country and will be shown before any payment is taken.
+          </p>
+        </div>
+        <div className="glass-card rounded-xl border p-6">
+          <h2 className="font-semibold text-foreground">Cancellation</h2>
+          <p className="mt-2">
+            Cancel anytime. A paid managed plan stays active until the end of the current billing
+            period and does not renew after that. Cancelling never deletes your self-hosted
+            deployment or your data.
+          </p>
+        </div>
       </section>
       <CtaBand />
     </PublicPage>

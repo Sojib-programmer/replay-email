@@ -26,11 +26,47 @@ const FIELDS = [
   ["text", "string", "Plain-text body."],
 ] as const;
 
+const ENDPOINTS = [
+  ["POST", "/api/public/emails", "Send an email. Returns { id, status }."],
+  ["GET", "/api/public/emails?limit=20", "List recent emails on your account."],
+  ["GET", "/api/public/emails/{id}", "Retrieve one email by id."],
+  [
+    "POST",
+    "/api/public/mcp",
+    "MCP server (JSON-RPC): send_email, list_emails, get_email. Same API key, same rules.",
+  ],
+] as const;
+
 const ERRORS = [
   ["401", "unauthorized", "The API key is missing or invalid."],
   ["400", "invalid_json", "The body is not valid JSON."],
   ["422", "validation_error", "A field is missing or malformed; the message names it."],
   ["403", "domain_not_verified", "The from domain is not verified on your account."],
+  ["404", "not_found", "No email with that id on your account."],
+  ["500", "internal_error", "Something failed on our side; the message says what."],
+] as const;
+
+const DOC_FAQS = [
+  [
+    "How does deliverability work?",
+    "Managed sending runs through Amazon SES with SPF, DKIM and DMARC on your verified domain, a custom MAIL FROM domain, and Google Postmaster Tools monitoring. No provider can guarantee inbox placement — authentication, consent and list hygiene decide it, and the email log shows every outcome.",
+  ],
+  [
+    "What happens on bounces and complaints?",
+    "Permanent bounces and spam complaints are added to your suppression list automatically and reported by signed webhook (email.bounced, email.complained, email.delivered). Transient bounces are recorded but do not suppress the address.",
+  ],
+  [
+    "Where is my data processed?",
+    "Managed sending is processed in the EU (Amazon SES, eu-north-1). Self-hosted Replay processes everything in the region you deploy it in — your server, your database, your rules.",
+  ],
+  [
+    "What support do I get?",
+    "Reach us through the contact page. We do not publish an SLA we cannot prove; Business plans include custom support terms agreed in writing.",
+  ],
+  [
+    "How do I migrate from Resend?",
+    "Verify your domain in Replay, create an API key, and point your client at the Replay base URL. The send payload uses the same field names (from, to, subject, html, text), so most integrations change the key, the base URL and the sender domain — then test with the free trial before switching production traffic.",
+  ],
 ] as const;
 
 function DocsPage() {
@@ -85,6 +121,27 @@ export function isFromReplay(rawBody, headers, secret) {
           <CodeBlock code={send} title="Send an email" />
         </Section>
 
+        <Section title="API reference">
+          <p className="text-sm text-muted-foreground">
+            Base URL is this site (or your own host when self-hosting). Every endpoint authenticates
+            with your API key as a bearer token:{" "}
+            <code className="font-mono text-foreground">Authorization: Bearer rp_…</code>. Keys are
+            shown once at creation and stored only as a hash. The sender domain must be verified
+            before anything sends.
+          </p>
+          <DocTable head={["Method", "Endpoint", "What it does"]} rows={ENDPOINTS} />
+          <p className="text-sm text-muted-foreground">
+            SDK and CLI: the TypeScript SDK (
+            <code className="font-mono text-foreground">@replay-email/sdk</code>) and CLI (
+            <code className="font-mono text-foreground">@replay-email/cli</code>) ship in the
+            repository under <code className="font-mono text-foreground">packages/sdk</code> and{" "}
+            <code className="font-mono text-foreground">packages/cli</code> — install them from the
+            repo (for example as a workspace or file dependency). They are not published to the npm
+            registry yet, so <code className="font-mono text-foreground">npm install</code> from the
+            public registry will not find them.
+          </p>
+        </Section>
+
         <Section title="Request fields">
           <DocTable head={["Field", "Type", "Notes"]} rows={FIELDS} />
         </Section>
@@ -111,6 +168,17 @@ export function isFromReplay(rawBody, headers, secret) {
           </p>
           <CodeBlock code={event} title="email.queued" />
           <CodeBlock code={verify} title="verify.js" />
+        </Section>
+
+        <Section title="Deliverability, data and migration">
+          <dl className="grid gap-5">
+            {DOC_FAQS.map(([q, a]) => (
+              <div key={q}>
+                <dt className="font-semibold">{q}</dt>
+                <dd className="mt-1 text-sm leading-relaxed text-muted-foreground">{a}</dd>
+              </div>
+            ))}
+          </dl>
         </Section>
       </div>
     </PublicPage>
