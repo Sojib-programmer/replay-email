@@ -19,7 +19,7 @@ export function Logo({ className }: { className?: string }) {
           if (img?.complete) setLoaded(true);
         }}
         onLoad={() => setLoaded(true)}
-        className={cn("img-fade size-8 rounded-lg object-cover", loaded && "img-fade-loaded")}
+        className={cn("img-fade size-8 object-contain", loaded && "img-fade-loaded")}
       />
       Replay
     </span>
