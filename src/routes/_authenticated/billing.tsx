@@ -17,11 +17,11 @@ const PLANS = [
   },
   {
     name: "Managed Starter — $19/month",
-    body: "Hosted workspace with managed sending infrastructure, templates and suppressions.",
+    body: "50,000 emails/month included, overage $0.50 per 1,000. Hosted workspace with managed sending infrastructure, templates and suppressions. 30-day free trial: 3,000 emails, no card.",
   },
   {
     name: "Managed Growth — $49/month",
-    body: "Team members and roles, higher sending limits and bounce handling at scale.",
+    body: "200,000 emails/month included, overage $0.50 per 1,000. Team members and roles and bounce handling at scale. 30-day free trial: 3,000 emails, no card.",
   },
 ] as const;
 

@@ -6,7 +6,7 @@ import { seo } from "@/lib/seo";
 import { PLANS } from "@/lib/site-content";
 
 const d =
-  "Replay pricing: Community Self-hosted $0, Managed Starter $19/month, Managed Growth $49/month, Business custom.";
+  "Replay pricing: Community Self-hosted $0 on your own infrastructure, Managed Starter $19/month for 50,000 emails/month, Managed Growth $49/month for 200,000 emails/month, overage $0.50 per 1,000. Start a 30-day free trial — 3,000 emails, no card.";
 export const Route = createFileRoute("/pricing")({
   head: () => seo("/pricing", "Pricing — Replay", d),
   component: Page,
@@ -55,10 +55,12 @@ function Page() {
           </p>
         </div>
         <div className="glass-card rounded-xl border p-6">
-          <h2 className="font-semibold text-foreground">Usage</h2>
+          <h2 className="font-semibold text-foreground">Usage and free trial</h2>
           <p className="mt-2">
-            Managed plans include sending infrastructure, templates and suppressions. Get started to
-            activate your workspace.
+            Managed Starter includes 50,000 emails/month and Managed Growth includes 200,000
+            emails/month; overage is $0.50 per 1,000 emails. Start with a 30-day free trial: 3,000
+            emails total, 100/day cap, verified domain required, no card. One trial per workspace
+            and domain, with suppression and rate-limit abuse controls.
           </p>
         </div>
       </section>

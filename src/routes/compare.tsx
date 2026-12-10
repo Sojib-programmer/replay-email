@@ -52,7 +52,8 @@ export const Route = createFileRoute("/compare")({
 const PROVIDERS = [
   {
     name: "Replay",
-    pricing: "Self-hosted $0 software; Managed Starter $19/mo, Growth $49/mo",
+    pricing:
+      "Self-hosted $0 software; Managed Starter $19/mo (50,000 emails), Growth $49/mo (200,000 emails), overage $0.50/1,000, 30-day free trial",
     selfHost: "Yes — app, database and Postal engine on your server",
     control: "Your IP, reputation, data and logs",
     bestFor: "Teams that want to own their sending stack",

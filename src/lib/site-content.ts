@@ -17,7 +17,11 @@ export const FAQS = [
   },
   {
     q: "Can I buy a managed plan?",
-    a: "Managed Starter is $19/month and Managed Growth is $49/month. Create your account to choose the plan that fits your workspace.",
+    a: "Managed Starter is $19/month with 50,000 emails/month included and Managed Growth is $49/month with 200,000 emails/month included. Overage is $0.50 per 1,000 emails on both plans. Create your account to choose the plan that fits your workspace.",
+  },
+  {
+    q: "Is there a free trial?",
+    a: "Yes — start a 30-day free trial with 3,000 emails total, capped at 100 emails/day. No card required. A verified sending domain is required, and the trial is limited to one per workspace and domain, with suppression and rate-limit abuse controls.",
   },
   {
     q: "What does Community Self-hosted cost?",
@@ -49,12 +53,15 @@ export const PLANS = [
     period: "/month",
 
     points: [
+      "50,000 emails/month included",
+      "Overage $0.50 per 1,000 emails",
+      "30-day free trial — 3,000 emails, no card",
       "Hosted Replay workspace",
       "Managed sending infrastructure",
       "Templates and suppressions",
       "Verified domains and signed webhooks",
     ],
-    cta: "Get started",
+    cta: "Start 30-day free trial",
   },
   {
     name: "Managed Growth",
@@ -62,12 +69,14 @@ export const PLANS = [
     period: "/month",
 
     points: [
+      "200,000 emails/month included",
+      "Overage $0.50 per 1,000 emails",
+      "30-day free trial — 3,000 emails, no card",
       "Everything in Starter",
       "Team members and roles",
-      "Higher sending limits",
       "Suppressions and bounce handling",
     ],
-    cta: "Get started",
+    cta: "Start 30-day free trial",
   },
   {
     name: "Business",
