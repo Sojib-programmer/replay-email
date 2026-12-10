@@ -2,7 +2,14 @@ import { z } from "zod";
 
 export const MAX_RECIPIENTS = 50;
 export const API_KEY_PREFIX = "rp_";
-export const WEBHOOK_EVENTS = ["email.queued", "email.sent", "email.failed"] as const;
+export const WEBHOOK_EVENTS = [
+  "email.queued",
+  "email.sent",
+  "email.failed",
+  "email.delivered",
+  "email.bounced",
+  "email.complained",
+] as const;
 
 const ADDRESS = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 

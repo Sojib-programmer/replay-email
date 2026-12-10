@@ -9,7 +9,8 @@ import {
   verificationRecord,
   type SendEmailInput,
 } from "./email-api";
-import { sendViaPostal } from "./postal.server";
+import { deliverEmail } from "./delivery.server";
+import type { SesEvent } from "./ses.server";
 
 export type ApiCaller = { userId: string; keyId: string };
 
@@ -81,8 +82,8 @@ export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Pro
     created_at: data.created_at,
   });
 
-  // Delivery step: Postal when configured; otherwise stays honestly queued.
-  const delivery = await sendViaPostal(input);
+  // Delivery step: SES when configured, else Postal, else stays honestly queued.
+  const delivery = await deliverEmail(input);
   if (!delivery.configured) return { ok: true, id: data.id, status: "queued" };
 
   if (delivery.ok) {
@@ -92,6 +93,7 @@ export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Pro
       .eq("id", data.id);
     await dispatchWebhooks(caller.userId, "email.sent", {
       email_id: data.id,
+      provider: delivery.provider,
       provider_id: delivery.providerId,
       from: input.from,
       to: input.to,
@@ -107,6 +109,7 @@ export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Pro
     .eq("id", data.id);
   await dispatchWebhooks(caller.userId, "email.failed", {
     email_id: data.id,
+    provider: delivery.provider,
     error: delivery.error,
     from: input.from,
     to: input.to,
@@ -161,6 +164,75 @@ export async function getEmail(caller: ApiCaller, id: string): Promise<EmailSumm
     .eq("user_id", caller.userId)
     .maybeSingle();
   return data ? toSummary(data) : null;
+}
+
+/**
+ * Applies a verified SES bounce/complaint/delivery event: updates the email
+ * row matched by provider_id, records suppressions (permanent bounce /
+ * complaint) and fires the account's webhooks. The suppressions table ships
+ * via docs/aws-ses-suppressions-migration.sql (not yet applied); until then
+ * the insert fails soft and the status update still lands.
+ */
+export async function applySesEvent(
+  event: SesEvent,
+): Promise<{ matched: boolean; suppressed: number }> {
+  if (!event.providerId) return { matched: false, suppressed: 0 };
+
+  const { data: email } = await supabaseAdmin
+    .from("emails")
+    .select("id, user_id, status, from_address, to_addresses, subject, created_at")
+    .eq("provider_id", event.providerId)
+    .maybeSingle();
+  if (!email) return { matched: false, suppressed: 0 };
+
+  let suppressed = 0;
+  if (event.suppress.length) {
+    const rows = event.suppress.map((address) => ({
+      user_id: email.user_id,
+      address,
+      reason: event.kind === "complaint" ? "complaint" : "permanent_bounce",
+      detail: event.detail,
+      email_id: email.id,
+    }));
+    // suppressions is not in the generated Database types until the migration runs.
+    const db = supabaseAdmin as unknown as {
+      from: (table: string) => {
+        upsert: (
+          values: Record<string, unknown>[],
+          options: { onConflict: string },
+        ) => Promise<{ error: { code?: string; message: string } | null }>;
+      };
+    };
+    const { error } = await db.from("suppressions").upsert(rows, { onConflict: "user_id,address" });
+    if (error) {
+      console.error(`Suppression insert failed (migration applied?): ${error.message}`);
+    } else {
+      suppressed = rows.length;
+    }
+  }
+
+  if (email.status !== event.status) {
+    await supabaseAdmin
+      .from("emails")
+      .update({
+        status: event.status,
+        error: event.status === "delivered" ? null : event.detail,
+      })
+      .eq("id", email.id);
+    await dispatchWebhooks(email.user_id, `email.${event.status}`, {
+      email_id: email.id,
+      provider: "ses",
+      provider_id: event.providerId,
+      recipients: event.recipients,
+      detail: event.detail,
+      from: email.from_address,
+      to: email.to_addresses,
+      subject: email.subject,
+      created_at: email.created_at,
+    });
+  }
+
+  return { matched: true, suppressed };
 }
 
 async function dispatchWebhooks(userId: string, type: string, data: Record<string, unknown>) {

@@ -53,6 +53,7 @@ import { Route as GuidesTransactionalEmailApiRouteImport } from './routes/guides
 import { Route as AuthenticatedEmailsIndexRouteImport } from './routes/_authenticated/emails.index'
 import { Route as AuthenticatedEmailsIdRouteImport } from './routes/_authenticated/emails.$id'
 import { Route as ApiPublicMcpRouteImport } from './routes/api/public/mcp'
+import { Route as ApiPublicSesEventsRouteImport } from './routes/api/public/ses-events'
 import { Route as ApiPublicEmailsIndexRouteImport } from './routes/api/public/emails/index'
 import { Route as ApiPublicEmailsIdRouteImport } from './routes/api/public/emails/$id'
 
@@ -280,6 +281,11 @@ const ApiPublicMcpRoute = ApiPublicMcpRouteImport.update({
   path: '/api/public/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSesEventsRoute = ApiPublicSesEventsRouteImport.update({
+  id: '/api/public/ses-events',
+  path: '/api/public/ses-events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicEmailsIndexRoute = ApiPublicEmailsIndexRouteImport.update({
   id: '/api/public/emails/',
   path: '/api/public/emails/',
@@ -334,6 +340,7 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
+  '/api/public/ses-events': typeof ApiPublicSesEventsRoute
   '/emails/': typeof AuthenticatedEmailsIndexRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
   '/api/public/emails/': typeof ApiPublicEmailsIndexRoute
@@ -381,6 +388,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
+  '/api/public/ses-events': typeof ApiPublicSesEventsRoute
   '/emails': typeof AuthenticatedEmailsIndexRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
   '/api/public/emails': typeof ApiPublicEmailsIndexRoute
@@ -430,6 +438,7 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/_authenticated/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
+  '/api/public/ses-events': typeof ApiPublicSesEventsRoute
   '/_authenticated/emails/': typeof AuthenticatedEmailsIndexRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
   '/api/public/emails/': typeof ApiPublicEmailsIndexRoute
@@ -479,6 +488,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/emails/$id'
     | '/api/public/mcp'
+    | '/api/public/ses-events'
     | '/emails/'
     | '/api/public/emails/$id'
     | '/api/public/emails/'
@@ -526,6 +536,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/emails/$id'
     | '/api/public/mcp'
+    | '/api/public/ses-events'
     | '/emails'
     | '/api/public/emails/$id'
     | '/api/public/emails'
@@ -574,6 +585,7 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/_authenticated/emails/$id'
     | '/api/public/mcp'
+    | '/api/public/ses-events'
     | '/_authenticated/emails/'
     | '/api/public/emails/$id'
     | '/api/public/emails/'
@@ -613,6 +625,7 @@ export interface RootRouteChildren {
   GuidesTransactionalEmailApiRoute: typeof GuidesTransactionalEmailApiRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ApiPublicMcpRoute: typeof ApiPublicMcpRoute
+  ApiPublicSesEventsRoute: typeof ApiPublicSesEventsRoute
   ApiPublicEmailsIdRoute: typeof ApiPublicEmailsIdRoute
   ApiPublicEmailsIndexRoute: typeof ApiPublicEmailsIndexRoute
 }
@@ -927,6 +940,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ses-events': {
+      id: '/api/public/ses-events'
+      path: '/api/public/ses-events'
+      fullPath: '/api/public/ses-events'
+      preLoaderRoute: typeof ApiPublicSesEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/emails/': {
       id: '/api/public/emails/'
       path: '/api/public/emails'
@@ -1009,6 +1029,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuidesTransactionalEmailApiRoute: GuidesTransactionalEmailApiRoute,
   BlogIndexRoute: BlogIndexRoute,
   ApiPublicMcpRoute: ApiPublicMcpRoute,
+  ApiPublicSesEventsRoute: ApiPublicSesEventsRoute,
   ApiPublicEmailsIdRoute: ApiPublicEmailsIdRoute,
   ApiPublicEmailsIndexRoute: ApiPublicEmailsIndexRoute,
 }
