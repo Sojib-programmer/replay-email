@@ -18,6 +18,7 @@ import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
+import { Route as DevelopersRouteImport } from './routes/developers'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as DownloadRouteImport } from './routes/download'
 import { Route as EarlyAccessRouteImport } from './routes/early-access'
@@ -51,6 +52,7 @@ import { Route as GuidesSelfHostedEmailRouteImport } from './routes/guides/self-
 import { Route as GuidesTransactionalEmailApiRouteImport } from './routes/guides/transactional-email-api'
 import { Route as AuthenticatedEmailsIndexRouteImport } from './routes/_authenticated/emails.index'
 import { Route as AuthenticatedEmailsIdRouteImport } from './routes/_authenticated/emails.$id'
+import { Route as ApiPublicMcpRouteImport } from './routes/api/public/mcp'
 import { Route as ApiPublicEmailsIndexRouteImport } from './routes/api/public/emails/index'
 import { Route as ApiPublicEmailsIdRouteImport } from './routes/api/public/emails/$id'
 
@@ -96,6 +98,11 @@ const ContactRoute = ContactRouteImport.update({
 const CookiePolicyRoute = CookiePolicyRouteImport.update({
   id: '/cookie-policy',
   path: '/cookie-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevelopersRoute = DevelopersRouteImport.update({
+  id: '/developers',
+  path: '/developers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocsRoute = DocsRouteImport.update({
@@ -268,6 +275,11 @@ const AuthenticatedEmailsIdRoute = AuthenticatedEmailsIdRouteImport.update({
   path: '/emails/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicMcpRoute = ApiPublicMcpRouteImport.update({
+  id: '/api/public/mcp',
+  path: '/api/public/mcp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicEmailsIndexRoute = ApiPublicEmailsIndexRouteImport.update({
   id: '/api/public/emails/',
   path: '/api/public/emails/',
@@ -288,6 +300,7 @@ export interface FileRoutesByFullPath {
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
+  '/developers': typeof DevelopersRoute
   '/docs': typeof DocsRoute
   '/download': typeof DownloadRoute
   '/early-access': typeof EarlyAccessRoute
@@ -320,6 +333,7 @@ export interface FileRoutesByFullPath {
   '/guides/transactional-email-api': typeof GuidesTransactionalEmailApiRoute
   '/blog/': typeof BlogIndexRoute
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
+  '/api/public/mcp': typeof ApiPublicMcpRoute
   '/emails/': typeof AuthenticatedEmailsIndexRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
   '/api/public/emails/': typeof ApiPublicEmailsIndexRoute
@@ -333,6 +347,7 @@ export interface FileRoutesByTo {
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
+  '/developers': typeof DevelopersRoute
   '/docs': typeof DocsRoute
   '/download': typeof DownloadRoute
   '/early-access': typeof EarlyAccessRoute
@@ -365,6 +380,7 @@ export interface FileRoutesByTo {
   '/guides/transactional-email-api': typeof GuidesTransactionalEmailApiRoute
   '/blog': typeof BlogIndexRoute
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
+  '/api/public/mcp': typeof ApiPublicMcpRoute
   '/emails': typeof AuthenticatedEmailsIndexRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
   '/api/public/emails': typeof ApiPublicEmailsIndexRoute
@@ -380,6 +396,7 @@ export interface FileRoutesById {
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
+  '/developers': typeof DevelopersRoute
   '/docs': typeof DocsRoute
   '/download': typeof DownloadRoute
   '/early-access': typeof EarlyAccessRoute
@@ -412,6 +429,7 @@ export interface FileRoutesById {
   '/guides/transactional-email-api': typeof GuidesTransactionalEmailApiRoute
   '/blog/': typeof BlogIndexRoute
   '/_authenticated/emails/$id': typeof AuthenticatedEmailsIdRoute
+  '/api/public/mcp': typeof ApiPublicMcpRoute
   '/_authenticated/emails/': typeof AuthenticatedEmailsIndexRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
   '/api/public/emails/': typeof ApiPublicEmailsIndexRoute
@@ -427,6 +445,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/contact'
     | '/cookie-policy'
+    | '/developers'
     | '/docs'
     | '/download'
     | '/early-access'
@@ -459,6 +478,7 @@ export interface FileRouteTypes {
     | '/guides/transactional-email-api'
     | '/blog/'
     | '/emails/$id'
+    | '/api/public/mcp'
     | '/emails/'
     | '/api/public/emails/$id'
     | '/api/public/emails/'
@@ -472,6 +492,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/contact'
     | '/cookie-policy'
+    | '/developers'
     | '/docs'
     | '/download'
     | '/early-access'
@@ -504,6 +525,7 @@ export interface FileRouteTypes {
     | '/guides/transactional-email-api'
     | '/blog'
     | '/emails/$id'
+    | '/api/public/mcp'
     | '/emails'
     | '/api/public/emails/$id'
     | '/api/public/emails'
@@ -518,6 +540,7 @@ export interface FileRouteTypes {
     | '/compare'
     | '/contact'
     | '/cookie-policy'
+    | '/developers'
     | '/docs'
     | '/download'
     | '/early-access'
@@ -550,6 +573,7 @@ export interface FileRouteTypes {
     | '/guides/transactional-email-api'
     | '/blog/'
     | '/_authenticated/emails/$id'
+    | '/api/public/mcp'
     | '/_authenticated/emails/'
     | '/api/public/emails/$id'
     | '/api/public/emails/'
@@ -565,6 +589,7 @@ export interface RootRouteChildren {
   CompareRoute: typeof CompareRoute
   ContactRoute: typeof ContactRoute
   CookiePolicyRoute: typeof CookiePolicyRoute
+  DevelopersRoute: typeof DevelopersRoute
   DocsRoute: typeof DocsRoute
   DownloadRoute: typeof DownloadRoute
   EarlyAccessRoute: typeof EarlyAccessRoute
@@ -587,6 +612,7 @@ export interface RootRouteChildren {
   GuidesSelfHostedEmailRoute: typeof GuidesSelfHostedEmailRoute
   GuidesTransactionalEmailApiRoute: typeof GuidesTransactionalEmailApiRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  ApiPublicMcpRoute: typeof ApiPublicMcpRoute
   ApiPublicEmailsIdRoute: typeof ApiPublicEmailsIdRoute
   ApiPublicEmailsIndexRoute: typeof ApiPublicEmailsIndexRoute
 }
@@ -654,6 +680,13 @@ declare module '@tanstack/react-router' {
       path: '/cookie-policy'
       fullPath: '/cookie-policy'
       preLoaderRoute: typeof CookiePolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/developers': {
+      id: '/developers'
+      path: '/developers'
+      fullPath: '/developers'
+      preLoaderRoute: typeof DevelopersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docs': {
@@ -887,6 +920,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEmailsIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/mcp': {
+      id: '/api/public/mcp'
+      path: '/api/public/mcp'
+      fullPath: '/api/public/mcp'
+      preLoaderRoute: typeof ApiPublicMcpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/emails/': {
       id: '/api/public/emails/'
       path: '/api/public/emails'
@@ -945,6 +985,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompareRoute: CompareRoute,
   ContactRoute: ContactRoute,
   CookiePolicyRoute: CookiePolicyRoute,
+  DevelopersRoute: DevelopersRoute,
   DocsRoute: DocsRoute,
   DownloadRoute: DownloadRoute,
   EarlyAccessRoute: EarlyAccessRoute,
@@ -967,6 +1008,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuidesSelfHostedEmailRoute: GuidesSelfHostedEmailRoute,
   GuidesTransactionalEmailApiRoute: GuidesTransactionalEmailApiRoute,
   BlogIndexRoute: BlogIndexRoute,
+  ApiPublicMcpRoute: ApiPublicMcpRoute,
   ApiPublicEmailsIdRoute: ApiPublicEmailsIdRoute,
   ApiPublicEmailsIndexRoute: ApiPublicEmailsIndexRoute,
 }

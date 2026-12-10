@@ -1,5 +1,6 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { CheckCircle2, ChevronDown, Globe2, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Logo } from "@/components/logo";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { lovable } from "@/integrations/lovable";
+import { allCountries, searchCountries, type Country } from "@/lib/countries";
 import { tablistKeyDown } from "@/lib/tablist-keys";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -83,6 +85,171 @@ const providerButton =
 
 type Provider = "google" | "microsoft";
 
+function CountrySelect({
+  value,
+  onChange,
+  error,
+}: {
+  value: Country | null;
+  onChange: (country: Country) => void;
+  error?: string;
+}) {
+  const countries = useMemo(allCountries, []);
+  const [query, setQuery] = useState("");
+  const [open, setOpen] = useState(false);
+  const results = searchCountries(countries, query).slice(0, 60);
+  return (
+    <div className="relative grid gap-1.5">
+      <Label htmlFor="auth-country">Country</Label>
+      <div className="relative">
+        <Globe2
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+        <Input
+          id="auth-country"
+          role="combobox"
+          aria-expanded={open}
+          aria-controls="auth-country-list"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "auth-error" : undefined}
+          autoComplete="country-name"
+          placeholder="Search your country"
+          className="pr-9 pl-9"
+          value={open ? query : (value?.name ?? "")}
+          onFocus={() => {
+            setQuery("");
+            setOpen(true);
+          }}
+          onBlur={() => setTimeout(() => setOpen(false), 150)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setOpen(false);
+            if (e.key === "Enter" && results[0]) {
+              e.preventDefault();
+              onChange(results[0]);
+              setOpen(false);
+            }
+          }}
+        />
+        <ChevronDown
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground"
+        />
+      </div>
+      {open ? (
+        <ul
+          id="auth-country-list"
+          role="listbox"
+          aria-label="Countries"
+          className="glass-panel absolute top-full right-0 left-0 z-20 mt-1 max-h-56 overflow-auto rounded-xl border p-1 shadow-xl"
+        >
+          {results.length ? (
+            results.map((c) => (
+              <li key={c.code} role="option" aria-selected={value?.code === c.code}>
+                <button
+                  type="button"
+                  className="flex min-h-11 w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-medium transition hover:bg-accent"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    onChange(c);
+                    setOpen(false);
+                  }}
+                >
+                  {c.name}
+                  <span className="font-mono text-xs text-muted-foreground">{c.code}</span>
+                </button>
+              </li>
+            ))
+          ) : (
+            <li className="px-3 py-2 text-sm text-muted-foreground">No country matches.</li>
+          )}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+function WaitlistPopup({
+  country,
+  needsConfirmation,
+  onClose,
+  onContinue,
+}: {
+  country: Country;
+  needsConfirmation: boolean;
+  onClose: () => void;
+  onContinue: () => void;
+}) {
+  const continueRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    continueRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-navy/60 px-4 backdrop-blur-sm"
+      role="presentation"
+      onClick={onClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="waitlist-title"
+        className="glass-card w-full max-w-md overflow-hidden rounded-3xl border shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="bg-gradient-corporate relative px-7 py-8 text-white">
+          <button
+            type="button"
+            aria-label="Close"
+            onClick={onClose}
+            className="absolute top-4 right-4 grid size-11 place-items-center rounded-full bg-white/15 transition hover:bg-white/25"
+          >
+            <X className="size-5" />
+          </button>
+          <CheckCircle2 aria-hidden="true" className="size-12" />
+          <h2 id="waitlist-title" className="mt-4 text-2xl font-extrabold tracking-tight">
+            Thanks for joining us — you are on the waitlist
+          </h2>
+          <p className="mt-2 leading-relaxed text-white/85">
+            Welcome from {country.name}. Your Replay account is registered and your place is
+            reserved as we open sending capacity country by country.
+          </p>
+        </div>
+        <div className="px-7 py-6">
+          <h3 className="font-mono text-xs font-bold tracking-[0.18em] text-primary uppercase">
+            Next steps
+          </h3>
+          <ol className="mt-3 grid list-decimal gap-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+            {needsConfirmation ? (
+              <li>Confirm your email from the message we just sent you.</li>
+            ) : null}
+            <li>Open your dashboard and add your sending domain.</li>
+            <li>Verify the domain with the DNS record Replay gives you.</li>
+            <li>Create an API key and send your first email.</li>
+          </ol>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button ref={continueRef} size="lg" className="flex-1" onClick={onContinue}>
+              {needsConfirmation ? "Continue to sign in" : "Continue to dashboard"}
+            </Button>
+            <Button size="lg" variant="outline" onClick={onClose}>
+              Close
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function AuthPage() {
   const navigate = useNavigate();
   const { mode: initialMode } = Route.useSearch();
@@ -93,6 +260,10 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState<Provider | "email" | null>(null);
+  const [country, setCountry] = useState<Country | null>(null);
+  const [waitlist, setWaitlist] = useState<{ country: Country; needsConfirmation: boolean } | null>(
+    null,
+  );
 
   // Returning from a provider redirect, or already signed in: go straight to the dashboard.
   useEffect(() => {
@@ -129,18 +300,31 @@ function AuthPage() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       return setFormError("Enter a valid email address.");
     if (password.length < 8) return setFormError("Password must be at least 8 characters.");
+    if (mode === "signup" && !country) return setFormError("Select your country.");
     setBusy("email");
     const { data, error } =
       mode === "signup"
-        ? await supabase.auth.signUp({ email, password })
+        ? await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              data: {
+                country: country?.code,
+                country_name: country?.name,
+                waitlist: true,
+              },
+            },
+          })
         : await supabase.auth.signInWithPassword({ email, password });
     setBusy(null);
     if (error) {
       setFormError(error.message);
       return void toast.error(error.message);
     }
-    if (mode === "signup" && !data.session)
-      return void toast.success("Check your email to confirm your account, then sign in.");
+    if (mode === "signup" && country) {
+      setWaitlist({ country, needsConfirmation: !data.session });
+      return;
+    }
     void navigate({ to: "/overview", replace: true });
   }
 
@@ -206,6 +390,9 @@ function AuthPage() {
               required
             />
           </div>
+          {mode === "signup" ? (
+            <CountrySelect value={country} onChange={setCountry} error={formError} />
+          ) : null}
           {formError ? (
             <p id="auth-error" role="alert" className="text-sm text-destructive">
               {formError}
@@ -244,6 +431,21 @@ function AuthPage() {
           </Button>
         </div>
       </div>
+      {waitlist ? (
+        <WaitlistPopup
+          country={waitlist.country}
+          needsConfirmation={waitlist.needsConfirmation}
+          onClose={() => setWaitlist(null)}
+          onContinue={() => {
+            if (waitlist.needsConfirmation) {
+              setWaitlist(null);
+              setMode("signin");
+            } else {
+              void navigate({ to: "/overview", replace: true });
+            }
+          }}
+        />
+      ) : null}
     </main>
   );
 }

@@ -1,0 +1,1 @@
+{"description":"TypeScript SDK for Replay — the self-hosted transactional email API you own.","exports":{".":"./src/index.ts"},"files":["src","README.md"],"license":"MIT","main":"./src/index.ts","name":"@replay-email/sdk","type":"module","types":"./src/index.ts","version":"1.01.0"}

@@ -9,6 +9,15 @@ const json = (status: number, body: unknown) =>
 export const Route = createFileRoute("/api/public/emails/")({
   server: {
     handlers: {
+      GET: async ({ request }) => {
+        const { authenticateApiKey, listEmails } = await import("@/lib/email-api.server");
+        const caller = await authenticateApiKey(request);
+        if (!caller)
+          return json(401, { name: "unauthorized", message: "Missing or invalid API key" });
+        const limit = Number(new URL(request.url).searchParams.get("limit") ?? 20);
+        const emails = await listEmails(caller, Number.isFinite(limit) ? limit : 20);
+        return json(200, { emails });
+      },
       POST: async ({ request }) => {
         const { authenticateApiKey, acceptEmail } = await import("@/lib/email-api.server");
         const caller = await authenticateApiKey(request);

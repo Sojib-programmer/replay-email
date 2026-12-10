@@ -30,6 +30,7 @@ import {
   ShieldCheck,
   Sparkles,
   Tags,
+  Terminal,
   UserPlus,
   Workflow,
   X,
@@ -203,6 +204,7 @@ const FOOTER: { title: string; links: { label: string; to?: string; href?: strin
     title: "Developers",
     links: [
       { label: "Documentation", to: "/docs" },
+      { label: "Developers", to: "/developers" },
       { label: "API reference", to: "/docs" },
       { label: "Changelog", to: "/changelog" },
       { label: "GitHub", href: GITHUB_URL },
@@ -254,6 +256,7 @@ const FOOTER_LINK_ICONS: Record<string, ReactNode> = {
   Pricing: <Tags />,
   Roadmap: <Map />,
   Documentation: <BookOpen />,
+  Developers: <Terminal />,
   "API reference": <Code2 />,
   Changelog: <History />,
   GitHub: <Github />,

@@ -16,6 +16,7 @@
 - [Compare](https://replay.email/compare): Replay vs Resend, SendGrid, Postmark, Mailgun and Amazon SES — pricing, control, data and who each is best for.
 - [Partnership](https://replay.email/partnership): Technology, integration, agency/reseller and referral partnerships.
 - [Download](https://replay.email/download): Replay v1.01 Android APK and Mac/Windows web app install.
+- [Developers](https://replay.email/developers): TypeScript SDK, CLI and MCP server (send_email, list_emails, get_email) with API-key auth.
 - [Blog](https://replay.email/blog): Self-hosted email and message replay.
 - [Why self-hosted transactional email](https://replay.email/blog/why-self-hosted-email): Control over IP reputation, data and cost.
 - [Message replay and recovery, explained](https://replay.email/blog/message-replay-and-recovery): Stored payloads, inspection and replay after failure.

@@ -1,0 +1,1 @@
+{"bin":{"replay":"./bin/replay.mjs"},"description":"Replay CLI — send and inspect transactional email from the terminal.","files":["bin","README.md"],"license":"MIT","name":"@replay-email/cli","type":"module","version":"1.01.0"}

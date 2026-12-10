@@ -116,6 +116,53 @@ export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Pro
   return { ok: true, id: data.id, status: "failed" };
 }
 
+export type EmailSummary = {
+  id: string;
+  from: string;
+  to: string[];
+  subject: string;
+  status: string;
+  created_at: string;
+};
+
+const toSummary = (row: {
+  id: string;
+  from_address: string;
+  to_addresses: string[];
+  subject: string;
+  status: string;
+  created_at: string;
+}): EmailSummary => ({
+  id: row.id,
+  from: row.from_address,
+  to: row.to_addresses,
+  subject: row.subject,
+  status: row.status,
+  created_at: row.created_at,
+});
+
+/** Recent emails for the API-key account only, newest first. */
+export async function listEmails(caller: ApiCaller, limit = 20): Promise<EmailSummary[]> {
+  const { data } = await supabaseAdmin
+    .from("emails")
+    .select("id, from_address, to_addresses, subject, status, created_at")
+    .eq("user_id", caller.userId)
+    .order("created_at", { ascending: false })
+    .limit(Math.min(Math.max(limit, 1), 100));
+  return (data ?? []).map(toSummary);
+}
+
+/** One email, only for the API-key account that sent it. */
+export async function getEmail(caller: ApiCaller, id: string): Promise<EmailSummary | null> {
+  const { data } = await supabaseAdmin
+    .from("emails")
+    .select("id, from_address, to_addresses, subject, status, created_at")
+    .eq("id", id)
+    .eq("user_id", caller.userId)
+    .maybeSingle();
+  return data ? toSummary(data) : null;
+}
+
 async function dispatchWebhooks(userId: string, type: string, data: Record<string, unknown>) {
   const { data: hooks } = await supabaseAdmin
     .from("webhooks")
