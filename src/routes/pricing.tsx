@@ -6,7 +6,7 @@ import { seo } from "@/lib/seo";
 import { PLANS } from "@/lib/site-content";
 
 const d =
-  "Replay pricing: Community Self-hosted $0 on your own infrastructure, Managed Starter $19/month for 50,000 emails/month, Managed Growth $49/month for 200,000 emails/month, overage $0.50 per 1,000. Start a 30-day free trial — 3,000 emails, no card.";
+  "Replay pricing: Community Self-hosted $0 on your own infrastructure, Managed Starter $19/month for 50,000 emails/month, Managed Growth $49/month for 200,000 emails/month, overage $0.50 per 1,000. Start a 30-day free trial — 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.";
 export const Route = createFileRoute("/pricing")({
   head: () => seo("/pricing", "Pricing — Replay", d),
   component: Page,
@@ -58,9 +58,9 @@ function Page() {
           <h2 className="font-semibold text-foreground">Usage and free trial</h2>
           <p className="mt-2">
             Managed Starter includes 50,000 emails/month and Managed Growth includes 200,000
-            emails/month; overage is $0.50 per 1,000 emails. Start with a 30-day free trial: 3,000
-            emails total, 100/day cap, verified domain required, no card. One trial per workspace
-            and domain, with suppression and rate-limit abuse controls.
+            emails/month; overage is $0.50 per 1,000 emails. Start with a 30-day free trial: 200
+            emails total maximum per customer, verified domain required, no card. One trial per
+            workspace and domain, with suppression and rate-limit abuse controls.
           </p>
         </div>
       </section>

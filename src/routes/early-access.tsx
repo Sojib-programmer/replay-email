@@ -39,7 +39,8 @@ function Page() {
         </section>
         <p className="text-sm text-muted-foreground">
           Managed Starter $19/month (50,000 emails) · Managed Growth $49/month (200,000 emails) ·
-          overage $0.50 per 1,000 · 30-day free trial, no card · Business custom.
+          overage $0.50 per 1,000 · 30-day free trial: 200 emails total maximum per customer, no
+          card, verified domain required, one per workspace/domain · Business custom.
         </p>
       </div>
     </PublicPage>

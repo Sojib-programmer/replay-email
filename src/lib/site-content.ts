@@ -21,7 +21,7 @@ export const FAQS = [
   },
   {
     q: "Is there a free trial?",
-    a: "Yes — start a 30-day free trial with 3,000 emails total, capped at 100 emails/day. No card required. A verified sending domain is required, and the trial is limited to one per workspace and domain, with suppression and rate-limit abuse controls.",
+    a: "Yes — start a 30-day free trial with 200 emails total maximum per customer. No card required. A verified sending domain is required, and the trial is limited to one per workspace and domain, with suppression and rate-limit abuse controls.",
   },
   {
     q: "What does Community Self-hosted cost?",
@@ -55,7 +55,7 @@ export const PLANS = [
     points: [
       "50,000 emails/month included",
       "Overage $0.50 per 1,000 emails",
-      "30-day free trial — 3,000 emails, no card",
+      "30-day free trial — 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain",
       "Hosted Replay workspace",
       "Managed sending infrastructure",
       "Templates and suppressions",
@@ -71,7 +71,7 @@ export const PLANS = [
     points: [
       "200,000 emails/month included",
       "Overage $0.50 per 1,000 emails",
-      "30-day free trial — 3,000 emails, no card",
+      "30-day free trial — 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain",
       "Everything in Starter",
       "Team members and roles",
       "Suppressions and bounce handling",
