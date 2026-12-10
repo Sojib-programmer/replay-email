@@ -30,6 +30,7 @@ import { Route as RoadmapRouteImport } from './routes/roadmap'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SelfHostingRouteImport } from './routes/self-hosting'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as UseCasesRouteImport } from './routes/use-cases'
 import { Route as AuthenticatedApiKeysRouteImport } from './routes/_authenticated/api-keys'
 import { Route as AuthenticatedBillingRouteImport } from './routes/_authenticated/billing'
 import { Route as AuthenticatedDomainsRouteImport } from './routes/_authenticated/domains'
@@ -154,6 +155,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UseCasesRoute = UseCasesRouteImport.update({
+  id: '/use-cases',
+  path: '/use-cases',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedApiKeysRoute = AuthenticatedApiKeysRouteImport.update({
   id: '/api-keys',
   path: '/api-keys',
@@ -276,6 +282,7 @@ export interface FileRoutesByFullPath {
   '/security': typeof SecurityRoute
   '/self-hosting': typeof SelfHostingRoute
   '/terms': typeof TermsRoute
+  '/use-cases': typeof UseCasesRoute
   '/api-keys': typeof AuthenticatedApiKeysRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/domains': typeof AuthenticatedDomainsRoute
@@ -317,6 +324,7 @@ export interface FileRoutesByTo {
   '/security': typeof SecurityRoute
   '/self-hosting': typeof SelfHostingRoute
   '/terms': typeof TermsRoute
+  '/use-cases': typeof UseCasesRoute
   '/api-keys': typeof AuthenticatedApiKeysRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/domains': typeof AuthenticatedDomainsRoute
@@ -360,6 +368,7 @@ export interface FileRoutesById {
   '/security': typeof SecurityRoute
   '/self-hosting': typeof SelfHostingRoute
   '/terms': typeof TermsRoute
+  '/use-cases': typeof UseCasesRoute
   '/_authenticated/api-keys': typeof AuthenticatedApiKeysRoute
   '/_authenticated/billing': typeof AuthenticatedBillingRoute
   '/_authenticated/domains': typeof AuthenticatedDomainsRoute
@@ -403,6 +412,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/self-hosting'
     | '/terms'
+    | '/use-cases'
     | '/api-keys'
     | '/billing'
     | '/domains'
@@ -444,6 +454,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/self-hosting'
     | '/terms'
+    | '/use-cases'
     | '/api-keys'
     | '/billing'
     | '/domains'
@@ -486,6 +497,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/self-hosting'
     | '/terms'
+    | '/use-cases'
     | '/_authenticated/api-keys'
     | '/_authenticated/billing'
     | '/_authenticated/domains'
@@ -529,6 +541,7 @@ export interface RootRouteChildren {
   SecurityRoute: typeof SecurityRoute
   SelfHostingRoute: typeof SelfHostingRoute
   TermsRoute: typeof TermsRoute
+  UseCasesRoute: typeof UseCasesRoute
   BlogSlugRoute: typeof BlogSlugRoute
   GuidesEmailAuthenticationRoute: typeof GuidesEmailAuthenticationRoute
   GuidesEmailDeliverabilityRoute: typeof GuidesEmailDeliverabilityRoute
@@ -686,6 +699,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/use-cases': {
+      id: '/use-cases'
+      path: '/use-cases'
+      fullPath: '/use-cases'
+      preLoaderRoute: typeof UseCasesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/api-keys': {
@@ -877,6 +897,7 @@ const rootRouteChildren: RootRouteChildren = {
   SecurityRoute: SecurityRoute,
   SelfHostingRoute: SelfHostingRoute,
   TermsRoute: TermsRoute,
+  UseCasesRoute: UseCasesRoute,
   BlogSlugRoute: BlogSlugRoute,
   GuidesEmailAuthenticationRoute: GuidesEmailAuthenticationRoute,
   GuidesEmailDeliverabilityRoute: GuidesEmailDeliverabilityRoute,

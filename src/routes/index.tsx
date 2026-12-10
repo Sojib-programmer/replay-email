@@ -15,6 +15,7 @@ import {
 import { ArchitectureFlow } from "@/components/architecture-flow";
 import { DashboardMock, Showcase } from "@/components/showcase";
 import { FeatureGrid, FinalCta, PublicPage } from "@/components/public-layout";
+import { UseCaseCards } from "@/components/use-cases";
 import { Button } from "@/components/ui/button";
 import { useOrigin } from "@/hooks/use-origin";
 import { ORGANIZATION, seo, SITE } from "@/lib/seo";
@@ -177,6 +178,23 @@ function Index() {
         <div className="mt-8">
           <FeatureGrid items={FEATURES} />
         </div>
+      </section>
+
+      <section aria-label="Use cases" className="reveal py-8">
+        <h2 className="text-3xl font-semibold">Use cases</h2>
+        <p className="mt-2 max-w-2xl text-muted-foreground">
+          The transactional email your product depends on — authentication, onboarding, orders,
+          invoices, notifications, alerts and marketplace messages — sent from infrastructure you
+          own.
+        </p>
+        <div className="mt-8">
+          <UseCaseCards />
+        </div>
+        <p className="mt-5 text-sm">
+          <Link to="/use-cases" className="text-primary underline-offset-4 hover:underline">
+            All use cases with flows and examples
+          </Link>
+        </p>
       </section>
 
       <section id="architecture" className="scroll-mt-24 py-14">

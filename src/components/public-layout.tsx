@@ -45,6 +45,7 @@ import { cn } from "@/lib/utils";
 export const NAV = [
   { to: "/product", label: "Product", icon: <Package /> },
   { to: "/features", label: "Features", icon: <Sparkles /> },
+  { to: "/use-cases", label: "Use cases", icon: <Boxes /> },
   { to: "/how-it-works", label: "How it works", icon: <Workflow /> },
   { to: "/self-hosting", label: "Self-hosting", icon: <Server /> },
   { to: "/docs", label: "Documentation", icon: <BookOpen /> },
@@ -176,6 +177,7 @@ const FOOTER: { title: string; links: { label: string; to?: string; href?: strin
     links: [
       { label: "Product", to: "/product" },
       { label: "Features", to: "/features" },
+      { label: "Use cases", to: "/use-cases" },
       { label: "How it works", to: "/how-it-works" },
       { label: "Self-hosting", to: "/self-hosting" },
       { label: "Pricing", to: "/pricing" },
@@ -228,6 +230,7 @@ const FOOTER_COL_ICONS: Record<string, ReactNode> = {
 const FOOTER_LINK_ICONS: Record<string, ReactNode> = {
   Product: <Package />,
   Features: <Sparkles />,
+  "Use cases": <Boxes />,
   "How it works": <Workflow />,
   "Self-hosting": <Server />,
   Pricing: <Tags />,
