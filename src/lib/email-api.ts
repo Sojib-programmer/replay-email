@@ -1,6 +1,13 @@
 import { z } from "zod";
 
 export const MAX_RECIPIENTS = 50;
+/** Free trial: at most this many emails total per customer account, no card. */
+export const TRIAL_EMAIL_LIMIT = 200;
+
+/** A new email is within the trial only while fewer than the limit already exist. */
+export function isWithinTrialLimit(existingCount: number): boolean {
+  return existingCount < TRIAL_EMAIL_LIMIT;
+}
 export const API_KEY_PREFIX = "rp_";
 export const WEBHOOK_EVENTS = [
   "email.queued",

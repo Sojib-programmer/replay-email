@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  TRIAL_EMAIL_LIMIT,
   domainNameSchema,
   generateApiKey,
   hashApiKey,
   isSenderAllowed,
+  isWithinTrialLimit,
   sendEmailSchema,
   signWebhook,
   webhookUrlSchema,
@@ -44,6 +46,16 @@ describe("sender domain rule", () => {
     expect(isSenderAllowed("Acme <hello@acme.com>", ["acme.com"])).toBe(true);
     expect(isSenderAllowed("hello@mail.acme.com", ["acme.com"])).toBe(false);
     expect(isSenderAllowed("hello@acme.com", [])).toBe(false);
+  });
+});
+
+describe("trial limit", () => {
+  it("allows up to 200 emails total per customer, then rejects", () => {
+    expect(TRIAL_EMAIL_LIMIT).toBe(200);
+    expect(isWithinTrialLimit(0)).toBe(true);
+    expect(isWithinTrialLimit(199)).toBe(true);
+    expect(isWithinTrialLimit(200)).toBe(false);
+    expect(isWithinTrialLimit(201)).toBe(false);
   });
 });
 

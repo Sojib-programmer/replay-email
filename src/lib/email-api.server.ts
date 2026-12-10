@@ -2,8 +2,10 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import {
   API_KEY_PREFIX,
+  TRIAL_EMAIL_LIMIT,
   hashApiKey,
   isSenderAllowed,
+  isWithinTrialLimit,
   senderDomain,
   signWebhook,
   verificationRecord,
@@ -55,6 +57,20 @@ export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Pro
       ok: false,
       status: 403,
       message: `The domain ${senderDomain(input.from) ?? ""} is not verified. Add and verify it under Domains.`,
+    };
+  }
+
+  // Trial cap: 200 emails total per customer account, counted before accept.
+  const { count, error: countError } = await supabaseAdmin
+    .from("emails")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", caller.userId);
+  if (countError) return { ok: false, status: 500, message: "Could not check trial usage" };
+  if (!isWithinTrialLimit(count ?? 0)) {
+    return {
+      ok: false,
+      status: 429,
+      message: `Free trial limit reached: ${TRIAL_EMAIL_LIMIT} emails total per customer. Upgrade to keep sending.`,
     };
   }
 
