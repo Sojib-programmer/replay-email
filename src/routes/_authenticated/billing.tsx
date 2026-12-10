@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/billing")({
   head: () => ({
-    meta: [{ title: "Billing — Replay.email" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Billing — Replay" }, { name: "robots", content: "noindex" }],
   }),
   component: Page,
 });
@@ -18,9 +18,7 @@ function Page() {
         description="Managed plans are available. No payment is taken here."
       />
       <div className="mb-6 flex items-center gap-2 rounded-lg border bg-card px-4 py-3 text-sm">
-        <span className="text-muted-foreground">
-          Manage this area of your Replay.email workspace.
-        </span>
+        <span className="text-muted-foreground">Manage this area of your Replay workspace.</span>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <article className="rounded-xl border bg-card p-5">

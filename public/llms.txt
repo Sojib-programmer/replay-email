@@ -1,14 +1,16 @@
-# Replay.email
+# Replay (replay.email)
 
-> Your email. Your infrastructure. Your control. Replay.email is the self-hosted transactional email API you own, a MarketSync Global product.
+> Your email. Your infrastructure. Your control. Replay is the self-hosted transactional email API you own, a MarketSync Global product.
 
 - [Home](https://replay.email/): The email API you own.
 - [Product](https://replay.email/product): HTTP API, SMTP, domains, webhooks, templates, replay.
 - [Features](https://replay.email/features): Complete sending stack.
 - [How it works](https://replay.email/how-it-works): From API call to inbox on your stack.
-- [Self-hosting](https://replay.email/self-hosting): Run Replay.email and Postal on your server.
+- [Self-hosting](https://replay.email/self-hosting): Run Replay and Postal on your server.
 - [Documentation](https://replay.email/docs): API reference and quickstart.
 - [Pricing](https://replay.email/pricing): Community Self-hosted $0, Managed Starter $19/month, Managed Growth $49/month, Business custom.
+- [About](https://replay.email/about): Replay, a MarketSync Global product.
+- [Contact](https://replay.email/contact): Product, security and policy contact.
 - [Security](https://replay.email/security): Key hashing, signed webhooks, verified domains.
 - [Blog](https://replay.email/blog): Self-hosted email and message replay.
 - [Emails going to spam? How to fix deliverability](https://replay.email/blog/emails-going-to-spam-fix): Why transactional emails land in spam and the checks that fix it: authentication, reputation, content and list hygiene.

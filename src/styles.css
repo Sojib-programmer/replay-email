@@ -246,10 +246,13 @@
   .feature-card:hover::after{transform:translateX(120%)}
   .feature-card:hover .icon-tile{transform:scale(1.06) rotate(-2deg)}
   .icon-tile{transition:transform .3s ease}
+  .arch-dash{animation:arch-dash 1.4s linear infinite}
+  @keyframes arch-dash{to{stroke-dashoffset:-28}}
   .reveal{animation:reveal .8s ease both}
   @keyframes reveal{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion: reduce){
-    .orb,.marquee-track,.status-dot,.typing,.reveal{animation:none}
+    .orb,.marquee-track,.status-dot,.typing,.reveal,.arch-dash{animation:none}
+    .arch-dot{display:none}
     .feature-card::after{display:none}
     .feature-card:hover .icon-tile{transform:none}
   }

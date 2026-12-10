@@ -10,7 +10,7 @@ const description =
   "Send your first email with the Replay API: authentication, request fields, errors and webhook signatures.";
 
 export const Route = createFileRoute("/docs")({
-  head: () => seo("/docs", "Documentation — Replay.email", description),
+  head: () => seo("/docs", "Documentation — Replay", description),
   component: DocsPage,
 });
 

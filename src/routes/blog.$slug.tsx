@@ -1,6 +1,6 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { CtaBand, PublicPage } from "@/components/public-layout";
-import { seo } from "@/lib/seo";
+import { ORGANIZATION, SITE, breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 import { POSTS } from "@/lib/site-content";
 
 export const Route = createFileRoute("/blog/$slug")({
@@ -14,25 +14,32 @@ export const Route = createFileRoute("/blog/$slug")({
       ? {
           ...seo(
             `/blog/${loaderData.post.slug}`,
-            `${loaderData.post.title} — Replay.email`,
+            `${loaderData.post.title} — Replay`,
             loaderData.post.excerpt,
           ),
           scripts: [
-            {
-              type: "application/ld+json",
-              children: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "Article",
-                headline: loaderData.post.title,
-                description: loaderData.post.excerpt,
-                datePublished: loaderData.post.date,
-                author: { "@type": "Organization", name: "Replay.email" },
-                publisher: { "@type": "Organization", name: "Replay.email" },
-              }),
-            },
+            jsonLd(
+              breadcrumbSchema([
+                { name: "Home", path: "/" },
+                { name: "Blog", path: "/blog" },
+                { name: loaderData.post.title, path: `/blog/${loaderData.post.slug}` },
+              ]),
+            ),
+            jsonLd({
+              "@context": "https://schema.org",
+              "@type": "Article",
+              headline: loaderData.post.title,
+              description: loaderData.post.excerpt,
+              image: `${SITE}/og-image.png`,
+              datePublished: loaderData.post.date,
+              dateModified: loaderData.post.date,
+              author: ORGANIZATION,
+              publisher: ORGANIZATION,
+              mainEntityOfPage: `${SITE}/blog/${loaderData.post.slug}`,
+            }),
           ],
         }
-      : seo("/blog", "Blog — Replay.email", "Replay.email blog."),
+      : seo("/blog", "Blog — Replay", "Replay blog."),
   component: Page,
 });
 function Page() {
@@ -40,7 +47,29 @@ function Page() {
   return (
     <PublicPage>
       <article className="py-14">
-        <p className="font-mono text-xs text-muted-foreground">{post.date}</p>
+        <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
+          <ol className="flex flex-wrap gap-1.5">
+            <li>
+              <Link to="/" className="hover:text-foreground">
+                Home
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li>
+              <Link to="/blog" className="hover:text-foreground">
+                Blog
+              </Link>
+            </li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" className="font-medium text-foreground">
+              {post.title}
+            </li>
+          </ol>
+        </nav>
+        <p className="mt-6 font-mono text-xs text-muted-foreground">
+          By Replay (replay.email) · Published <time dateTime={post.date}>{post.date}</time> ·
+          Updated <time dateTime={post.date}>{post.date}</time>
+        </p>
         <h1 className="mt-2 text-4xl font-semibold text-balance">{post.title}</h1>
         <p className="mt-4 text-lg text-muted-foreground">{post.excerpt}</p>
         <div className="mt-8 grid gap-5 text-[15px] leading-relaxed text-muted-foreground">

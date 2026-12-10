@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
-const d = "Terms for the Replay.email self-hosted and managed transactional email API.";
+const d = "Terms for the Replay self-hosted and managed transactional email API.";
 export const Route = createFileRoute("/terms")({
-  head: () => seo("/terms", "Terms of Service — Replay.email", d),
+  head: () => seo("/terms", "Terms of Service — Replay", d),
   component: Page,
 });
 function Page() {
@@ -14,7 +14,7 @@ function Page() {
         <section>
           <h2 className="text-lg font-semibold text-foreground">1. Service</h2>
           <p className="mt-2">
-            Replay.email provides a transactional email API, dashboard, verified domains, API keys,
+            Replay provides a transactional email API, dashboard, verified domains, API keys,
             webhooks and email log, available self-hosted and as managed plans.
           </p>
         </section>
@@ -57,8 +57,8 @@ function Page() {
         <section>
           <h2 className="text-lg font-semibold text-foreground">7. Liability</h2>
           <p className="mt-2">
-            Replay.email is provided without inbox-placement guarantees. To the extent permitted by
-            law, liability is limited to fees paid for the service in the prior three months.
+            Replay is provided without inbox-placement guarantees. To the extent permitted by law,
+            liability is limited to fees paid for the service in the prior three months.
           </p>
         </section>
         <section>
@@ -68,9 +68,7 @@ function Page() {
             on this page with a new date.
           </p>
         </section>
-        <p className="text-sm">
-          Last updated 2026-12-10. Replay.email is a MarketSync Global product.
-        </p>
+        <p className="text-sm">Last updated 2026-12-10. Replay is a MarketSync Global product.</p>
       </div>
     </PublicPage>
   );

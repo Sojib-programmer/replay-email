@@ -12,7 +12,7 @@ export const Route = createFileRoute("/guides/transactional-email-api")({
   head: () =>
     pillarHead(
       "/guides/transactional-email-api",
-      "Transactional email API: developer guide — Replay.email",
+      "Transactional email API: developer guide — Replay",
       "Send receipts, resets and alerts with an API you own: keys, verified domains, webhooks, logs and replay.",
       FAQS.map(([q, a]) => ({ q, a })),
       seo,

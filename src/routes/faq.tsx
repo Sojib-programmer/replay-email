@@ -3,10 +3,9 @@ import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
 import { FAQS } from "@/lib/site-content";
 
-const d =
-  "Answers about Replay.email availability, self-hosting, SMTP, open-source plans and pricing.";
+const d = "Answers about Replay availability, self-hosting, SMTP, open-source plans and pricing.";
 export const Route = createFileRoute("/faq")({
-  head: () => seo("/faq", "FAQ — Replay.email", d),
+  head: () => seo("/faq", "FAQ — Replay", d),
   component: Page,
 });
 function Page() {

@@ -12,12 +12,12 @@ import {
   Webhook,
 } from "lucide-react";
 
-import { CodeBlock } from "@/components/code-block";
-import { Showcase } from "@/components/showcase";
+import { ArchitectureFlow } from "@/components/architecture-flow";
+import { DashboardMock, Showcase } from "@/components/showcase";
 import { CtaBand, FeatureGrid, PublicPage } from "@/components/public-layout";
 import { Button } from "@/components/ui/button";
 import { useOrigin } from "@/hooks/use-origin";
-import { seo, SITE } from "@/lib/seo";
+import { ORGANIZATION, seo, SITE } from "@/lib/seo";
 import { FAQS, PLANS } from "@/lib/site-content";
 
 const description =
@@ -25,26 +25,22 @@ const description =
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    ...seo("/", "Replay.email — The email API you own", description),
+    ...seo("/", "Replay — The email API you own", description),
     scripts: [
       {
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@graph": [
+            ORGANIZATION,
             {
-              "@type": "Organization",
-              name: "Replay.email",
+              "@type": "WebSite",
+              "@id": `${SITE}/#website`,
+              name: "Replay",
+              alternateName: "replay.email",
               url: SITE,
-              logo: `${SITE}/logo.png`,
-              slogan: "Your email. Your infrastructure. Your control.",
-              parentOrganization: {
-                "@type": "Organization",
-                name: "MarketSync Global",
-                url: "https://marketsyncglobal.com",
-              },
+              publisher: { "@id": `${SITE}/#organization` },
             },
-            { "@type": "WebSite", name: "Replay.email", url: SITE },
           ],
         }),
       },
@@ -53,7 +49,8 @@ export const Route = createFileRoute("/")({
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "SoftwareApplication",
-          name: "Replay.email",
+          name: "Replay",
+          alternateName: "replay.email",
           applicationCategory: "DeveloperApplication",
           operatingSystem: "Self-hosted",
           url: SITE,
@@ -131,14 +128,6 @@ const FEATURES = [
   },
 ];
 
-const ARCH = [
-  "Your app",
-  "Replay HTTP API",
-  "Queue + email log",
-  "Postal (self-hosted)",
-  "Recipient inbox",
-];
-
 function Index() {
   const origin = useOrigin();
   const snippet = `curl -X POST ${origin}/api/public/emails \\
@@ -155,7 +144,7 @@ function Index() {
       <section className="grid items-center gap-12 py-16 lg:grid-cols-2">
         <div>
           <p className="font-mono text-xs tracking-widest text-primary uppercase">
-            Replay.email · Your email. Your infrastructure. Your control.
+            Replay · Your email. Your infrastructure. Your control.
           </p>
           <h1 className="mt-4 text-5xl leading-[1.02] font-semibold text-balance sm:text-6xl">
             The email API <span className="text-gradient">you own.</span>
@@ -175,10 +164,10 @@ function Index() {
             HTTP API, API keys, verified domains, signed webhooks and a full email log.
           </p>
         </div>
-        <CodeBlock code={snippet} title="POST /api/public/emails" />
+        <DashboardMock />
       </section>
 
-      <Showcase />
+      <Showcase snippet={snippet} />
       <section aria-label="Capabilities" className="reveal py-8">
         <h2 className="text-3xl font-semibold">Built for developers who run their own stack</h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">
@@ -197,21 +186,9 @@ function Index() {
           handed to a self-hosted mail engine such as Postal for delivery. Webhooks report each
           state change back to your systems.
         </p>
-        <ol className="mt-8 flex flex-col items-stretch gap-2 md:flex-row md:items-center">
-          {ARCH.map((step, i) => (
-            <li key={step} className="flex items-center gap-2 md:flex-1">
-              <span className="glass-card flex-1 rounded-xl border px-4 py-3 text-center text-sm font-medium">
-                {step}
-              </span>
-              {i < ARCH.length - 1 ? (
-                <ArrowRight
-                  aria-hidden
-                  className="size-4 shrink-0 rotate-90 text-primary md:rotate-0"
-                />
-              ) : null}
-            </li>
-          ))}
-        </ol>
+        <div className="mt-8">
+          <ArchitectureFlow />
+        </div>
         <p className="mt-4 text-sm text-muted-foreground">
           Postal delivers from your server and IP, so reputation stays yours.{" "}
           <Link to="/self-hosting" className="text-primary underline-offset-4 hover:underline">
@@ -221,7 +198,7 @@ function Index() {
       </section>
 
       <section aria-label="Comparison" className="py-8">
-        <h2 className="text-3xl font-semibold">Hosted API vs Replay.email</h2>
+        <h2 className="text-3xl font-semibold">Hosted API vs Replay</h2>
         <div className="glass-panel mt-6 overflow-x-auto rounded-xl border">
           <table className="w-full text-left text-sm">
             <thead>
@@ -233,7 +210,7 @@ function Index() {
                   Hosted email API
                 </th>
                 <th scope="col" className="p-4">
-                  Replay.email
+                  Replay
                 </th>
               </tr>
             </thead>

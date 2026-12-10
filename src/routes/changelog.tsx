@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
 
-const d = "Replay.email changelog: what has shipped in the early-access build.";
+const d = "Replay changelog: what has shipped in the early-access build.";
 export const Route = createFileRoute("/changelog")({
-  head: () => seo("/changelog", "Changelog — Replay.email", d),
+  head: () => seo("/changelog", "Changelog — Replay", d),
   component: Page,
 });
 const ENTRIES = [

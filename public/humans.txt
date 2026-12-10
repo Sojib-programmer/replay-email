@@ -1,0 +1,10 @@
+/* TEAM */
+Replay (replay.email) — a MarketSync Global product.
+Site: https://marketsyncglobal.com
+
+/* THANKS */
+Open-source mail infrastructure: Postal (MIT).
+
+/* SITE */
+Standards: HTML5, CSS, TypeScript
+Components: React, TanStack Start, Tailwind CSS

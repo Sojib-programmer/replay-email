@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
-const d = "Cookies Replay.email uses for sign-in, security and preferences.";
+const d = "Cookies Replay uses for sign-in, security and preferences.";
 export const Route = createFileRoute("/cookie-policy")({
-  head: () => seo("/cookie-policy", "Cookie Policy — Replay.email", d),
+  head: () => seo("/cookie-policy", "Cookie Policy — Replay", d),
   component: Page,
 });
 function Page() {
@@ -24,9 +24,7 @@ function Page() {
             sign-in.
           </p>
         </section>
-        <p className="text-sm">
-          Last updated 2026-12-10. Replay.email is a MarketSync Global product.
-        </p>
+        <p className="text-sm">Last updated 2026-12-10. Replay is a MarketSync Global product.</p>
       </div>
     </PublicPage>
   );

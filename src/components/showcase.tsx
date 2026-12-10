@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Globe, KeyRound, Mail, RotateCcw, Send, Server, ShieldCheck, Webhook } from "lucide-react";
 
+import { CodeBlock } from "@/components/code-block";
 import { IconChip } from "@/components/icon-chip";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +16,7 @@ const TABS = [
     id: "smtp",
     label: "SMTP",
     icon: <Server />,
-    code: "smtp.replay.email:587\nAUTH with your Replay.email\nSMTP credentials",
+    code: "smtp.replay.email:587\nAUTH with your Replay\nSMTP credentials",
   },
   {
     id: "webhooks",
@@ -31,7 +32,40 @@ const TABS = [
   },
 ] as const;
 
-export function Showcase() {
+export function DashboardMock() {
+  return (
+    <div className="mock-window glass rounded-2xl border p-5 shadow-2xl shadow-primary/15">
+      <div className="flex items-center gap-2" aria-hidden="true">
+        <span className="size-2.5 rounded-full bg-primary" />
+        <span className="size-2.5 rounded-full bg-mint" />
+        <span className="size-2.5 rounded-full bg-navy" />
+        <span className="ml-2 font-mono text-xs text-muted-foreground">replay.email/dashboard</span>
+      </div>
+      <div className="mt-5 grid gap-3">
+        {[
+          { icon: <Mail />, t: "Welcome aboard", s: "sent" },
+          { icon: <KeyRound />, t: "Password reset", s: "sent" },
+          { icon: <RotateCcw />, t: "Receipt — replay ready", s: "queued" },
+        ].map((r) => (
+          <div
+            key={r.t}
+            className="glass-panel flex items-center gap-3 rounded-xl border px-4 py-3"
+          >
+            <IconChip className="icon-tile size-10 rounded-xl [&_svg]:size-5">{r.icon}</IconChip>
+            <span className="flex-1 text-sm font-medium">{r.t}</span>
+            <span className="status-dot" aria-hidden="true" />
+            <span className="font-mono text-xs text-muted-foreground">{r.s}</span>
+          </div>
+        ))}
+      </div>
+      <p className="typing mt-4 font-mono text-xs text-muted-foreground">
+        POST /api/public/emails → 202 accepted
+      </p>
+    </div>
+  );
+}
+
+export function Showcase({ snippet }: { snippet: string }) {
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("api");
   const active = TABS.find((t) => t.id === tab) ?? TABS[0];
   return (
@@ -39,38 +73,7 @@ export function Showcase() {
       <div aria-hidden="true" className="orb orb-a" />
       <div aria-hidden="true" className="orb orb-b" />
       <div className="relative grid items-center gap-8 lg:grid-cols-2">
-        <div className="mock-window glass rounded-2xl border p-5 shadow-2xl shadow-primary/15">
-          <div className="flex items-center gap-2" aria-hidden="true">
-            <span className="size-2.5 rounded-full bg-primary" />
-            <span className="size-2.5 rounded-full bg-mint" />
-            <span className="size-2.5 rounded-full bg-navy" />
-            <span className="ml-2 font-mono text-xs text-muted-foreground">
-              replay.email/dashboard
-            </span>
-          </div>
-          <div className="mt-5 grid gap-3">
-            {[
-              { icon: <Mail />, t: "Welcome aboard", s: "sent" },
-              { icon: <KeyRound />, t: "Password reset", s: "sent" },
-              { icon: <RotateCcw />, t: "Receipt — replay ready", s: "queued" },
-            ].map((r) => (
-              <div
-                key={r.t}
-                className="glass-panel flex items-center gap-3 rounded-xl border px-4 py-3"
-              >
-                <IconChip className="icon-tile size-10 rounded-xl [&_svg]:size-5">
-                  {r.icon}
-                </IconChip>
-                <span className="flex-1 text-sm font-medium">{r.t}</span>
-                <span className="status-dot" aria-hidden="true" />
-                <span className="font-mono text-xs text-muted-foreground">{r.s}</span>
-              </div>
-            ))}
-          </div>
-          <p className="typing mt-4 font-mono text-xs text-muted-foreground">
-            POST /api/public/emails → 202 accepted
-          </p>
-        </div>
+        <CodeBlock code={snippet} title="POST /api/public/emails" />
         <div>
           <h2 className="text-3xl font-semibold">One stack, every sending surface</h2>
           <div role="tablist" aria-label="Sending surfaces" className="mt-5 flex flex-wrap gap-2">

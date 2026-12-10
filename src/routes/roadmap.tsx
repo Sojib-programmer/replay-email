@@ -3,9 +3,9 @@ import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
 
 const d =
-  "The Replay.email roadmap: API, SMTP, templates, suppressions, team features and managed sending.";
+  "The Replay roadmap: API, SMTP, templates, suppressions, team features and managed sending.";
 export const Route = createFileRoute("/roadmap")({
-  head: () => seo("/roadmap", "Roadmap — Replay.email", d),
+  head: () => seo("/roadmap", "Roadmap — Replay", d),
   component: Page,
 });
 const COLUMNS = [
@@ -63,7 +63,7 @@ function Page() {
         ))}
       </div>
       <p className="mt-6 text-sm text-muted-foreground">
-        Replay.email — built in the open, shipped continuously.
+        Replay — built in the open, shipped continuously.
       </p>
       <CtaBand />
     </PublicPage>

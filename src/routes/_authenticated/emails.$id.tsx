@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/emails/$id")({
   head: () => ({
-    meta: [{ title: "Message — Replay.email" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Message — Replay" }, { name: "robots", content: "noindex" }],
   }),
   component: Page,
 });

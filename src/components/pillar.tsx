@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
+import { breadcrumbSchema, jsonLd } from "@/lib/seo";
 
 export type PillarSection = { id: string; title: string; body: string[] };
 export function PillarPage({
@@ -20,6 +21,21 @@ export function PillarPage({
 }) {
   return (
     <PublicPage wide>
+      <nav aria-label="Breadcrumb" className="pt-6 text-sm text-muted-foreground">
+        <ol className="flex flex-wrap gap-1.5">
+          <li>
+            <Link to="/" className="hover:text-foreground">
+              Home
+            </Link>
+          </li>
+          <li aria-hidden="true">/</li>
+          <li>Guides</li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" className="font-medium text-foreground">
+            {eyebrow}
+          </li>
+        </ol>
+      </nav>
       <PageHero eyebrow={eyebrow} title={title} lead={lead} />
       <div className="grid gap-10 pb-4 lg:grid-cols-[240px_1fr]">
         <nav aria-label="Table of contents" className="lg:sticky lg:top-24 lg:self-start">
@@ -66,12 +82,12 @@ export function PillarPage({
               ))}
               <li>
                 <Link to="/docs" className="text-primary underline-offset-4 hover:underline">
-                  Replay.email API documentation
+                  Replay API documentation
                 </Link>
               </li>
               <li>
                 <Link to="/pricing" className="text-primary underline-offset-4 hover:underline">
-                  Replay.email pricing
+                  Replay pricing
                 </Link>
               </li>
             </ul>
@@ -101,6 +117,13 @@ export function pillarHead(
   return {
     ...seoFn(path, title, description),
     scripts: [
+      jsonLd(
+        breadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Guides", path: "/blog" },
+          { name: title.replace(/ — Replay$/, ""), path },
+        ]),
+      ),
       {
         type: "application/ld+json",
         children: JSON.stringify({

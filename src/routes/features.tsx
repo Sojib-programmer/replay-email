@@ -15,15 +15,15 @@ import {
 import { CtaBand, FeatureGrid, PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
 
-const d = "Replay.email features: the complete self-hosted transactional email stack.";
+const d = "Replay features: the complete self-hosted transactional email stack.";
 export const Route = createFileRoute("/features")({
-  head: () => seo("/features", "Features — Replay.email", d),
+  head: () => seo("/features", "Features — Replay", d),
   component: Page,
 });
 function Page() {
   return (
     <PublicPage wide>
-      <PageHero eyebrow="Features" title="Everything Replay.email does" lead={d} />
+      <PageHero eyebrow="Features" title="Everything Replay does" lead={d} />
       <FeatureGrid
         items={[
           {

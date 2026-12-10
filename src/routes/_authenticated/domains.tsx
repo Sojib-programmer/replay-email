@@ -16,7 +16,7 @@ import { domainNameSchema, verificationRecord } from "@/lib/email-api";
 
 export const Route = createFileRoute("/_authenticated/domains")({
   head: () => ({
-    meta: [{ title: "Domains — Replay.email" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Domains — Replay" }, { name: "robots", content: "noindex" }],
   }),
   component: DomainsPage,
 });

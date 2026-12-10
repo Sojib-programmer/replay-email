@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AcceptableUseRouteImport } from './routes/acceptable-use'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ChangelogRouteImport } from './routes/changelog'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as EarlyAccessRouteImport } from './routes/early-access'
@@ -76,6 +77,11 @@ const AuthRoute = AuthRouteImport.update({
 const ChangelogRoute = ChangelogRouteImport.update({
   id: '/changelog',
   path: '/changelog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CookiePolicyRoute = CookiePolicyRouteImport.update({
@@ -255,6 +261,7 @@ export interface FileRoutesByFullPath {
   '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
   '/changelog': typeof ChangelogRoute
+  '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/docs': typeof DocsRoute
   '/early-access': typeof EarlyAccessRoute
@@ -295,6 +302,7 @@ export interface FileRoutesByTo {
   '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
   '/changelog': typeof ChangelogRoute
+  '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/docs': typeof DocsRoute
   '/early-access': typeof EarlyAccessRoute
@@ -337,6 +345,7 @@ export interface FileRoutesById {
   '/acceptable-use': typeof AcceptableUseRoute
   '/auth': typeof AuthRoute
   '/changelog': typeof ChangelogRoute
+  '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
   '/docs': typeof DocsRoute
   '/early-access': typeof EarlyAccessRoute
@@ -379,6 +388,7 @@ export interface FileRouteTypes {
     | '/acceptable-use'
     | '/auth'
     | '/changelog'
+    | '/contact'
     | '/cookie-policy'
     | '/docs'
     | '/early-access'
@@ -419,6 +429,7 @@ export interface FileRouteTypes {
     | '/acceptable-use'
     | '/auth'
     | '/changelog'
+    | '/contact'
     | '/cookie-policy'
     | '/docs'
     | '/early-access'
@@ -460,6 +471,7 @@ export interface FileRouteTypes {
     | '/acceptable-use'
     | '/auth'
     | '/changelog'
+    | '/contact'
     | '/cookie-policy'
     | '/docs'
     | '/early-access'
@@ -502,6 +514,7 @@ export interface RootRouteChildren {
   AcceptableUseRoute: typeof AcceptableUseRoute
   AuthRoute: typeof AuthRoute
   ChangelogRoute: typeof ChangelogRoute
+  ContactRoute: typeof ContactRoute
   CookiePolicyRoute: typeof CookiePolicyRoute
   DocsRoute: typeof DocsRoute
   EarlyAccessRoute: typeof EarlyAccessRoute
@@ -568,6 +581,13 @@ declare module '@tanstack/react-router' {
       path: '/changelog'
       fullPath: '/changelog'
       preLoaderRoute: typeof ChangelogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cookie-policy': {
@@ -842,6 +862,7 @@ const rootRouteChildren: RootRouteChildren = {
   AcceptableUseRoute: AcceptableUseRoute,
   AuthRoute: AuthRoute,
   ChangelogRoute: ChangelogRoute,
+  ContactRoute: ContactRoute,
   CookiePolicyRoute: CookiePolicyRoute,
   DocsRoute: DocsRoute,
   EarlyAccessRoute: EarlyAccessRoute,

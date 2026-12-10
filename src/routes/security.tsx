@@ -2,9 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
 const d =
-  "Replay.email security: authentication, API key hashing, webhook signing, domain verification and disclosure.";
+  "Replay security: authentication, API key hashing, webhook signing, domain verification and disclosure.";
 export const Route = createFileRoute("/security")({
-  head: () => seo("/security", "Security — Replay.email", d),
+  head: () => seo("/security", "Security — Replay", d),
   component: Page,
 });
 function Page() {
@@ -48,9 +48,7 @@ function Page() {
             testing.
           </p>
         </section>
-        <p className="text-sm">
-          Last updated 2026-12-10. Replay.email is a MarketSync Global product.
-        </p>
+        <p className="text-sm">Last updated 2026-12-10. Replay is a MarketSync Global product.</p>
       </div>
     </PublicPage>
   );

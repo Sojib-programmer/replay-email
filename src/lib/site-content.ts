@@ -1,11 +1,11 @@
 export const FAQS = [
   {
-    q: "Is Replay.email available today?",
-    a: "Replay.email gives you the HTTP API, API keys, verified domains, signed webhooks and a full email log — self-hosted on infrastructure you control, or managed by Replay.email.",
+    q: "Is Replay available today?",
+    a: "Replay gives you the HTTP API, API keys, verified domains, signed webhooks and a full email log — self-hosted on infrastructure you control, or managed by Replay.",
   },
   {
     q: "Is it open source?",
-    a: "Replay.email is open-source, self-hosted email infrastructure. Explore the project on GitHub.",
+    a: "Replay is open-source, self-hosted email infrastructure. Explore the project on GitHub.",
   },
   {
     q: "What does self-hosted mean here?",
@@ -13,7 +13,7 @@ export const FAQS = [
   },
   {
     q: "Does Replay support SMTP?",
-    a: "Yes — send over the HTTP API or SMTP submission with your Replay.email credentials.",
+    a: "Yes — send over the HTTP API or SMTP submission with your Replay credentials.",
   },
   {
     q: "Can I buy a managed plan?",
@@ -89,11 +89,10 @@ export const POSTS = [
     slug: "why-self-hosted-email",
     title: "Why self-hosted transactional email",
     date: "2026-12-10",
-    excerpt:
-      "Control over IP reputation, data and cost is why Replay.email is infrastructure you own.",
+    excerpt: "Control over IP reputation, data and cost is why Replay is infrastructure you own.",
     body: [
       "Transactional email sits on the critical path of signups, receipts and password resets. When a hosted provider owns the sending IP, the logs and the pricing, your product inherits their limits.",
-      "Replay.email is built the other way: an HTTP API and dashboard you run yourself, with a mail engine such as Postal on a server you control.",
+      "Replay is built the other way: an HTTP API and dashboard you run yourself, with a mail engine such as Postal on a server you control.",
       "SMTP submission, templates and suppressions complete the sending stack you operate.",
     ],
   },
@@ -105,7 +104,7 @@ export const POSTS = [
       "Every accepted message is stored with its payload and status, so a failed send can be inspected and replayed instead of lost.",
     body: [
       "Most email failures are discovered after the fact: a webhook missed, a domain misconfigured, a delivery engine down. If the original payload is gone, the message is gone.",
-      "Replay.email stores each accepted email with sender, recipients, subject, body and status, with message detail and replay from the dashboard.",
+      "Replay stores each accepted email with sender, recipients, subject, body and status, with message detail and replay from the dashboard.",
       "That record is also the audit trail: what was accepted, when, and what state it reached.",
     ],
   },
@@ -118,7 +117,7 @@ export const POSTS = [
     body: [
       "Spam placement is usually authentication or reputation, not one magic word. Check SPF, DKIM and DMARC alignment first, then reverse DNS and the sending IP's history.",
       "Keep transactional mail on its own subdomain, honour bounces and complaints with suppressions, and watch the email log for failure patterns.",
-      "Replay.email keeps the full message record so you can inspect, fix and replay instead of guessing.",
+      "Replay keeps the full message record so you can inspect, fix and replay instead of guessing.",
     ],
   },
   {
@@ -130,7 +129,7 @@ export const POSTS = [
     body: [
       "SPF lists servers allowed to send for your domain — publish one valid record. DKIM signs each message with a key whose public half lives in DNS. DMARC tells receivers what to do when alignment fails.",
       "Start DMARC in monitoring mode, read reports, fix legitimate senders, then strengthen the policy.",
-      "Verify your domain in Replay.email and keep records aligned with your Postal server.",
+      "Verify your domain in Replay and keep records aligned with your Postal server.",
     ],
   },
   {
@@ -142,7 +141,7 @@ export const POSTS = [
     body: [
       "A transactional API accepts a message over HTTPS, validates the sender domain, stores and queues it, delivers through a mail engine, and reports status by webhook.",
       "Use per-environment API keys, idempotent sends where possible, and signed webhooks to update your product state.",
-      "Replay.email documents the full flow in its API reference.",
+      "Replay documents the full flow in its API reference.",
     ],
   },
   {
@@ -154,7 +153,7 @@ export const POSTS = [
     body: [
       "Hosted APIs are fast to start and bill per message on shared infrastructure. Self-hosting trades server operations for your own IP reputation, data and flat infrastructure cost.",
       "The right choice depends on volume, compliance and how much of the stack your team wants to own.",
-      "Replay.email is $0 self-hosted software, with managed plans when you want us to run it.",
+      "Replay is $0 self-hosted software, with managed plans when you want us to run it.",
     ],
   },
   {
@@ -165,7 +164,7 @@ export const POSTS = [
     body: [
       "Hard bounces mean the address is invalid — suppress immediately. Soft bounces are temporary; retry with backoff and suppress repeat failures.",
       "Complaints signal unwanted mail: suppress and review consent sources.",
-      "Track every status in the Replay.email log and act on webhook events automatically.",
+      "Track every status in the Replay log and act on webhook events automatically.",
     ],
   },
   {
@@ -177,7 +176,7 @@ export const POSTS = [
     body: [
       "Authenticate with SPF, DKIM and DMARC; set reverse DNS; warm new IPs with real, consented mail gradually — never artificial engagement.",
       "Keep lists clean, suppress bounces and complaints, and monitor provider feedback.",
-      "Store every message so failures can be inspected and replayed with Replay.email.",
+      "Store every message so failures can be inspected and replayed with Replay.",
     ],
   },
 ] as const;

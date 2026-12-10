@@ -1,12 +1,13 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { ArchitectureFlow } from "@/components/architecture-flow";
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { Button } from "@/components/ui/button";
 import { seo } from "@/lib/seo";
 
 const d =
-  "How Replay.email works: create a key, verify a domain, send through the API, track activity and receive signed webhooks.";
+  "How Replay works: create a key, verify a domain, send through the API, track activity and receive signed webhooks.";
 export const Route = createFileRoute("/how-it-works")({
-  head: () => seo("/how-it-works", "How it works — Replay.email", d),
+  head: () => seo("/how-it-works", "How it works — Replay", d),
   component: Page,
 });
 const STEPS = [
@@ -38,9 +39,10 @@ const STEPS = [
 ] as const;
 function Page() {
   return (
-    <PublicPage>
+    <PublicPage wide>
       <PageHero eyebrow="How it works" title="From API call to inbox, on your stack" lead={d} />
-      <ol className="grid gap-4 pb-4">
+      <ArchitectureFlow />
+      <ol className="mt-8 grid gap-4 pb-4">
         {STEPS.map(([t, b]) => (
           <li key={t} className="rounded-xl border bg-card p-5">
             <h2 className="font-semibold">{t}</h2>

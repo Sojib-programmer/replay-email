@@ -32,7 +32,7 @@ import { createApiKey } from "@/lib/dashboard.functions";
 
 export const Route = createFileRoute("/_authenticated/api-keys")({
   head: () => ({
-    meta: [{ title: "API keys — Replay.email" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "API keys — Replay" }, { name: "robots", content: "noindex" }],
   }),
   component: ApiKeysPage,
 });

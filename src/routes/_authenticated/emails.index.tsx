@@ -25,7 +25,7 @@ import { deliveryStatus } from "@/lib/dashboard.functions";
 
 export const Route = createFileRoute("/_authenticated/emails/")({
   head: () => ({
-    meta: [{ title: "Email activity — Replay.email" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Email activity — Replay" }, { name: "robots", content: "noindex" }],
   }),
   component: EmailsPage,
 });

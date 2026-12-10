@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
-const d =
-  "Rules for sending with Replay.email: consent, anti-spam, prohibited content and enforcement.";
+const d = "Rules for sending with Replay: consent, anti-spam, prohibited content and enforcement.";
 export const Route = createFileRoute("/acceptable-use")({
-  head: () => seo("/acceptable-use", "Acceptable Use Policy — Replay.email", d),
+  head: () => seo("/acceptable-use", "Acceptable Use Policy — Replay", d),
   component: Page,
 });
 function Page() {
@@ -40,9 +39,7 @@ function Page() {
             deliverability and recipients.
           </p>
         </section>
-        <p className="text-sm">
-          Last updated 2026-12-10. Replay.email is a MarketSync Global product.
-        </p>
+        <p className="text-sm">Last updated 2026-12-10. Replay is a MarketSync Global product.</p>
       </div>
     </PublicPage>
   );

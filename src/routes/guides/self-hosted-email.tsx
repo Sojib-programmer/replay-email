@@ -4,7 +4,7 @@ import { seo } from "@/lib/seo";
 const FAQS: [string, string][] = [
   [
     "Can I self-host transactional email?",
-    "Yes — Replay.email plus a mail engine such as Postal on a server with port 25 and reverse DNS.",
+    "Yes — Replay plus a mail engine such as Postal on a server with port 25 and reverse DNS.",
   ],
   ["What does self-hosted cost?", "$0 software plus your server, IP and bandwidth."],
 ];
@@ -12,8 +12,8 @@ export const Route = createFileRoute("/guides/self-hosted-email")({
   head: () =>
     pillarHead(
       "/guides/self-hosted-email",
-      "Self-hosted transactional email: complete guide — Replay.email",
-      "Run Replay.email and Postal on your server: infrastructure, DNS, port 25, reverse DNS, cost and control.",
+      "Self-hosted transactional email: complete guide — Replay",
+      "Run Replay and Postal on your server: infrastructure, DNS, port 25, reverse DNS, cost and control.",
       FAQS.map(([q, a]) => ({ q, a })),
       seo,
     ),
@@ -24,7 +24,7 @@ function Page() {
     <PillarPage
       eyebrow="Self-hosted email guide"
       title="Self-hosted transactional email: complete guide"
-      lead="Run Replay.email and Postal on your server: infrastructure, DNS, port 25, reverse DNS, cost and control."
+      lead="Run Replay and Postal on your server: infrastructure, DNS, port 25, reverse DNS, cost and control."
       sections={[
         {
           id: "infrastructure",

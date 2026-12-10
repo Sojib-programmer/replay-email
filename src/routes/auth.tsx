@@ -14,18 +14,16 @@ export const Route = createFileRoute("/auth")({
     search["mode"] === "signup" ? { mode: "signup" } : {},
   head: () => ({
     meta: [
-      { title: "Sign in — Replay.email" },
+      { title: "Sign in — Replay" },
       { name: "robots", content: "noindex" },
       {
         name: "description",
-        content:
-          "Sign in to Replay.email to manage API keys, domains, webhooks and your email log.",
+        content: "Sign in to Replay to manage API keys, domains, webhooks and your email log.",
       },
-      { property: "og:title", content: "Sign in — Replay.email" },
+      { property: "og:title", content: "Sign in — Replay" },
       {
         property: "og:description",
-        content:
-          "Sign in to Replay.email to manage API keys, domains, webhooks and your email log.",
+        content: "Sign in to Replay to manage API keys, domains, webhooks and your email log.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -152,7 +150,7 @@ function AuthPage() {
           <Logo />
         </Link>
         <h1 className="mt-6 text-2xl font-semibold">
-          {mode === "signup" ? "Create your Replay.email account" : "Sign in to Replay.email"}
+          {mode === "signup" ? "Create your Replay account" : "Sign in to Replay"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Your email. Your infrastructure. Your control.

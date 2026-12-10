@@ -4,9 +4,9 @@ import { Button } from "@/components/ui/button";
 import { seo } from "@/lib/seo";
 
 const d =
-  "Self-host Replay.email: run the app, database and a Postal mail server on infrastructure you control.";
+  "Self-host Replay: run the app, database and a Postal mail server on infrastructure you control.";
 export const Route = createFileRoute("/self-hosting")({
-  head: () => seo("/self-hosting", "Self-hosting — Replay.email", d),
+  head: () => seo("/self-hosting", "Self-hosting — Replay", d),
   component: Page,
 });
 function Page() {
@@ -48,8 +48,7 @@ function Page() {
             Open-source release
           </h2>
           <p className="mt-3">
-            Replay.email is open-source and self-hostable, with install documentation for your own
-            server.
+            Replay is open-source and self-hostable, with install documentation for your own server.
           </p>
         </section>
         <section>

@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
-const d = "Replay.email refund policy for managed plans.";
+const d = "Replay refund policy for managed plans.";
 export const Route = createFileRoute("/refund-policy")({
-  head: () => seo("/refund-policy", "Refund Policy — Replay.email", d),
+  head: () => seo("/refund-policy", "Refund Policy — Replay", d),
   component: Page,
 });
 function Page() {
@@ -26,9 +26,7 @@ function Page() {
             fairly.
           </p>
         </section>
-        <p className="text-sm">
-          Last updated 2026-12-10. Replay.email is a MarketSync Global product.
-        </p>
+        <p className="text-sm">Last updated 2026-12-10. Replay is a MarketSync Global product.</p>
       </div>
     </PublicPage>
   );

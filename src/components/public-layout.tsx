@@ -52,7 +52,7 @@ export function SiteHeader() {
             target="_blank"
             rel="noreferrer"
             className="flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            title="Replay.email on GitHub"
+            title="Replay on GitHub"
           >
             <Github className="size-4" /> GitHub
           </a>
@@ -160,6 +160,7 @@ const FOOTER: { title: string; links: { label: string; to?: string; href?: strin
       { label: "Self-hosted guide", to: "/guides/self-hosted-email" },
       { label: "SPF/DKIM/DMARC guide", to: "/guides/email-authentication" },
       { label: "About", to: "/about" },
+      { label: "Contact", to: "/contact" },
       { label: "Get started", to: "/early-access" },
     ],
   },
@@ -226,7 +227,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t">
         <p className="mx-auto w-full max-w-6xl px-5 py-4 text-xs text-muted-foreground">
-          Replay.email — Your email. Your infrastructure. Your control.
+          Replay (replay.email) — Your email. Your infrastructure. Your control.
         </p>
       </div>
     </footer>

@@ -1,5 +1,7 @@
 export const SITE = "https://replay.email";
+export const BRAND = "Replay";
 export const GITHUB_URL = "https://github.com/Sojib-programmer/replay-email";
+export const PARENT_URL = "https://marketsyncglobal.com";
 
 /** Per-page SEO head: title, description, canonical, Open Graph, Twitter. */
 export function seo(path: string, title: string, description: string) {
@@ -8,10 +10,11 @@ export function seo(path: string, title: string, description: string) {
     meta: [
       { title },
       { name: "description", content: description },
+      { name: "author", content: "Replay (replay.email), a MarketSync Global product" },
       { property: "og:title", content: title },
       { property: "og:description", content: description },
       { property: "og:type", content: "website" },
-      { property: "og:site_name", content: "Replay.email" },
+      { property: "og:site_name", content: BRAND },
       { property: "og:locale", content: "en_US" },
       { property: "og:url", content: url },
       { property: "og:image", content: `${SITE}/og-image.png` },
@@ -22,4 +25,44 @@ export function seo(path: string, title: string, description: string) {
     ],
     links: [{ rel: "canonical", href: url }],
   };
+}
+
+export const ORGANIZATION = {
+  "@type": "Organization",
+  "@id": `${SITE}/#organization`,
+  name: BRAND,
+  alternateName: "replay.email",
+  url: SITE,
+  logo: `${SITE}/logo.png`,
+  slogan: "Your email. Your infrastructure. Your control.",
+  description:
+    "Replay (replay.email) is self-hosted transactional email infrastructure for developers, a MarketSync Global product.",
+  parentOrganization: {
+    "@type": "Organization",
+    name: "MarketSync Global",
+    url: PARENT_URL,
+  },
+  sameAs: [PARENT_URL, GITHUB_URL],
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer support",
+    url: `${SITE}/contact`,
+  },
+} as const;
+
+export function breadcrumbSchema(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: item.name,
+      item: `${SITE}${item.path}`,
+    })),
+  };
+}
+
+export function jsonLd(data: object) {
+  return { type: "application/ld+json", children: JSON.stringify(data) };
 }

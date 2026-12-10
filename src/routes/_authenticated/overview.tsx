@@ -12,7 +12,7 @@ import { deliveryStatus } from "@/lib/dashboard.functions";
 
 export const Route = createFileRoute("/_authenticated/overview")({
   head: () => ({
-    meta: [{ title: "Overview — Replay.email" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Overview — Replay" }, { name: "robots", content: "noindex" }],
   }),
   component: Page,
 });

@@ -3,9 +3,9 @@ import { PageHero, PublicPage } from "@/components/public-layout";
 import { Button } from "@/components/ui/button";
 import { seo, GITHUB_URL } from "@/lib/seo";
 
-const d = "Get started with Replay.email, the self-hosted transactional email API you own.";
+const d = "Get started with Replay, the self-hosted transactional email API you own.";
 export const Route = createFileRoute("/early-access")({
-  head: () => seo("/early-access", "Get started — Replay.email", d),
+  head: () => seo("/early-access", "Get started — Replay", d),
   component: Page,
 });
 function Page() {
@@ -26,7 +26,7 @@ function Page() {
         <section className="rounded-xl border bg-card p-6">
           <h2 className="font-semibold">Follow the open-source release</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Replay.email is open-source. Explore the project and self-hosting guides on GitHub.
+            Replay is open-source. Explore the project and self-hosting guides on GitHub.
           </p>
           <Button asChild variant="outline" className="mt-4">
             <a href={GITHUB_URL} target="_blank" rel="noreferrer">

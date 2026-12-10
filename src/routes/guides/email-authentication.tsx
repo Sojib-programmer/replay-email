@@ -12,7 +12,7 @@ export const Route = createFileRoute("/guides/email-authentication")({
   head: () =>
     pillarHead(
       "/guides/email-authentication",
-      "SPF, DKIM and DMARC: email authentication guide — Replay.email",
+      "SPF, DKIM and DMARC: email authentication guide — Replay",
       "Set up and align SPF, DKIM and DMARC so receivers trust your mail.",
       FAQS.map(([q, a]) => ({ q, a })),
       seo,

@@ -17,7 +17,7 @@ import { webhookUrlSchema } from "@/lib/email-api";
 
 export const Route = createFileRoute("/_authenticated/webhooks")({
   head: () => ({
-    meta: [{ title: "Webhooks — Replay.email" }, { name: "robots", content: "noindex" }],
+    meta: [{ title: "Webhooks — Replay" }, { name: "robots", content: "noindex" }],
   }),
   component: WebhooksPage,
 });

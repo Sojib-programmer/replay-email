@@ -6,9 +6,9 @@ import { seo } from "@/lib/seo";
 import { PLANS } from "@/lib/site-content";
 
 const d =
-  "Replay.email pricing: Community Self-hosted $0, Managed Starter $19/month, Managed Growth $49/month, Business custom.";
+  "Replay pricing: Community Self-hosted $0, Managed Starter $19/month, Managed Growth $49/month, Business custom.";
 export const Route = createFileRoute("/pricing")({
-  head: () => seo("/pricing", "Pricing — Replay.email", d),
+  head: () => seo("/pricing", "Pricing — Replay", d),
   component: Page,
 });
 function Page() {

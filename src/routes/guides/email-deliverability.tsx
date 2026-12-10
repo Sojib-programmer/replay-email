@@ -15,8 +15,8 @@ export const Route = createFileRoute("/guides/email-deliverability")({
   head: () =>
     pillarHead(
       "/guides/email-deliverability",
-      "Email deliverability: the complete guide to reaching the inbox — Replay.email",
-      "Authentication, reputation, bounces, complaints and monitoring — everything that decides inbox or spam, and how Replay.email keeps you in control.",
+      "Email deliverability: the complete guide to reaching the inbox — Replay",
+      "Authentication, reputation, bounces, complaints and monitoring — everything that decides inbox or spam, and how Replay keeps you in control.",
       FAQS.map(([q, a]) => ({ q, a })),
       seo,
     ),
@@ -27,7 +27,7 @@ function Page() {
     <PillarPage
       eyebrow="Email deliverability guide"
       title="Email deliverability: the complete guide to reaching the inbox"
-      lead="Authentication, reputation, bounces, complaints and monitoring — everything that decides inbox or spam, and how Replay.email keeps you in control."
+      lead="Authentication, reputation, bounces, complaints and monitoring — everything that decides inbox or spam, and how Replay keeps you in control."
       sections={[
         {
           id: "authentication",
