@@ -29,21 +29,21 @@ function Shell({
   return (
     <div
       aria-hidden="true"
-      className="uc-scene relative overflow-hidden bg-[linear-gradient(140deg,#0B1430,#101B38_55%,#2A2370)] px-5 py-5 text-white"
+      className="uc-scene relative flex min-h-[15.25rem] flex-col overflow-hidden bg-[linear-gradient(150deg,#0D1734,#14204A_60%,#1E2A5E)] px-5 py-5 text-white"
     >
-      <div className="pointer-events-none absolute -top-16 -right-10 size-44 rounded-full bg-[#635BFF]/40 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-20 -left-8 size-40 rounded-full bg-[#28C9A8]/25 blur-3xl" />
-      <div className="relative">
+      <div className="pointer-events-none absolute -top-20 -right-14 size-40 rounded-full bg-[#635BFF]/20 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -left-12 size-36 rounded-full bg-[#28C9A8]/12 blur-3xl" />
+      <div className="relative flex flex-1 flex-col">
         <div className="flex items-center justify-between gap-3">
-          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.18em] text-white/70 uppercase">
-            <Inbox className="size-3.5 text-[#28C9A8]" /> {label}
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-white/55 uppercase">
+            <Inbox className="size-3.5 text-[#5ED9BE]" /> {label}
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#7EF0D4]">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 font-mono text-[10px] font-medium text-[#8FE8D2]">
             <span className="uc-dot size-1.5 rounded-full bg-[#28C9A8]" />
             {status}
           </span>
         </div>
-        <div className="uc-card mt-4 rounded-2xl bg-white p-4 text-[#111827] shadow-xl shadow-black/30">
+        <div className="uc-card mt-4 flex-1 rounded-xl bg-white p-4 text-[#111827] shadow-[0_10px_28px_-12px_rgba(0,0,0,0.45)] ring-1 ring-black/5">
           {children}
         </div>
       </div>
@@ -55,8 +55,8 @@ function Sender({ from, subject, time }: { from: string; subject: string; time: 
   return (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <p className="truncate text-[13px] font-bold">{from}</p>
-        <p className="truncate text-[13px] text-[#4B5563]">{subject}</p>
+        <p className="truncate text-[13px] font-semibold tracking-[-0.01em]">{from}</p>
+        <p className="mt-0.5 truncate text-[12.5px] text-[#5B6472]">{subject}</p>
       </div>
       <span className="shrink-0 font-mono text-[10px] text-[#9CA3AF]">{time}</span>
     </div>

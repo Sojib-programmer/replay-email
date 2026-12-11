@@ -217,27 +217,33 @@ function FlowSteps({ steps }: { steps: string[] }) {
 /** Homepage cards: mini-scene, plain headline, who it is for, what Replay does. */
 export function UseCaseCards() {
   return (
-    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {USE_CASES.map((u) => (
         <article
           key={u.id}
-          className="feature-card glass-card flex flex-col overflow-hidden rounded-2xl border"
+          className="uc-shell group flex flex-col overflow-hidden rounded-[1.25rem] border border-border/80 bg-card"
         >
           <UseCaseScene id={u.id} />
-          <div className="flex flex-1 flex-col p-6">
-            <p className="font-mono text-[11px] font-bold tracking-[0.14em] text-primary uppercase">
+          <div className="flex flex-1 flex-col p-6 sm:p-7">
+            <p className="text-[11px] leading-relaxed font-semibold tracking-[0.08em] text-primary/85 uppercase lg:min-h-[2.125rem]">
               {u.forWhom}
             </p>
-            <h3 className="mt-2 text-lg leading-snug font-semibold tracking-tight text-foreground">
+            <h3 className="mt-2.5 text-[1.1875rem] leading-[1.35] font-semibold tracking-[-0.015em] text-balance text-foreground">
               {u.headline}
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{u.replayDoes}</p>
+            <p className="mt-2.5 text-[0.9375rem] leading-[1.65] text-muted-foreground">
+              {u.replayDoes}
+            </p>
             <Link
               to="/use-cases"
               hash={u.id}
-              className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-3 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+              className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-4 text-sm font-semibold text-primary underline-offset-4 hover:underline"
             >
-              See {u.title.toLowerCase()} <ArrowRight aria-hidden="true" className="size-4" />
+              See {u.title.toLowerCase()}{" "}
+              <ArrowRight
+                aria-hidden="true"
+                className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+              />
             </Link>
           </div>
         </article>
@@ -254,15 +260,17 @@ export function UseCaseDetails() {
         <article
           key={u.id}
           id={u.id}
-          className="feature-card glass-card scroll-mt-28 rounded-3xl border p-6 sm:p-8"
+          className="uc-shell scroll-mt-28 rounded-3xl border border-border/80 bg-card p-6 sm:p-9"
         >
-          <p className="font-mono text-[11px] font-bold tracking-[0.14em] text-primary uppercase">
+          <p className="text-[11px] font-semibold tracking-[0.08em] text-primary/85 uppercase">
             {u.forWhom}
           </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight">{u.headline}</h2>
-          <p className="mt-2 max-w-3xl leading-relaxed text-muted-foreground">{u.replayDoes}</p>
-          <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.1fr_1fr]">
-            <div className="overflow-hidden rounded-2xl border shadow-lg shadow-primary/10">
+          <h2 className="mt-2.5 text-2xl font-semibold tracking-[-0.02em] text-balance sm:text-[1.75rem]">
+            {u.headline}
+          </h2>
+          <p className="mt-2.5 max-w-3xl leading-[1.7] text-muted-foreground">{u.replayDoes}</p>
+          <div className="mt-7 grid items-start gap-7 lg:grid-cols-[1.1fr_1fr]">
+            <div className="overflow-hidden rounded-2xl border border-border/70 shadow-[0_12px_32px_-20px_rgba(16,27,56,0.35)]">
               <UseCaseScene id={u.id} />
             </div>
             <div>

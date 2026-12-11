@@ -362,6 +362,31 @@
       transform: none;
     }
   }
+  /* Use-case cards: quiet surface, one restrained hover lift, no shine sweep */
+  .uc-shell {
+    box-shadow:
+      0 1px 2px color-mix(in oklab, var(--navy) 5%, transparent),
+      0 12px 32px -24px color-mix(in oklab, var(--navy) 35%, transparent);
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms ease,
+      border-color 220ms ease;
+  }
+  .uc-shell:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--primary) 28%, var(--border));
+    box-shadow:
+      0 2px 4px color-mix(in oklab, var(--navy) 5%, transparent),
+      0 20px 40px -24px color-mix(in oklab, var(--navy) 40%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .uc-shell {
+      transition: none;
+    }
+    .uc-shell:hover {
+      transform: none;
+    }
+  }
   /* Use-case mini-scenes: subtle alive motion, decorative only */
   .uc-card {
     animation: uc-rise 0.7s ease both;

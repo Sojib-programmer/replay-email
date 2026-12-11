@@ -143,7 +143,7 @@ function Index() {
   }'`;
   return (
     <PublicPage wide>
-      <section className="grid items-center gap-12 py-16 [&>*]:min-w-0 lg:grid-cols-2">
+      <section className="grid items-center gap-12 py-16 [&>*]:min-w-0 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
         <div>
           <p className="font-mono text-xs tracking-widest text-primary uppercase">
             Replay · Your email. Your infrastructure. Your control.
@@ -170,36 +170,48 @@ function Index() {
       </section>
 
       <Showcase snippet={snippet} />
-      <section aria-label="Capabilities" className="reveal py-8">
-        <h2 className="text-3xl font-semibold">Built for developers who run their own stack</h2>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
+      <section aria-label="Capabilities" className="reveal py-14 sm:py-20">
+        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
+          Built for developers who run their own stack
+        </h2>
+        <p className="mt-3 max-w-2xl leading-[1.7] text-muted-foreground">
           A developer-first alternative to hosted email APIs, designed to be operated by the team
           that sends the mail.
         </p>
-        <div className="mt-8">
+        <div className="mt-10">
           <FeatureGrid items={FEATURES} />
         </div>
       </section>
 
-      <section aria-label="Use cases" className="reveal py-8">
-        <h2 className="text-3xl font-semibold">Email your product already needs to send</h2>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
+      <section
+        aria-label="Use cases"
+        className="reveal border-t border-border/60 py-14 sm:py-20"
+      >
+        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
+          Email your product already needs to send
+        </h2>
+        <p className="mt-3 max-w-2xl leading-[1.7] text-muted-foreground">
           Sign-in codes, welcome email, orders, invoices, notifications, alerts and marketplace
           messages — sent from your verified domain, with a log and signed webhooks behind each one.
         </p>
-        <div className="mt-8">
+        <div className="mt-10">
           <UseCaseCards />
         </div>
-        <p className="mt-5 text-sm">
+        <p className="mt-7 text-sm">
           <Link to="/use-cases" className="text-primary underline-offset-4 hover:underline">
             All use cases with flows and examples
           </Link>
         </p>
       </section>
 
-      <section id="architecture" className="scroll-mt-24 py-14">
-        <h2 className="text-3xl font-semibold">Technical architecture</h2>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
+      <section
+        id="architecture"
+        className="scroll-mt-24 border-t border-border/60 py-14 sm:py-20"
+      >
+        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
+          Technical architecture
+        </h2>
+        <p className="mt-3 max-w-2xl leading-[1.7] text-muted-foreground">
           Your application calls the Replay API. Messages are validated, stored and queued, then
           handed to a self-hosted mail engine such as Postal for delivery. Webhooks report each
           state change back to your systems.
@@ -215,9 +227,11 @@ function Index() {
         </p>
       </section>
 
-      <section aria-label="Comparison" className="py-8">
-        <h2 className="text-3xl font-semibold">Hosted API vs Replay</h2>
-        <div className="glass-panel mt-6 overflow-x-auto rounded-xl border">
+      <section aria-label="Comparison" className="border-t border-border/60 py-14 sm:py-16">
+        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
+          Hosted API vs Replay
+        </h2>
+        <div className="glass-panel mt-8 overflow-x-auto rounded-2xl border">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b">
@@ -258,13 +272,15 @@ function Index() {
           </table>
         </div>
       </section>
-      <section className="py-8">
-        <h2 className="text-3xl font-semibold">Pricing</h2>
-        <p className="mt-2 text-muted-foreground">
+      <section className="py-14 sm:py-16">
+        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
+          Pricing
+        </h2>
+        <p className="mt-3 leading-[1.7] text-muted-foreground">
           Community Self-hosted is $0 software; you provide infrastructure. Managed plans start at
           $19/month.
         </p>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {PLANS.map((p, i) => (
             <article
               key={p.name}
@@ -292,13 +308,15 @@ function Index() {
         </p>
       </section>
 
-      <section aria-label="Vision and mission" className="reveal py-8">
+      <section aria-label="Vision and mission" className="reveal border-t border-border/60 py-14 sm:py-16">
         <VisionMission />
       </section>
 
-      <section className="py-14">
-        <h2 className="text-3xl font-semibold tracking-tight">Frequently asked questions</h2>
-        <div className="glass-panel mt-6 divide-y rounded-xl border">
+      <section className="py-14 sm:py-16">
+        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
+          Frequently asked questions
+        </h2>
+        <div className="glass-panel mt-8 divide-y rounded-2xl border">
           {FAQS.slice(0, 4).map((f) => (
             <details key={f.q} className="group px-5 py-4">
               <summary className="cursor-pointer font-medium">{f.q}</summary>
