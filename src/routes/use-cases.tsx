@@ -26,8 +26,8 @@ function Page() {
     <PublicPage wide>
       <PageHero
         eyebrow="Use cases"
-        title="Email your product depends on"
-        lead="From sign-in codes to shipping receipts: the transactional messages your users actually wait for, sent from your own stack with a log and signed webhooks behind every one."
+        title="What will you send with Replay?"
+        lead="Seven common jobs, in plain terms: what the email is, who it is for, and what Replay does — sent from your verified domain with a log and signed webhooks. No delivery guarantee is promised; every message state is visible."
       />
       <UseCaseDetails />
       <CtaBand />

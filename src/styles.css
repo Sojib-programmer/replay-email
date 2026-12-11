@@ -123,9 +123,14 @@
   --gradient-corporate: linear-gradient(135deg, var(--navy) 0%, var(--primary) 100%);
   --gradient-accent: linear-gradient(135deg, var(--primary) 0%, var(--mint) 130%);
   --gradient-text: linear-gradient(92deg, var(--navy) 0%, var(--primary) 70%);
-  --shadow-chip: 0 6px 16px -6px color-mix(in oklab, var(--primary) 55%, transparent),
+  --shadow-chip:
+    0 6px 16px -6px color-mix(in oklab, var(--primary) 55%, transparent),
     inset 0 1px 0 oklch(1 0 0 / 25%);
-  --glow-primary: radial-gradient(60% 50% at 50% 0%, color-mix(in oklab, var(--primary) 10%, transparent), transparent);
+  --glow-primary: radial-gradient(
+    60% 50% at 50% 0%,
+    color-mix(in oklab, var(--primary) 10%, transparent),
+    transparent
+  );
 }
 
 @layer components {
@@ -158,11 +163,18 @@
   .feature-card {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, var(--card), color-mix(in oklab, var(--primary) 3%, var(--card)));
+    background: linear-gradient(
+      180deg,
+      var(--card),
+      color-mix(in oklab, var(--primary) 3%, var(--card))
+    );
     box-shadow:
       0 1px 2px color-mix(in oklab, var(--navy) 6%, transparent),
       0 8px 24px -16px color-mix(in oklab, var(--navy) 25%, transparent);
-    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease,
+      border-color 180ms ease;
   }
   .feature-card::before {
     content: "";
@@ -201,8 +213,12 @@
     pointer-events: none;
   }
   @media (prefers-reduced-motion: reduce) {
-    .feature-card { transition: none; }
-    .feature-card:hover { transform: none; }
+    .feature-card {
+      transition: none;
+    }
+    .feature-card:hover {
+      transform: none;
+    }
   }
 }
 
@@ -231,30 +247,219 @@
 }
 
 @layer utilities {
-  .orb{position:absolute;border-radius:9999px;filter:blur(60px);opacity:.35;pointer-events:none}
-  .orb-a{width:320px;height:320px;background:var(--primary);top:-40px;left:-80px;animation:float 9s ease-in-out infinite}
-  .orb-b{width:260px;height:260px;background:var(--mint);bottom:-30px;right:-60px;animation:float 11s ease-in-out infinite reverse}
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-18px)}}
-  .marquee-track{animation:marquee 28s linear infinite;width:max-content}
-  @keyframes marquee{to{transform:translateX(-50%)}}
-  .status-dot{width:8px;height:8px;border-radius:9999px;background:var(--mint);animation:pulse-dot 1.8s ease-in-out infinite}
-  @keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
-  .typing{overflow:hidden;white-space:nowrap;animation:typing 3.2s steps(42) infinite alternate}
-  @keyframes typing{from{max-width:0}to{max-width:100%}}
-  .feature-card{position:relative;overflow:hidden}
-  .feature-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,oklch(1 0 0/.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s ease;pointer-events:none}
-  .feature-card:hover::after{transform:translateX(120%)}
-  .feature-card:hover .icon-tile{transform:scale(1.06) rotate(-2deg)}
-  .icon-tile{transition:transform .3s ease}
-  .arch-dash{animation:arch-dash 1.4s linear infinite}
-  @keyframes arch-dash{to{stroke-dashoffset:-28}}
-  .reveal{animation:reveal .8s ease both}
-  @keyframes reveal{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-  @media (prefers-reduced-motion: reduce){
-    .orb,.marquee-track,.status-dot,.typing,.reveal,.arch-dash{animation:none}
-    .arch-dot{display:none}
-    .feature-card::after{display:none}
-    .feature-card:hover .icon-tile{transform:none}
+  .orb {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(60px);
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .orb-a {
+    width: 320px;
+    height: 320px;
+    background: var(--primary);
+    top: -40px;
+    left: -80px;
+    animation: float 9s ease-in-out infinite;
+  }
+  .orb-b {
+    width: 260px;
+    height: 260px;
+    background: var(--mint);
+    bottom: -30px;
+    right: -60px;
+    animation: float 11s ease-in-out infinite reverse;
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-18px);
+    }
+  }
+  .marquee-track {
+    animation: marquee 28s linear infinite;
+    width: max-content;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: var(--mint);
+    animation: pulse-dot 1.8s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.5;
+      transform: scale(0.8);
+    }
+  }
+  .typing {
+    overflow: hidden;
+    white-space: nowrap;
+    animation: typing 3.2s steps(42) infinite alternate;
+  }
+  @keyframes typing {
+    from {
+      max-width: 0;
+    }
+    to {
+      max-width: 100%;
+    }
+  }
+  .feature-card {
+    position: relative;
+    overflow: hidden;
+  }
+  .feature-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 30%, oklch(1 0 0/0.35) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.7s ease;
+    pointer-events: none;
+  }
+  .feature-card:hover::after {
+    transform: translateX(120%);
+  }
+  .feature-card:hover .icon-tile {
+    transform: scale(1.06) rotate(-2deg);
+  }
+  .icon-tile {
+    transition: transform 0.3s ease;
+  }
+  .arch-dash {
+    animation: arch-dash 1.4s linear infinite;
+  }
+  @keyframes arch-dash {
+    to {
+      stroke-dashoffset: -28;
+    }
+  }
+  .reveal {
+    animation: reveal 0.8s ease both;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* Use-case mini-scenes: subtle alive motion, decorative only */
+  .uc-card {
+    animation: uc-rise 0.7s ease both;
+  }
+  .uc-dot {
+    animation: pulse-dot 1.8s ease-in-out infinite;
+  }
+  .uc-pop {
+    animation: uc-pop 2.8s ease-in-out infinite;
+  }
+  .uc-row {
+    animation: uc-rise 0.8s ease both;
+  }
+  .uc-fill {
+    animation: uc-fill 3.2s ease-in-out infinite alternate;
+    transform-origin: left;
+  }
+  .uc-typing-dot {
+    animation: uc-bounce 1.2s ease-in-out infinite;
+  }
+  .uc-line {
+    stroke-dasharray: 420;
+    stroke-dashoffset: 420;
+    animation: uc-draw 3.4s ease forwards infinite alternate;
+  }
+  @keyframes uc-rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes uc-pop {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+  @keyframes uc-fill {
+    from {
+      transform: scaleX(0.55);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes uc-bounce {
+    0%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.5;
+    }
+    50% {
+      transform: translateY(-3px);
+      opacity: 1;
+    }
+  }
+  @keyframes uc-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .uc-card,
+    .uc-dot,
+    .uc-pop,
+    .uc-row,
+    .uc-fill,
+    .uc-typing-dot,
+    .uc-line {
+      animation: none;
+    }
+    .uc-line {
+      stroke-dashoffset: 0;
+    }
+    .orb,
+    .marquee-track,
+    .status-dot,
+    .typing,
+    .reveal,
+    .arch-dash {
+      animation: none;
+    }
+    .arch-dot {
+      display: none;
+    }
+    .feature-card::after {
+      display: none;
+    }
+    .feature-card:hover .icon-tile {
+      transform: none;
+    }
   }
 }
 
@@ -335,7 +540,11 @@
     inset: 0;
     background:
       radial-gradient(55% 90% at 18% 0%, oklch(1 0 0 / 22%), transparent 60%),
-      radial-gradient(45% 80% at 88% 110%, color-mix(in oklab, var(--mint) 32%, transparent), transparent 65%);
+      radial-gradient(
+        45% 80% at 88% 110%,
+        color-mix(in oklab, var(--mint) 32%, transparent),
+        transparent 65%
+      );
     pointer-events: none;
   }
   .glass-cta > * {
@@ -403,7 +612,9 @@
     background-image: linear-gradient(90deg, var(--navy), var(--primary) 60%, var(--mint));
     box-shadow: 0 0 12px color-mix(in oklab, var(--primary) 65%, transparent);
     border-radius: 0 9999px 9999px 0;
-    transition: width 220ms ease, opacity 240ms ease;
+    transition:
+      width 220ms ease,
+      opacity 240ms ease;
   }
   .splash-loader {
     position: fixed;
@@ -450,17 +661,37 @@
     animation: splash-fill 550ms ease forwards;
   }
   @keyframes splash-out {
-    0%, 55% { opacity: 1; visibility: visible; }
-    100% { opacity: 0; visibility: hidden; }
+    0%,
+    55% {
+      opacity: 1;
+      visibility: visible;
+    }
+    100% {
+      opacity: 0;
+      visibility: hidden;
+    }
   }
   @keyframes splash-pulse {
-    0% { transform: scale(0.94); opacity: 0.4; }
-    45% { transform: scale(1.03); opacity: 1; }
-    100% { transform: scale(1); opacity: 1; }
+    0% {
+      transform: scale(0.94);
+      opacity: 0.4;
+    }
+    45% {
+      transform: scale(1.03);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
   }
   @keyframes splash-fill {
-    from { transform: scaleX(0); }
-    to { transform: scaleX(1); }
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
   }
   /* Shimmer skeleton: gradient sweep over a muted base. */
   .skeleton-shimmer {
@@ -482,7 +713,9 @@
     animation: skeleton-sweep 1.4s ease-in-out infinite;
   }
   @keyframes skeleton-sweep {
-    to { transform: translateX(100%); }
+    to {
+      transform: translateX(100%);
+    }
   }
   /* Image fade-in once loaded (class toggled by the Logo component). */
   .img-fade {
@@ -493,9 +726,19 @@
     opacity: 1;
   }
   @media (prefers-reduced-motion: reduce) {
-    .splash-loader { display: none; }
-    .route-progress-bar { transition: none; }
-    .skeleton-shimmer::after { animation: none; display: none; }
-    .img-fade { opacity: 1; transition: none; }
+    .splash-loader {
+      display: none;
+    }
+    .route-progress-bar {
+      transition: none;
+    }
+    .skeleton-shimmer::after {
+      animation: none;
+      display: none;
+    }
+    .img-fade {
+      opacity: 1;
+      transition: none;
+    }
   }
 }

@@ -1,217 +1,231 @@
+import {
+  AtSign,
+  BellRing,
+  Check,
+  Clock3,
+  Inbox,
+  PackageCheck,
+  ReceiptText,
+  Siren,
+  Truck,
+} from "lucide-react";
+
 /**
- * Coded SVG scene per use case: pain point -> Replay flow -> outcome.
- * Navy/indigo/mint premium brand grade, unique center motif per case.
- * Decorative; the surrounding copy carries the meaning.
+ * Distinct coded mini-scene per use case: a small inbox/product moment,
+ * not a repeated diagram. Decorative; surrounding copy carries meaning.
+ * Motion is CSS-only (uc-* classes in styles.css) and stops under
+ * prefers-reduced-motion.
  */
-const MOTIFS: Record<string, string> = {
-  authentication:
-    "M0 -34 a26 26 0 1 1 0 52 a26 26 0 1 1 0 -52 M18 14 L52 48 M38 34 l14 -14 M50 46 l12 -12",
-  "saas-onboarding":
-    "M0 -52 C26 -26 30 8 18 40 L-18 40 C-30 8 -26 -26 0 -52 M-18 22 L-44 52 L-14 48 M18 22 L44 52 L14 48 M0 40 v18",
-  ecommerce: "M-40 -18 h80 l-8 66 h-64 Z M-18 -18 a18 18 0 0 1 36 0",
-  "invoices-payments":
-    "M-34 -52 h68 v104 l-12 -10 l-12 10 l-12 -10 l-10 10 l-10 -10 l-12 10 Z M-18 -22 h36 M-18 2 h36 M-18 26 h22",
-  "product-notifications":
-    "M0 -52 a38 38 0 0 1 38 38 c0 26 10 34 16 40 h-108 c6 -6 16 -14 16 -40 a38 38 0 0 1 38 -38 M-14 44 a14 14 0 0 0 28 0",
-  "alerts-monitoring":
-    "M-44 34 a44 44 0 0 1 88 0 Z M0 -52 v-14 M-40 -38 l-12 -12 M40 -38 l12 -12 M-54 50 h108",
-  "marketplace-messages": "M-52 -40 h104 v66 h-64 l-26 24 v-24 h-14 Z M-30 -12 h60 M-30 10 h40",
+
+function Shell({
+  label,
+  status,
+  children,
+}: {
+  label: string;
+  status: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      aria-hidden="true"
+      className="uc-scene relative overflow-hidden bg-[linear-gradient(140deg,#0B1430,#101B38_55%,#2A2370)] px-5 py-5 text-white"
+    >
+      <div className="pointer-events-none absolute -top-16 -right-10 size-44 rounded-full bg-[#635BFF]/40 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-20 -left-8 size-40 rounded-full bg-[#28C9A8]/25 blur-3xl" />
+      <div className="relative">
+        <div className="flex items-center justify-between gap-3">
+          <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-[0.18em] text-white/70 uppercase">
+            <Inbox className="size-3.5 text-[#28C9A8]" /> {label}
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#7EF0D4]">
+            <span className="uc-dot size-1.5 rounded-full bg-[#28C9A8]" />
+            {status}
+          </span>
+        </div>
+        <div className="uc-card mt-4 rounded-2xl bg-white p-4 text-[#111827] shadow-xl shadow-black/30">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Sender({ from, subject, time }: { from: string; subject: string; time: string }) {
+  return (
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <p className="truncate text-[13px] font-bold">{from}</p>
+        <p className="truncate text-[13px] text-[#4B5563]">{subject}</p>
+      </div>
+      <span className="shrink-0 font-mono text-[10px] text-[#9CA3AF]">{time}</span>
+    </div>
+  );
+}
+
+const SCENES: Record<string, React.ReactNode> = {
+  authentication: (
+    <Shell label="Sign-in email" status="logged">
+      <Sender from="auth@yourapp.com" subject="Your sign-in code" time="now" />
+      <div className="mt-3 flex gap-1.5" aria-hidden="true">
+        {"482913".split("").map((d, i) => (
+          <span
+            key={i}
+            className="uc-pop grid size-9 place-items-center rounded-lg bg-[#EEF0FF] font-mono text-base font-bold text-[#3730A3]"
+            style={{ animationDelay: `${i * 0.35}s` }}
+          >
+            {d}
+          </span>
+        ))}
+      </div>
+      <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-[#6B7280]">
+        <Clock3 className="size-3.5" /> Expires in 10 minutes · sent from your domain
+      </p>
+    </Shell>
+  ),
+  "saas-onboarding": (
+    <Shell label="Welcome email" status="webhook sent">
+      <Sender from="hello@yourapp.com" subject="Welcome — confirm your email" time="now" />
+      <ul className="mt-3 space-y-2 text-[13px]">
+        {["Confirm your email", "Create your workspace", "Invite your team"].map((s, i) => (
+          <li
+            key={s}
+            className="uc-row flex items-center gap-2"
+            style={{ animationDelay: `${i * 0.5}s` }}
+          >
+            <span
+              className={`grid size-5 shrink-0 place-items-center rounded-full text-white ${i === 0 ? "bg-[#28C9A8]" : "bg-[#E5E7EB] !text-[#9CA3AF]"}`}
+            >
+              {i === 0 ? (
+                <Check className="size-3" />
+              ) : (
+                <span className="text-[10px] font-bold">{i + 1}</span>
+              )}
+            </span>
+            <span className={i === 0 ? "font-semibold" : "text-[#6B7280]"}>{s}</span>
+          </li>
+        ))}
+      </ul>
+    </Shell>
+  ),
+  ecommerce: (
+    <Shell label="Order email" status="in message log">
+      <Sender from="orders@yourstore.com" subject="Order #1042 confirmed" time="now" />
+      <div className="mt-3 flex items-center gap-3 rounded-xl bg-[#F8FAFC] p-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#EEF0FF] text-[#635BFF]">
+          <PackageCheck className="size-5" />
+        </span>
+        <div className="min-w-0 text-[13px]">
+          <p className="truncate font-semibold">Your order is confirmed</p>
+          <p className="text-[#6B7280]">Receipt + tracking in one thread</p>
+        </div>
+      </div>
+      <div className="mt-3 flex items-center gap-2 text-[11px] font-semibold">
+        <span className="text-[#0F766E]">Placed</span>
+        <span className="uc-track h-1 flex-1 overflow-hidden rounded-full bg-[#E5E7EB]">
+          <span className="uc-fill block h-full w-2/3 rounded-full bg-[#28C9A8]" />
+        </span>
+        <span className="inline-flex items-center gap-1 text-[#6B7280]">
+          <Truck className="size-3.5" /> Shipped
+        </span>
+      </div>
+    </Shell>
+  ),
+  "invoices-payments": (
+    <Shell label="Invoice email" status="signed webhook">
+      <Sender from="billing@yourapp.com" subject="Invoice INV-2041" time="now" />
+      <div className="mt-3 space-y-1.5 text-[13px]">
+        <p className="flex justify-between">
+          <span className="text-[#6B7280]">Plan</span>
+          <span className="font-semibold">Growth</span>
+        </p>
+        <p className="flex justify-between">
+          <span className="text-[#6B7280]">Period</span>
+          <span className="font-semibold">Monthly</span>
+        </p>
+        <p className="flex justify-between border-t border-dashed pt-2">
+          <span className="inline-flex items-center gap-1.5 font-semibold">
+            <ReceiptText className="size-4 text-[#635BFF]" /> Due
+          </span>
+          <span className="font-mono font-bold">on invoice</span>
+        </p>
+      </div>
+      <p className="mt-2 font-mono text-[10px] text-[#9CA3AF]">email.sent → your billing system</p>
+    </Shell>
+  ),
+  "product-notifications": (
+    <Shell label="Notification email" status="status tracked">
+      <Sender from="notify@yourapp.com" subject="You were mentioned" time="now" />
+      <div className="uc-row mt-3 flex gap-2.5 rounded-xl bg-[#F8FAFC] p-3">
+        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#635BFF] text-white">
+          <AtSign className="size-4" />
+        </span>
+        <p className="text-[13px] leading-snug">
+          <span className="font-semibold">A teammate</span> mentioned you in a comment.
+          <span className="mt-1 flex gap-1" aria-hidden="true">
+            <span className="uc-typing-dot size-1.5 rounded-full bg-[#9CA3AF]" />
+            <span
+              className="uc-typing-dot size-1.5 rounded-full bg-[#9CA3AF]"
+              style={{ animationDelay: "0.2s" }}
+            />
+            <span
+              className="uc-typing-dot size-1.5 rounded-full bg-[#9CA3AF]"
+              style={{ animationDelay: "0.4s" }}
+            />
+          </span>
+        </p>
+      </div>
+      <p className="mt-2.5 inline-flex items-center gap-1.5 text-xs text-[#6B7280]">
+        <BellRing className="size-3.5" /> One API call per product event
+      </p>
+    </Shell>
+  ),
+  "alerts-monitoring": (
+    <Shell label="Alert email" status="kept for review">
+      <Sender from="alerts@yourapp.com" subject="[Alert] Latency above threshold" time="now" />
+      <svg viewBox="0 0 320 64" className="mt-3 w-full" aria-hidden="true">
+        <polyline
+          points="0,48 40,44 80,46 120,38 160,40 200,18 240,10 280,22 320,16"
+          fill="none"
+          stroke="#E5E7EB"
+          strokeWidth="6"
+          strokeLinecap="round"
+        />
+        <polyline
+          className="uc-line"
+          points="0,48 40,44 80,46 120,38 160,40 200,18 240,10 280,22 320,16"
+          fill="none"
+          stroke="#635BFF"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="240" cy="10" r="5" fill="#F59E0B" />
+      </svg>
+      <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#92400E]">
+        <Siren className="size-3.5" /> On-call notified · record stored
+      </p>
+    </Shell>
+  ),
+  "marketplace-messages": (
+    <Shell label="Marketplace email" status="replayable">
+      <Sender from="market@yourapp.com" subject="New offer on your listing" time="now" />
+      <div className="mt-3 space-y-2 text-[13px]">
+        <p className="uc-row max-w-[85%] rounded-2xl rounded-bl-md bg-[#F1F5F9] px-3 py-2">
+          Hi — is this still available?
+        </p>
+        <p
+          className="uc-row ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-[#635BFF] px-3 py-2 text-white"
+          style={{ animationDelay: "0.6s" }}
+        >
+          Yes. I just sent you an offer.
+        </p>
+      </div>
+      <p className="mt-2.5 text-xs text-[#6B7280]">Failed sends stay in the log to replay</p>
+    </Shell>
+  ),
 };
 
-export function UseCaseScene({ id, title }: { id: string; title: string }) {
-  const gid = `uc-${id}`;
-  const motif = MOTIFS[id] ?? MOTIFS["authentication"] ?? "";
-  return (
-    <svg
-      viewBox="0 0 800 340"
-      role="img"
-      aria-label={`${title}: pain point, Replay flow and outcome`}
-      className="aspect-[800/340] w-full"
-      preserveAspectRatio="xMidYMid slice"
-    >
-      <defs>
-        <linearGradient id={`${gid}-bg`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#0B1430" />
-          <stop offset="55%" stopColor="#101B38" />
-          <stop offset="100%" stopColor="#2A2370" />
-        </linearGradient>
-        <linearGradient id={`${gid}-ac`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#8B85FF" />
-          <stop offset="60%" stopColor="#635BFF" />
-          <stop offset="100%" stopColor="#28C9A8" />
-        </linearGradient>
-        <radialGradient id={`${gid}-gl`} cx="50%" cy="30%" r="70%">
-          <stop offset="0%" stopColor="#635BFF" stopOpacity=".5" />
-          <stop offset="60%" stopColor="#28C9A8" stopOpacity=".14" />
-          <stop offset="100%" stopColor="#101B38" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <rect width="800" height="340" fill={`url(#${gid}-bg)`} />
-      <rect width="800" height="340" fill={`url(#${gid}-gl)`} />
-      <g fill="#FFFFFF">
-        {Array.from({ length: 30 }, (_, i) => (
-          <circle
-            key={i}
-            cx={(i * 137 + 40) % 760}
-            cy={(i * 71 + 24) % 300}
-            r={i % 5 === 0 ? 2.2 : 1.2}
-            opacity={0.22 + (i % 4) * 0.15}
-          />
-        ))}
-      </g>
-
-      {/* Pain: dimmed envelope with warning mark */}
-      <g transform="translate(140 158)">
-        <rect
-          x="-78"
-          y="-52"
-          width="156"
-          height="104"
-          rx="16"
-          fill="rgba(255,255,255,.06)"
-          stroke="#FFFFFF"
-          strokeOpacity=".35"
-          strokeWidth="4"
-        />
-        <path
-          d="M-78 -34 L0 22 L78 -34"
-          fill="none"
-          stroke="#FFFFFF"
-          strokeOpacity=".4"
-          strokeWidth="4"
-          strokeLinejoin="round"
-        />
-        <circle cx="66" cy="-52" r="24" fill="#101B38" stroke="#F5B544" strokeWidth="4" />
-        <path d="M66 -66 v18 M66 -38 v2" stroke="#F5B544" strokeWidth="6" strokeLinecap="round" />
-      </g>
-      <text
-        x="140"
-        y="292"
-        textAnchor="middle"
-        fill="#FFFFFF"
-        fillOpacity=".65"
-        fontFamily="JetBrains Mono, monospace"
-        fontSize="17"
-        letterSpacing="4"
-      >
-        PAIN
-      </text>
-
-      {/* Flow arrows */}
-      <g
-        stroke={`url(#${gid}-ac)`}
-        strokeWidth="5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      >
-        <path d="M238 158 h62" strokeDasharray="2 12" />
-        <path d="M286 140 l20 18 l-20 18" />
-        <path d="M500 158 h62" strokeDasharray="2 12" />
-        <path d="M548 140 l20 18 l-20 18" />
-      </g>
-
-      {/* Replay flow: orbit + unique motif */}
-      <g transform="translate(400 158)">
-        <ellipse
-          rx="118"
-          ry="78"
-          fill="none"
-          stroke={`url(#${gid}-ac)`}
-          strokeWidth="4"
-          strokeDasharray="3 12"
-          strokeLinecap="round"
-          opacity=".8"
-        />
-        <circle r="72" fill="rgba(99,91,255,.2)" stroke={`url(#${gid}-ac)`} strokeWidth="4" />
-        <path
-          d={motif}
-          fill="none"
-          stroke="#FFFFFF"
-          strokeWidth="6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          transform="scale(.82)"
-        />
-        <circle cx="104" cy="-58" r="9" fill="#28C9A8" />
-      </g>
-      <text
-        x="400"
-        y="292"
-        textAnchor="middle"
-        fill="#28C9A8"
-        fontFamily="JetBrains Mono, monospace"
-        fontSize="17"
-        letterSpacing="4"
-      >
-        REPLAY FLOW
-      </text>
-
-      {/* Outcome: delivered inbox with check */}
-      <g transform="translate(660 158)">
-        <rect
-          x="-78"
-          y="-52"
-          width="156"
-          height="104"
-          rx="16"
-          fill="rgba(40,201,168,.14)"
-          stroke={`url(#${gid}-ac)`}
-          strokeWidth="4"
-        />
-        <path
-          d="M-78 -34 L0 22 L78 -34"
-          fill="none"
-          stroke="#FFFFFF"
-          strokeWidth="4"
-          strokeLinejoin="round"
-        />
-        <circle cx="66" cy="-52" r="24" fill="#28C9A8" />
-        <path
-          d="M54 -52 l9 9 l16 -18"
-          fill="none"
-          stroke="#0B1430"
-          strokeWidth="6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </g>
-      <text
-        x="660"
-        y="292"
-        textAnchor="middle"
-        fill="#FFFFFF"
-        fillOpacity=".85"
-        fontFamily="JetBrains Mono, monospace"
-        fontSize="17"
-        letterSpacing="4"
-      >
-        OUTCOME
-      </text>
-
-      {/* Replay credit */}
-      <g fontFamily="Inter, sans-serif">
-        <rect
-          x="28"
-          y="24"
-          width="34"
-          height="25"
-          rx="7"
-          fill="none"
-          stroke={`url(#${gid}-ac)`}
-          strokeWidth="4"
-        />
-        <path
-          d="M30 30 l15 11 l15 -11"
-          fill="none"
-          stroke="#28C9A8"
-          strokeWidth="4"
-          strokeLinejoin="round"
-        />
-        <text x="72" y="45" fill="#FFFFFF" fontSize="23" fontWeight="700">
-          Replay
-        </text>
-      </g>
-    </svg>
-  );
+export function UseCaseScene({ id }: { id: string; title?: string }) {
+  return <>{SCENES[id] ?? SCENES["authentication"]}</>;
 }

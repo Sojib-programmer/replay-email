@@ -12,13 +12,15 @@ import {
 } from "lucide-react";
 
 import { CodeBlock } from "@/components/code-block";
-import { IconChip } from "@/components/icon-chip";
 import { UseCaseScene } from "@/components/use-case-scene";
 
 type UseCase = {
   id: string;
   icon: LucideIcon;
   title: string;
+  headline: string;
+  forWhom: string;
+  replayDoes: string;
   pain: string;
   flow: string[];
   example: string;
@@ -31,6 +33,10 @@ const USE_CASES: UseCase[] = [
     id: "authentication",
     icon: KeyRound,
     title: "Authentication email",
+    headline: "Sign-in codes your users can actually find",
+    forWhom: "For apps with OTP, reset and magic-link login",
+    replayDoes:
+      "Replay sends from your verified domain and logs every code, so support can check what went out.",
     pain: "OTP codes, password resets and magic links are useless if they arrive late, land in spam, or disappear into a provider queue you cannot inspect.",
     flow: [
       "User requests sign-in",
@@ -52,15 +58,19 @@ const USE_CASES: UseCase[] = [
     id: "saas-onboarding",
     icon: Rocket,
     title: "SaaS onboarding",
+    headline: "Welcome email that starts activation",
+    forWhom: "For SaaS teams onboarding new workspaces",
+    replayDoes:
+      "Replay sends welcome and verify email from your domain, with webhooks when state changes.",
     pain: "Welcome and activation emails set the first impression, but a shared sending pool means another sender's behavior can hurt your reputation.",
     flow: [
       "Account created",
       "Welcome email queued",
-      "Delivered from your IP",
+      "Sent from your domain",
       "Log + webhook tracked",
     ],
     example:
-      "Welcome, verify-email and getting-started messages from your own verified domain, replayable from the message log when delivery fails.",
+      "Welcome, verify-email and getting-started messages from your own verified domain, visible in the message log when sending fails.",
     snippetTitle: "POST /api/public/emails",
     snippet: `{
   "from": "Your App <hello@yourapp.com>",
@@ -73,6 +83,10 @@ const USE_CASES: UseCase[] = [
     id: "ecommerce",
     icon: ShoppingBag,
     title: "E-commerce orders",
+    headline: "Order email customers do not chase you for",
+    forWhom: "For stores sending confirmations, shipping and receipts",
+    replayDoes:
+      "Replay records each order email with payload and status, ready for support to inspect.",
     pain: "Order confirmations, shipping updates and receipts are support tickets waiting to happen when customers cannot find them.",
     flow: ["Order placed", "Confirmation sent", "Shipment update sent", "Receipt in message log"],
     example:
@@ -89,6 +103,10 @@ const USE_CASES: UseCase[] = [
     id: "invoices-payments",
     icon: ReceiptText,
     title: "Invoices & payment alerts",
+    headline: "Invoice and payment alerts, tied to billing",
+    forWhom: "For subscription and invoicing products",
+    replayDoes:
+      "Replay sends the alert and returns signed webhooks your billing system can act on.",
     pain: "A missed invoice or failed-payment alert becomes late revenue, and hosted providers rarely show you the full message afterwards.",
     flow: [
       "Invoice issued",
@@ -108,6 +126,10 @@ const USE_CASES: UseCase[] = [
     id: "product-notifications",
     icon: BellRing,
     title: "Product notifications",
+    headline: "Mentions and approvals, without the black box",
+    forWhom: "For collaboration and workflow products",
+    replayDoes:
+      "Replay turns product events into email through one API call, with queue and log visibility.",
     pain: "Mentions, approvals and activity digests lose their value when they are delayed, duplicated, or silently dropped.",
     flow: [
       "Event happens in app",
@@ -129,6 +151,10 @@ const USE_CASES: UseCase[] = [
     id: "alerts-monitoring",
     icon: Siren,
     title: "Alerts & monitoring",
+    headline: "Incident alerts with a record for review",
+    forWhom: "For teams running monitors and on-call",
+    replayDoes:
+      "Replay sends alerts from your stack and keeps the stored record for post-incident review.",
     pain: "Downtime and threshold alerts must leave your infrastructure fast — and you need proof they were sent when an incident is reviewed.",
     flow: [
       "Monitor detects issue",
@@ -150,6 +176,10 @@ const USE_CASES: UseCase[] = [
     id: "marketplace-messages",
     icon: MessagesSquare,
     title: "Marketplace messages",
+    headline: "Buyer–seller messages that do not get lost",
+    forWhom: "For marketplaces and platforms",
+    replayDoes:
+      "Replay notifies the other side from your domain and keeps failed sends replayable.",
     pain: "Buyer-seller messages, offer updates and dispute notices carry trust; losing one can lose the transaction.",
     flow: [
       "Message posted",
@@ -158,7 +188,7 @@ const USE_CASES: UseCase[] = [
       "Replay if it fails",
     ],
     example:
-      "Marketplace notifications sent from your verified domain, with failed messages replayable instead of lost.",
+      "Marketplace notifications sent from your verified domain, with failed messages kept in the log instead of lost.",
     snippetTitle: "Webhook event",
     snippet: `{
   "type": "email.failed",
@@ -184,7 +214,7 @@ function FlowSteps({ steps }: { steps: string[] }) {
   );
 }
 
-/** Compact premium cards for the homepage; full detail lives on /use-cases. */
+/** Homepage cards: mini-scene, plain headline, who it is for, what Replay does. */
 export function UseCaseCards() {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -193,24 +223,21 @@ export function UseCaseCards() {
           key={u.id}
           className="feature-card glass-card flex flex-col overflow-hidden rounded-2xl border"
         >
-          <UseCaseScene id={u.id} title={u.title} />
+          <UseCaseScene id={u.id} />
           <div className="flex flex-1 flex-col p-6">
-            <IconChip className="icon-tile size-14 rounded-2xl [&_svg]:size-7 [&_svg]:stroke-[1.75]">
-              <u.icon />
-            </IconChip>
-            <h3 className="mt-5 text-[17px] font-semibold tracking-tight text-foreground">
-              {u.title}
+            <p className="font-mono text-[11px] font-bold tracking-[0.14em] text-primary uppercase">
+              {u.forWhom}
+            </p>
+            <h3 className="mt-2 text-lg leading-snug font-semibold tracking-tight text-foreground">
+              {u.headline}
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{u.pain}</p>
-            <div className="mt-4">
-              <FlowSteps steps={u.flow} />
-            </div>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{u.replayDoes}</p>
             <Link
               to="/use-cases"
               hash={u.id}
-              className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+              className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-3 text-sm font-semibold text-primary underline-offset-4 hover:underline"
             >
-              See the flow <ArrowRight aria-hidden="true" className="size-4" />
+              See {u.title.toLowerCase()} <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
           </div>
         </article>
@@ -229,30 +256,34 @@ export function UseCaseDetails() {
           id={u.id}
           className="feature-card glass-card scroll-mt-28 rounded-3xl border p-6 sm:p-8"
         >
-          <div className="flex items-start gap-4">
-            <IconChip className="icon-tile size-14 shrink-0 rounded-2xl [&_svg]:size-7 [&_svg]:stroke-[1.75]">
-              <u.icon />
-            </IconChip>
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight">{u.title}</h2>
-              <p className="mt-1.5 leading-relaxed text-muted-foreground">
-                <span className="font-semibold text-foreground">The pain: </span>
-                {u.pain}
-              </p>
+          <p className="font-mono text-[11px] font-bold tracking-[0.14em] text-primary uppercase">
+            {u.forWhom}
+          </p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight">{u.headline}</h2>
+          <p className="mt-2 max-w-3xl leading-relaxed text-muted-foreground">{u.replayDoes}</p>
+          <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.1fr_1fr]">
+            <div className="overflow-hidden rounded-2xl border shadow-lg shadow-primary/10">
+              <UseCaseScene id={u.id} />
             </div>
-          </div>
-          <div className="mt-6 overflow-hidden rounded-2xl border shadow-lg shadow-primary/10">
-            <UseCaseScene id={u.id} title={u.title} />
+            <div>
+              <h3 className="font-mono text-xs font-bold tracking-[0.18em] text-primary uppercase">
+                The problem
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{u.pain}</p>
+              <h3 className="mt-5 font-mono text-xs font-bold tracking-[0.18em] text-primary uppercase">
+                What Replay does
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{u.example}</p>
+            </div>
           </div>
           <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
             <div>
               <h3 className="font-mono text-xs font-bold tracking-[0.18em] text-primary uppercase">
-                How Replay handles it
+                The flow
               </h3>
               <div className="mt-3">
                 <FlowSteps steps={u.flow} />
               </div>
-              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{u.example}</p>
             </div>
             <CodeBlock title={u.snippetTitle} code={u.snippet} />
           </div>

@@ -182,11 +182,10 @@ function Index() {
       </section>
 
       <section aria-label="Use cases" className="reveal py-8">
-        <h2 className="text-3xl font-semibold">Use cases</h2>
+        <h2 className="text-3xl font-semibold">Email your product already needs to send</h2>
         <p className="mt-2 max-w-2xl text-muted-foreground">
-          The transactional email your product depends on — authentication, onboarding, orders,
-          invoices, notifications, alerts and marketplace messages — sent from infrastructure you
-          own.
+          Sign-in codes, welcome email, orders, invoices, notifications, alerts and marketplace
+          messages — sent from your verified domain, with a log and signed webhooks behind each one.
         </p>
         <div className="mt-8">
           <UseCaseCards />
