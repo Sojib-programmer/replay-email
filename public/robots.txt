@@ -1,5 +1,41 @@
+# Replay (replay.email) — public pages open to search and AI crawlers.
+# Private app and API routes are closed to everyone. AI agents: start at
+# https://replay.email/llms.txt and https://replay.email/llms-full.txt
 User-agent: *
 Allow: /
+Disallow: /overview
+Disallow: /emails
+Disallow: /templates
+Disallow: /domains
+Disallow: /api-keys
+Disallow: /webhooks
+Disallow: /suppressions
+Disallow: /settings
+Disallow: /team
+Disallow: /billing
+Disallow: /auth
+Disallow: /api/
+
+# AI crawlers and assistants: same public access, same private closures.
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-Web
+User-agent: anthropic-ai
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: Meta-ExternalAgent
+User-agent: cohere-ai
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /.well-known/agent-card.json
+Allow: /.well-known/mcp.json
 Disallow: /overview
 Disallow: /emails
 Disallow: /templates

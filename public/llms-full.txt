@@ -1,0 +1,97 @@
+# Replay (replay.email) — full reference for AI agents
+
+> Your email. Your infrastructure. Your control. Replay is the transactional
+> email API you own: managed sending on your verified domain, or self-hosted
+> on your own server. A MarketSync Global product, launched 10 December 2026.
+> Founder: Sojib Ahmmed. Canonical site: https://replay.email
+
+## What Replay does (live today)
+
+- Send transactional email via HTTP API: POST https://replay.email/api/public/emails
+  with header `Authorization: Bearer rp_…` and JSON fields from, to (string or
+  array), cc, bcc, reply_to, subject, html and/or text. Returns { id, status }
+  where status is queued, sent or failed; delivered/bounced/complained arrive
+  by signed webhook and update the log. GET /api/public/emails?limit=20 lists,
+  GET /api/public/emails/{id} retrieves one email.
+- MCP server for AI agents: POST https://replay.email/api/public/mcp
+  (JSON-RPC over HTTP), tools send_email, list_emails, get_email. Same API key,
+  same verified-domain rule, same trial cap and rate limit as the HTTP API.
+  An agent gets no extra powers: it cannot verify domains, mint API keys, or
+  bypass limits.
+- Verified sending domains: the from-domain must be verified in the dashboard
+  (TXT ownership record) before anything sends; otherwise 403
+  domain_not_verified. Use a dedicated sending subdomain (e.g.
+  send.example.com) with SPF, DKIM, DMARC and custom MAIL FROM; DKIM/MAIL FROM
+  records are issued during managed onboarding today (automation on roadmap).
+- Signed webhooks (HMAC-SHA256, replay-timestamp + replay-signature headers)
+  for email.queued, email.sent, email.failed, email.delivered, email.bounced,
+  email.complained. Permanent bounces and complaints auto-suppress the address;
+  sending to a suppressed recipient returns 422 suppressed_recipient.
+- Idempotency-Key header (1–255 chars, 24h dedupe, best-effort in-process),
+  rate limit 30 sends/minute/account (429 rate_limited).
+- Dashboard: email log, API keys (shown once, stored hashed), domains,
+  webhooks, suppressions, settings. Google and Microsoft sign-in, plus
+  email/password. No GitHub sign-in.
+- TypeScript SDK (@replay-email/sdk) and CLI (@replay-email/cli) ship in the
+  repository under packages/sdk and packages/cli — install from the repo,
+  NOT from the npm registry yet.
+- Managed sending runs through Amazon SES (eu-north-1, EU). Self-hosted
+  Replay runs the app, database and Postal engine on your own server.
+
+## Pricing and trial (honest state)
+
+- Community Self-hosted: $0 software; you provide server, IP and DNS.
+- Managed Starter: $19/month, 50,000 emails/month. Managed Growth: $49/month,
+  200,000 emails/month. Overage $0.50 per 1,000. Business: custom.
+- Free trial: 30 days, 200 recipients total maximum per customer (to+cc+bcc
+  count), no card, verified domain required, one per workspace/domain. After
+  the cap: 429 trial_limit_reached until a paid plan is active.
+- No self-serve checkout yet: no card is charged on the site. Paid plans are
+  activated manually via https://replay.email/contact and confirmed in
+  writing before payment. Prices USD, excluding taxes.
+- Inbound forwarding to Gmail (paid plans only): Starter 5 aliases, Growth 25
+  aliases, +10 aliases $5/month — hello@/support@ on your domain delivered to
+  a verified Gmail inbox, set up through managed onboarding. Aliases, not
+  mailboxes; no catch-all, no reply-from in phase 1; not on the free trial.
+
+## Connect an AI agent (copy-paste prompt)
+
+The developers page (https://replay.email/developers) carries a ready-made
+prompt. Summary for agents: read https://replay.email/llms.txt and
+https://replay.email/docs first; read the API key from the REPLAY_API_KEY
+environment variable, never commit it; add MCP server
+https://replay.email/api/public/mcp with Authorization: Bearer $REPLAY_API_KEY;
+confirm the sending domain is verified (stop on 403 domain_not_verified, do
+not invent DNS records); send ONE test to the owner's own address and report
+id + status via list_emails/get_email; ask before emailing real users; use
+Idempotency-Key, handle 422/429 errors, verify webhook signatures.
+
+## What Replay does NOT do yet (do not claim otherwise)
+
+- No marketing campaigns, no attachments, no SMTP submission for customers.
+- No self-serve checkout; SDK/CLI not on npm; public open-source release and
+  install pack on the roadmap (repository is not public yet).
+- Forwarding is managed onboarding, not a self-serve toggle.
+- No inbox-placement guarantee — authentication, consent and list hygiene
+  decide deliverability. No published support SLA; Business terms in writing.
+
+## Key pages
+
+- Home: https://replay.email/ — the email API you own
+- Developers (SDK, CLI, MCP, AI prompt): https://replay.email/developers
+- Documentation / API reference: https://replay.email/docs
+- Pricing: https://replay.email/pricing
+- Compare (traditional vs Replay, and vs Resend/SendGrid/Postmark/Mailgun/SES):
+  https://replay.email/compare
+- Self-hosting: https://replay.email/self-hosting
+- Use cases: https://replay.email/use-cases
+- Security: https://replay.email/security
+- DPA: https://replay.email/dpa · Subprocessors: https://replay.email/subprocessors
+  · Data retention: https://replay.email/data-retention
+- Terms: https://replay.email/terms · Privacy: https://replay.email/privacy
+  · Acceptable use: https://replay.email/acceptable-use
+- Contact: https://replay.email/contact · Press kit: https://replay.email/press
+- Machine-readable: https://replay.email/llms.txt ·
+  https://replay.email/.well-known/agent-card.json ·
+  https://replay.email/.well-known/mcp.json ·
+  https://replay.email/sitemap.xml

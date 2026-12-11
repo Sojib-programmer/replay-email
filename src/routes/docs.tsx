@@ -241,6 +241,38 @@ export function isFromReplay(rawBody, headers, secret) {
           <CodeBlock code={verify} title="verify.js" />
         </Section>
 
+        <Section title="Connect with an AI agent (MCP)">
+          <p className="text-sm text-muted-foreground">
+            Replay runs an MCP server at <code className="font-mono text-foreground">POST /api/public/mcp</code>{" "}
+            (JSON-RPC over HTTP) with three tools:{" "}
+            <code className="font-mono text-foreground">send_email</code>,{" "}
+            <code className="font-mono text-foreground">list_emails</code> and{" "}
+            <code className="font-mono text-foreground">get_email</code>. Same API key, same
+            verified-domain rule, same trial cap and rate limit as the HTTP API — an agent gets no
+            extra powers: it cannot verify domains, mint keys or email past your limits. Point your
+            MCP client at <code className="font-mono text-foreground">https://replay.email/api/public/mcp</code>{" "}
+            with header <code className="font-mono text-foreground">Authorization: Bearer rp_…</code>,
+            keep the key in an environment variable, and use the copy-paste connect prompt on the
+            developers page — it tells the agent to read these docs first, send one test to your own
+            address, and ask before emailing real users.
+          </p>
+        </Section>
+
+        <Section title="Inbound forwarding to Gmail (paid plans)">
+          <p className="text-sm text-muted-foreground">
+            Paid Starter (5 aliases) and Growth (25 aliases) can add forwarding addresses such as{" "}
+            <code className="font-mono text-foreground">hello@yourdomain.com</code> that deliver to a
+            verified Gmail inbox. This is managed onboarding today, not a self-serve dashboard
+            toggle: after your paid plan is activated in writing, we set up the routing with you
+            (delegated inbound subdomain by default, so your existing DNS and mail stay untouched),
+            and each destination Gmail must click a verification link before mail flows. Aliases
+            only — no mailbox, inbox UI or storage in Replay, no catch-all, and replying from Gmail
+            shows your Gmail address in this phase. Forwarding never uses your sending subdomain,
+            so it cannot affect transactional deliverability. Not available on the free trial;
+            request it via the contact page.
+          </p>
+        </Section>
+
         <Section title="Deliverability, data and migration">
           <dl className="grid gap-5">
             {DOC_FAQS.map(([q, a]) => (

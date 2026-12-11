@@ -75,6 +75,28 @@ function Page() {
           </p>
         </div>
         <div className="glass-card rounded-xl border p-6">
+          <h2 className="font-semibold text-foreground">Inbound forwarding to Gmail (paid)</h2>
+          <p className="mt-2">
+            Paid Starter includes 5 forwarding aliases and Growth 25 — hello@, support@, billing@
+            on your domain, delivered to the Gmail inbox you already read, without extra Google
+            Workspace seats. Aliases, not mailboxes: no inbox or storage in Replay. Forwarding is
+            paid-only (not on the free trial), set up through managed onboarding after your plan is
+            activated in writing, and every destination Gmail must click a verification link first.
+            No catch-all and no reply-from address in the first phase; sending stays on your
+            separate verified sending subdomain, so forwarding never touches sending reputation.
+            Extra aliases: +10 for $5/month. Ask via the contact page.
+          </p>
+        </div>
+        <div className="glass-card rounded-xl border p-6">
+          <h2 className="font-semibold text-foreground">Connect with your AI agent</h2>
+          <p className="mt-2">
+            Every plan can use the Replay MCP server (send_email, list_emails, get_email) with the
+            same API key and verified-domain rule as the HTTP API. Copy the ready-made prompt on
+            the developers page into Claude, Cursor or ChatGPT and let your agent connect, send one
+            test, and compare Replay with your current provider before you switch.
+          </p>
+        </div>
+        <div className="glass-card rounded-xl border p-6">
           <h2 className="font-semibold text-foreground">Cancellation</h2>
           <p className="mt-2">
             Cancel anytime. A paid managed plan stays active until the end of the current billing

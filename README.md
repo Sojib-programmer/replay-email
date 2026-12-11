@@ -1,26 +1,50 @@
-# Replay Email
+# Replay
 
-build a Resend Clone on my brand replay.email
+Transactional email API for developers. Your email. Your infrastructure. Your control.
 
-This project was built with [Lovable](https://lovable.dev).
+Live: https://replay.email · A MarketSync Global product. Launched 10 December 2026.
 
-**Live app**: https://replay-email.lovable.app
+> **Status:** managed sending is live (Amazon SES, eu-north-1). Self-hosting
+> is an ownership path in progress — see [docs/self-hosting.md](docs/self-hosting.md)
+> for exactly what works today and what does not. This repository is private;
+> no public open-source release has been made yet.
 
-## Build with Lovable
+## What it does
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/33e62434-b057-492e-83a7-406eaa3f9331).
+- Send transactional email via `POST /api/public/emails` (API-key auth,
+  verified-domain sender rule, 200-recipient free trial, no card).
+- Delivery via Amazon SES (managed) or Postal (self-hosted engine), selected
+  in `acceptEmail`; bounce/complaint/delivery events via SNS intake,
+  suppressions, and HMAC-signed webhooks.
+- Dashboard: domains, API keys, email log, webhooks, test send.
+- MCP endpoint, TypeScript SDK and CLI in `packages/`.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Develop
 
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Requires Node.js 20+ (or Bun).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+cp .env.example .env   # fill in your own Supabase project values
+npm install
 npm run dev
+npm test
+npm run build
 ```
+
+## Configuration
+
+All configuration is environment variables — see [.env.example](.env.example).
+Never commit real values; `.env` is git-ignored.
+
+## Docs
+
+- [Self-hosting readiness](docs/self-hosting.md)
+- [Postal delivery engine](docs/postal-self-host.md)
+- [AWS SES setup](docs/aws-ses.md)
+- [Brand](docs/brand.md)
+- Security reports: see [SECURITY.md](SECURITY.md)
+
+## License
+
+No license has been granted yet. All rights reserved by MarketSync Global
+until a license file is added by the owner.

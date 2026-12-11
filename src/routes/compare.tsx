@@ -61,10 +61,13 @@ const PROVIDERS = [
       "Full infrastructure and data control",
       "Flat cost as volume grows",
       "Message log with replay and recovery",
+      "MCP server: your AI agent connects and tests for you",
+      "Paid forwarding aliases to your Gmail (managed onboarding)",
     ],
     weaknesses: [
-      "You operate the server and IP reputation",
+      "You operate the server and IP reputation (self-hosted)",
       "Smaller ecosystem than hosted incumbents",
+      "No self-serve checkout yet; forwarding is managed, not a toggle",
     ],
   },
   {
@@ -151,6 +154,55 @@ const ROWS: { label: string; values: string[] }[] = [
   { label: "Best for", values: PROVIDERS.map((p) => p.bestFor) },
 ];
 
+const TRADITIONAL: { label: string; traditional: string; replay: string }[] = [
+  {
+    label: "Setup time",
+    traditional:
+      "Days of reading docs, wiring DNS, keys and webhooks by hand — or paying a developer to do it.",
+    replay:
+      "Copy one prompt into your AI agent: it reads our docs, connects over MCP, sends one test and reports the result. You verify the domain and approve — minutes of your time, not days. (Agent still cannot verify domains or mint keys for you.)",
+  },
+  {
+    label: "AI-agent connect",
+    traditional: "Manual integration; your agent guesses endpoints from training data.",
+    replay:
+      "Live MCP server (send_email, list_emails, get_email) with the same API key, verified-domain rule, trial cap and rate limit as the HTTP API — no extra powers, and a copy-paste prompt that forces a test send and approval before real users.",
+  },
+  {
+    label: "Your own domain",
+    traditional:
+      "Send from the provider's domain or shared IPs; your brand and reputation sit inside their system.",
+    replay:
+      "Send from your verified domain (dedicated subdomain, SPF/DKIM/DMARC, custom MAIL FROM). Your reputation and message log stay yours — self-hosted or managed.",
+  },
+  {
+    label: "Inbound mail (hello@, support@)",
+    traditional:
+      "Buy Google Workspace seats per address, or juggle a separate forwarding service and its DNS.",
+    replay:
+      "Paid plans add forwarding aliases to the Gmail you already read (Starter 5, Growth 25) via managed onboarding — no extra seats. Honest limits: aliases not mailboxes, no catch-all or reply-from in phase 1, not on the free trial.",
+  },
+  {
+    label: "Trying it",
+    traditional: "Card up front, sales call, or a sandbox that never touches your real domain.",
+    replay:
+      "30-day free trial, 200 recipients total, no card, on your verified domain. Paid activation is manual via contact today — no self-serve checkout yet, and we say so before you pay.",
+  },
+  {
+    label: "Day-to-day work",
+    traditional:
+      "Bounce hunting across dashboards, support tickets to see your own logs, per-message bills that grow with you.",
+    replay:
+      "One log for every send, signed webhooks for delivered/bounced/complained, automatic suppressions, idempotent retries — and flat plan pricing ($19/50k, $49/200k) instead of per-message creep.",
+  },
+  {
+    label: "Business benefit",
+    traditional: "Email is a rented black box; switching means re-verifying and re-warming from zero.",
+    replay:
+      "Own the asset: domain reputation, data and logs compound in your business, your team answers from hello@ in Gmail, and your AI agent does the integration busywork. Trade-off: smaller ecosystem and you (or we, managed) run the stack.",
+  },
+];
+
 function Page() {
   return (
     <PublicPage wide>
@@ -201,6 +253,42 @@ function Page() {
         Competitor pricing checked December 2026 from public pricing pages; plans and limits change
         — verify before you buy.
       </p>
+
+      <h2 className="mt-14 text-3xl font-semibold tracking-tight">
+        Traditional setup vs Replay
+      </h2>
+      <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
+        Where the time and money actually go — and where Replay does not help yet. No invented
+        savings percentages: judge the workflow difference yourself.
+      </p>
+      <div className="glass-panel mt-6 overflow-x-auto rounded-2xl border">
+        <table className="w-full min-w-[720px] text-left text-sm">
+          <thead>
+            <tr className="border-b">
+              <th scope="col" className="p-4 font-semibold">
+                {" "}
+              </th>
+              <th scope="col" className="p-4 font-semibold tracking-tight">
+                Traditional
+              </th>
+              <th scope="col" className="p-4 font-semibold tracking-tight text-primary">
+                Replay
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {TRADITIONAL.map((row) => (
+              <tr key={row.label} className="border-b last:border-0 align-top">
+                <th scope="row" className="p-4 font-medium whitespace-nowrap">
+                  {row.label}
+                </th>
+                <td className="p-4 leading-relaxed text-muted-foreground">{row.traditional}</td>
+                <td className="p-4 leading-relaxed font-medium text-foreground">{row.replay}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <h2 className="mt-14 text-3xl font-semibold tracking-tight">Strengths and weaknesses</h2>
       <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">

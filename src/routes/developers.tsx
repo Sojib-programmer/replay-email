@@ -55,6 +55,32 @@ const MCP_CODE = `{
   }
 }`;
 
+const AI_PROMPT = `Connect my app to Replay (replay.email) for transactional email.
+
+1. Read https://replay.email/llms.txt and https://replay.email/docs first.
+2. I will paste my Replay API key (rp_…) — never commit it; read it
+   from the REPLAY_API_KEY environment variable.
+3. Add the Replay MCP server to your config:
+   url https://replay.email/api/public/mcp
+   header Authorization: Bearer $REPLAY_API_KEY
+   Tools available: send_email, list_emails, get_email.
+   The same key also works on POST /api/public/emails.
+4. My sending domain must already be verified in the Replay
+   dashboard. If a send returns 403 domain_not_verified, stop and
+   tell me which domain to verify — do not invent DNS records.
+5. Send ONE test email to my own address, then call list_emails /
+   get_email and report the id and status. Ask me before any
+   further send, and never email real users without my approval.
+6. Wire production sends with an Idempotency-Key header, handle
+   422 suppressed_recipient and 429 rate_limited / trial_limit_reached,
+   and verify webhook signatures (replay-signature HMAC) if you add
+   a webhook endpoint.
+7. Compare honestly with our current provider (e.g. Resend):
+   same from/to/subject/html/text fields, so migration is key +
+   base URL + sender domain. Report what Replay does NOT do yet:
+   no attachments, no self-serve checkout, SDK/CLI install from
+   the repository (not npm yet).`;
+
 function Section({
   icon,
   title,
@@ -102,11 +128,29 @@ function Page() {
         <Section
           icon={<Bot />}
           title="MCP server for AI agents"
-          body="Replay speaks the Model Context Protocol at /api/public/mcp (JSON-RPC over HTTP). Tools: send_email, list_emails, get_email — authenticated with the same API key and the same verified-domain rule as the HTTP API, no extra powers."
+          body="Replay speaks the Model Context Protocol at /api/public/mcp (JSON-RPC over HTTP). Tools: send_email, list_emails, get_email — authenticated with the same API key and the same verified-domain rule as the HTTP API, no extra powers. Your AI agent can connect, send one test, and inspect the log — it cannot verify domains, mint keys, or bypass the trial cap."
           code={MCP_CODE}
           codeTitle="MCP client config"
         />
+        <Section
+          icon={<Bot />}
+          title="Copy-paste prompt for your AI agent"
+          body="Give this to Claude, Cursor, ChatGPT or any MCP-capable agent. It tells the agent to read our docs first, keep your key in an environment variable, send one test only, ask before emailing real users, and compare Replay honestly with your current provider before switching."
+          code={AI_PROMPT}
+          codeTitle="AI connect prompt — copy and paste"
+        />
       </div>
+      <p className="mt-8 text-muted-foreground">
+        Paid plans can also add inbound forwarding aliases (hello@, support@) to a verified Gmail
+        inbox — managed onboarding, not a self-serve toggle yet. See{" "}
+        <Link
+          to="/pricing"
+          className="font-semibold text-primary underline-offset-4 hover:underline"
+        >
+          pricing
+        </Link>
+        .
+      </p>
       <p className="mt-8 text-muted-foreground">
         Full endpoint reference in the{" "}
         <Link to="/docs" className="font-semibold text-primary underline-offset-4 hover:underline">

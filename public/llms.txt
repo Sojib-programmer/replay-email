@@ -1,6 +1,7 @@
 # Replay (replay.email)
 
 > Your email. Your infrastructure. Your control. Replay is the self-hosted transactional email API you own, a MarketSync Global product.
+> Full agent reference: https://replay.email/llms-full.txt · Agent card: https://replay.email/.well-known/agent-card.json · MCP card: https://replay.email/.well-known/mcp.json · MCP endpoint: POST https://replay.email/api/public/mcp (Bearer rp_… API key)
 
 - [Home](https://replay.email/): The email API you own.
 - [Product](https://replay.email/product): HTTP API, domains, webhooks, suppressions, email log.
@@ -9,7 +10,7 @@
 - [How it works](https://replay.email/how-it-works): From API call to inbox on your stack.
 - [Self-hosting](https://replay.email/self-hosting): Run Replay and Postal on your server.
 - [Documentation](https://replay.email/docs): API reference and quickstart.
-- [Pricing](https://replay.email/pricing): Community Self-hosted $0 on your own infrastructure, Managed Starter $19/month for 50,000 emails/month, Managed Growth $49/month for 200,000 emails/month, overage $0.50 per 1,000, 30-day free trial with 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain, Business custom.
+- [Pricing](https://replay.email/pricing): Community Self-hosted $0 on your own infrastructure, Managed Starter $19/month for 50,000 emails/month, Managed Growth $49/month for 200,000 emails/month, overage $0.50 per 1,000, 30-day free trial with 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain, Business custom. No self-serve checkout yet; paid plans activate manually via contact. Paid plans include inbound forwarding aliases to a verified Gmail inbox (Starter 5 aliases, Growth 25, +10 aliases $5/month) through managed onboarding — aliases not mailboxes, no catch-all, no reply-from in phase 1, not on the free trial.
 - [About](https://replay.email/about): Replay, a MarketSync Global product.
 - [Contact](https://replay.email/contact): Product, security and policy contact.
 - [Security](https://replay.email/security): Key hashing, signed webhooks, verified domains.
@@ -17,7 +18,7 @@
 - [Partnership](https://replay.email/partnership): Technology, integration, agency/reseller and referral partnerships.
 - [Press kit](https://replay.email/press): Official Replay envelope logo downloads, typography (Inter, JetBrains Mono), brand colors, usage rules and boilerplate.
 - [Download](https://replay.email/download): Replay v1.01 Android APK and Mac/Windows web app install.
-- [Developers](https://replay.email/developers): TypeScript SDK, CLI and MCP server (send_email, list_emails, get_email) with API-key auth.
+- [Developers](https://replay.email/developers): TypeScript SDK, CLI and MCP server (send_email, list_emails, get_email) with API-key auth. AI agents connect at https://replay.email/api/public/mcp with header Authorization: Bearer rp_… — same verified-domain rule, trial cap and rate limit as the HTTP API, no extra powers. The developers page has a copy-paste prompt that tells an AI agent to read the docs, keep the key in REPLAY_API_KEY, send one test, ask before emailing real users, and compare Replay honestly with the current provider. SDK/CLI install from the repository, not npm yet.
 - [Blog](https://replay.email/blog): Self-hosted email and message replay.
 - [Why self-hosted transactional email](https://replay.email/blog/why-self-hosted-email): Control over IP reputation, data and cost.
 - [Message replay and recovery, explained](https://replay.email/blog/message-replay-and-recovery): Stored payloads, inspection and replay after failure.
