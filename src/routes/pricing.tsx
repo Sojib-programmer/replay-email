@@ -67,8 +67,11 @@ function Page() {
           <h2 className="font-semibold text-foreground">Payment and taxes</h2>
           <p className="mt-2">
             There is no self-serve checkout yet, so no card is charged on this site today — the free
-            trial needs no card. Managed prices are in USD and exclude taxes; VAT or sales tax may
-            apply depending on your country and will be shown before any payment is taken.
+            trial needs no card. To buy Starter, Growth or Business, contact us via the contact page
+            and we activate the plan manually; do this before reaching the 200-recipient trial cap,
+            which applies to every account until a paid plan is active. Managed prices are in USD
+            and exclude taxes; VAT or sales tax may apply depending on your country and will be
+            shown before any payment is taken.
           </p>
         </div>
         <div className="glass-card rounded-xl border p-6">

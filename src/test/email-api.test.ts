@@ -5,10 +5,15 @@ import {
   domainNameSchema,
   generateApiKey,
   hashApiKey,
+  idempotencyKeySchema,
+  isRateLimited,
   isSenderAllowed,
   isWithinTrialLimit,
+  recipientCount,
+  suppressedRecipients,
   sendEmailSchema,
   signWebhook,
+  webhookEventsSchema,
   webhookUrlSchema,
 } from "@/lib/email-api";
 
@@ -54,6 +59,8 @@ describe("trial limit", () => {
     expect(TRIAL_EMAIL_LIMIT).toBe(200);
     expect(isWithinTrialLimit(0)).toBe(true);
     expect(isWithinTrialLimit(199)).toBe(true);
+    expect(isWithinTrialLimit(199, 1)).toBe(true);
+    expect(isWithinTrialLimit(199, 2)).toBe(false);
     expect(isWithinTrialLimit(200)).toBe(false);
     expect(isWithinTrialLimit(201)).toBe(false);
   });
@@ -89,5 +96,36 @@ describe("keys and signatures", () => {
     );
     expect(await signWebhook("key", 1, "body")).not.toBe(await signWebhook("key", 2, "body"));
     expect(await signWebhook("key", 1, "body")).not.toBe(await signWebhook("other", 1, "body"));
+  });
+});
+
+describe("hardening", () => {
+  it("counts to+cc+bcc recipients", () => {
+    expect(recipientCount({ to: ["a@x.co"], cc: ["b@x.co", "c@x.co"], bcc: ["d@x.co"] })).toBe(4);
+  });
+  it("finds suppressed recipients case-insensitively", () => {
+    expect(suppressedRecipients({ to: ["A@x.co"], cc: ["b@x.co"] }, ["a@X.co"])).toEqual([
+      "a@x.co",
+    ]);
+  });
+  it("rate limits at 30 sends per minute", () => {
+    const now = 1_000_000;
+    expect(isRateLimited(Array(29).fill(now - 1000), now)).toBe(false);
+    expect(isRateLimited(Array(30).fill(now - 1000), now)).toBe(true);
+    expect(isRateLimited(Array(30).fill(now - 61_000), now)).toBe(false);
+  });
+  it("validates idempotency keys and webhook event selection", () => {
+    expect(idempotencyKeySchema.safeParse("order-123").success).toBe(true);
+    expect(idempotencyKeySchema.safeParse("").success).toBe(false);
+    expect(
+      webhookEventsSchema.parse([
+        "email.delivered",
+        "email.bounced",
+        "email.complained",
+        "email.delivered",
+      ]),
+    ).toEqual(["email.delivered", "email.bounced", "email.complained"]);
+    expect(webhookEventsSchema.safeParse([]).success).toBe(false);
+    expect(webhookEventsSchema.safeParse(["email.opened"]).success).toBe(false);
   });
 });

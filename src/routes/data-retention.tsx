@@ -1,0 +1,61 @@
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { PageHero, PublicPage } from "@/components/public-layout";
+import { seo } from "@/lib/seo";
+const d =
+  "How long Replay keeps account, email-log, suppression and webhook data — honestly stated.";
+export const Route = createFileRoute("/data-retention")({
+  head: () => seo("/data-retention", "Data Retention — Replay", d),
+  component: Page,
+});
+function Page() {
+  return (
+    <PublicPage>
+      <PageHero eyebrow="Legal" title="Data Retention" lead={d} />
+      <div className="grid gap-7 pb-20 text-[15px] leading-relaxed text-muted-foreground">
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">Email log and bodies</h2>
+          <p className="mt-2">
+            Each accepted email is stored with sender, recipients, subject, body and status so you
+            can inspect outcomes. Today this is retained while your account is active; there is no
+            automatic deletion or body-expiry schedule yet. Do not send secrets you cannot have
+            retained in the log.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">
+            Account, keys, domains, webhooks
+          </h2>
+          <p className="mt-2">
+            Retained while your account is active. API keys are stored only as hashes; deleting a
+            key removes its hash. Webhook delivery status is kept with the endpoint record.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">Suppressions</h2>
+          <p className="mt-2">
+            Suppressed addresses (permanent bounce, complaint, manual) are retained until you remove
+            them, because deleting them would re-enable sending to addresses that must not be
+            mailed.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">Deletion</h2>
+          <p className="mt-2">
+            Request export or deletion via the{" "}
+            <Link to="/contact" className="text-primary underline-offset-4 hover:underline">
+              contact page
+            </Link>{" "}
+            referencing your account email. On account closure or written request we delete account
+            and email-log data, except records required for security, abuse prevention or law.
+            Backups, where they exist with our providers, expire on provider cycles.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-lg font-semibold text-foreground">Self-hosted</h2>
+          <p className="mt-2">Retention is whatever you configure on your own infrastructure.</p>
+        </section>
+        <p className="text-sm">Last updated 2026-12-11. Replay is a MarketSync Global product.</p>
+      </div>
+    </PublicPage>
+  );
+}

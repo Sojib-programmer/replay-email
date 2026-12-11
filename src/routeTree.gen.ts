@@ -18,9 +18,11 @@ import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiePolicyRouteImport } from './routes/cookie-policy'
+import { Route as DataRetentionRouteImport } from './routes/data-retention'
 import { Route as DevelopersRouteImport } from './routes/developers'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as DownloadRouteImport } from './routes/download'
+import { Route as DpaRouteImport } from './routes/dpa'
 import { Route as EarlyAccessRouteImport } from './routes/early-access'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FeaturesRouteImport } from './routes/features'
@@ -34,6 +36,7 @@ import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as RoadmapRouteImport } from './routes/roadmap'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SelfHostingRouteImport } from './routes/self-hosting'
+import { Route as SubprocessorsRouteImport } from './routes/subprocessors'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UseCasesRouteImport } from './routes/use-cases'
 import { Route as AuthenticatedApiKeysRouteImport } from './routes/_authenticated/api-keys'
@@ -102,6 +105,11 @@ const CookiePolicyRoute = CookiePolicyRouteImport.update({
   path: '/cookie-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DataRetentionRoute = DataRetentionRouteImport.update({
+  id: '/data-retention',
+  path: '/data-retention',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DevelopersRoute = DevelopersRouteImport.update({
   id: '/developers',
   path: '/developers',
@@ -115,6 +123,11 @@ const DocsRoute = DocsRouteImport.update({
 const DownloadRoute = DownloadRouteImport.update({
   id: '/download',
   path: '/download',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DpaRoute = DpaRouteImport.update({
+  id: '/dpa',
+  path: '/dpa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EarlyAccessRoute = EarlyAccessRouteImport.update({
@@ -180,6 +193,11 @@ const SecurityRoute = SecurityRouteImport.update({
 const SelfHostingRoute = SelfHostingRouteImport.update({
   id: '/self-hosting',
   path: '/self-hosting',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubprocessorsRoute = SubprocessorsRouteImport.update({
+  id: '/subprocessors',
+  path: '/subprocessors',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -312,9 +330,11 @@ export interface FileRoutesByFullPath {
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
+  '/data-retention': typeof DataRetentionRoute
   '/developers': typeof DevelopersRoute
   '/docs': typeof DocsRoute
   '/download': typeof DownloadRoute
+  '/dpa': typeof DpaRoute
   '/early-access': typeof EarlyAccessRoute
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
@@ -328,6 +348,7 @@ export interface FileRoutesByFullPath {
   '/roadmap': typeof RoadmapRoute
   '/security': typeof SecurityRoute
   '/self-hosting': typeof SelfHostingRoute
+  '/subprocessors': typeof SubprocessorsRoute
   '/terms': typeof TermsRoute
   '/use-cases': typeof UseCasesRoute
   '/api-keys': typeof AuthenticatedApiKeysRoute
@@ -361,9 +382,11 @@ export interface FileRoutesByTo {
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
+  '/data-retention': typeof DataRetentionRoute
   '/developers': typeof DevelopersRoute
   '/docs': typeof DocsRoute
   '/download': typeof DownloadRoute
+  '/dpa': typeof DpaRoute
   '/early-access': typeof EarlyAccessRoute
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
@@ -377,6 +400,7 @@ export interface FileRoutesByTo {
   '/roadmap': typeof RoadmapRoute
   '/security': typeof SecurityRoute
   '/self-hosting': typeof SelfHostingRoute
+  '/subprocessors': typeof SubprocessorsRoute
   '/terms': typeof TermsRoute
   '/use-cases': typeof UseCasesRoute
   '/api-keys': typeof AuthenticatedApiKeysRoute
@@ -412,9 +436,11 @@ export interface FileRoutesById {
   '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/cookie-policy': typeof CookiePolicyRoute
+  '/data-retention': typeof DataRetentionRoute
   '/developers': typeof DevelopersRoute
   '/docs': typeof DocsRoute
   '/download': typeof DownloadRoute
+  '/dpa': typeof DpaRoute
   '/early-access': typeof EarlyAccessRoute
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
@@ -428,6 +454,7 @@ export interface FileRoutesById {
   '/roadmap': typeof RoadmapRoute
   '/security': typeof SecurityRoute
   '/self-hosting': typeof SelfHostingRoute
+  '/subprocessors': typeof SubprocessorsRoute
   '/terms': typeof TermsRoute
   '/use-cases': typeof UseCasesRoute
   '/_authenticated/api-keys': typeof AuthenticatedApiKeysRoute
@@ -463,9 +490,11 @@ export interface FileRouteTypes {
     | '/compare'
     | '/contact'
     | '/cookie-policy'
+    | '/data-retention'
     | '/developers'
     | '/docs'
     | '/download'
+    | '/dpa'
     | '/early-access'
     | '/faq'
     | '/features'
@@ -479,6 +508,7 @@ export interface FileRouteTypes {
     | '/roadmap'
     | '/security'
     | '/self-hosting'
+    | '/subprocessors'
     | '/terms'
     | '/use-cases'
     | '/api-keys'
@@ -512,9 +542,11 @@ export interface FileRouteTypes {
     | '/compare'
     | '/contact'
     | '/cookie-policy'
+    | '/data-retention'
     | '/developers'
     | '/docs'
     | '/download'
+    | '/dpa'
     | '/early-access'
     | '/faq'
     | '/features'
@@ -528,6 +560,7 @@ export interface FileRouteTypes {
     | '/roadmap'
     | '/security'
     | '/self-hosting'
+    | '/subprocessors'
     | '/terms'
     | '/use-cases'
     | '/api-keys'
@@ -562,9 +595,11 @@ export interface FileRouteTypes {
     | '/compare'
     | '/contact'
     | '/cookie-policy'
+    | '/data-retention'
     | '/developers'
     | '/docs'
     | '/download'
+    | '/dpa'
     | '/early-access'
     | '/faq'
     | '/features'
@@ -578,6 +613,7 @@ export interface FileRouteTypes {
     | '/roadmap'
     | '/security'
     | '/self-hosting'
+    | '/subprocessors'
     | '/terms'
     | '/use-cases'
     | '/_authenticated/api-keys'
@@ -613,9 +649,11 @@ export interface RootRouteChildren {
   CompareRoute: typeof CompareRoute
   ContactRoute: typeof ContactRoute
   CookiePolicyRoute: typeof CookiePolicyRoute
+  DataRetentionRoute: typeof DataRetentionRoute
   DevelopersRoute: typeof DevelopersRoute
   DocsRoute: typeof DocsRoute
   DownloadRoute: typeof DownloadRoute
+  DpaRoute: typeof DpaRoute
   EarlyAccessRoute: typeof EarlyAccessRoute
   FaqRoute: typeof FaqRoute
   FeaturesRoute: typeof FeaturesRoute
@@ -629,6 +667,7 @@ export interface RootRouteChildren {
   RoadmapRoute: typeof RoadmapRoute
   SecurityRoute: typeof SecurityRoute
   SelfHostingRoute: typeof SelfHostingRoute
+  SubprocessorsRoute: typeof SubprocessorsRoute
   TermsRoute: typeof TermsRoute
   UseCasesRoute: typeof UseCasesRoute
   BlogSlugRoute: typeof BlogSlugRoute
@@ -708,6 +747,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CookiePolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/data-retention': {
+      id: '/data-retention'
+      path: '/data-retention'
+      fullPath: '/data-retention'
+      preLoaderRoute: typeof DataRetentionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/developers': {
       id: '/developers'
       path: '/developers'
@@ -727,6 +773,13 @@ declare module '@tanstack/react-router' {
       path: '/download'
       fullPath: '/download'
       preLoaderRoute: typeof DownloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dpa': {
+      id: '/dpa'
+      path: '/dpa'
+      fullPath: '/dpa'
+      preLoaderRoute: typeof DpaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/early-access': {
@@ -818,6 +871,13 @@ declare module '@tanstack/react-router' {
       path: '/self-hosting'
       fullPath: '/self-hosting'
       preLoaderRoute: typeof SelfHostingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/subprocessors': {
+      id: '/subprocessors'
+      path: '/subprocessors'
+      fullPath: '/subprocessors'
+      preLoaderRoute: typeof SubprocessorsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -1025,9 +1085,11 @@ const rootRouteChildren: RootRouteChildren = {
   CompareRoute: CompareRoute,
   ContactRoute: ContactRoute,
   CookiePolicyRoute: CookiePolicyRoute,
+  DataRetentionRoute: DataRetentionRoute,
   DevelopersRoute: DevelopersRoute,
   DocsRoute: DocsRoute,
   DownloadRoute: DownloadRoute,
+  DpaRoute: DpaRoute,
   EarlyAccessRoute: EarlyAccessRoute,
   FaqRoute: FaqRoute,
   FeaturesRoute: FeaturesRoute,
@@ -1041,6 +1103,7 @@ const rootRouteChildren: RootRouteChildren = {
   RoadmapRoute: RoadmapRoute,
   SecurityRoute: SecurityRoute,
   SelfHostingRoute: SelfHostingRoute,
+  SubprocessorsRoute: SubprocessorsRoute,
   TermsRoute: TermsRoute,
   UseCasesRoute: UseCasesRoute,
   BlogSlugRoute: BlogSlugRoute,

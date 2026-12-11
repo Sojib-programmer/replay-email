@@ -53,8 +53,7 @@ function Page() {
         <div className="mb-6 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
           <span className="font-medium">Sending setup:</span>{" "}
           <span className="text-muted-foreground">
-            Connect your Postal server to start delivering from your own IP. See the self-hosting
-            guide.
+            No delivery engine is configured yet (Amazon SES or Postal). See the self-hosting guide.
           </span>
         </div>
       ) : null}

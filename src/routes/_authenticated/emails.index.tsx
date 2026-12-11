@@ -98,7 +98,7 @@ function EmailsPage() {
         <div className="mb-6 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
           <span className="font-medium text-warning">Sending setup:</span>{" "}
           <span className="text-muted-foreground">
-            Connect your Postal server to deliver from your own IP; messages queue safely until
+            No delivery engine is configured yet (Amazon SES or Postal); messages queue safely until
             sending is configured.
           </span>
         </div>

@@ -236,6 +236,9 @@ const FOOTER: { title: string; links: { label: string; to?: string; href?: strin
       { label: "Acceptable use", to: "/acceptable-use" },
       { label: "Refund policy", to: "/refund-policy" },
       { label: "Cookie policy", to: "/cookie-policy" },
+      { label: "DPA", to: "/dpa" },
+      { label: "Subprocessors", to: "/subprocessors" },
+      { label: "Data retention", to: "/data-retention" },
     ],
   },
 ];

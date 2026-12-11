@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { seo } from "@/lib/seo";
 
 const d =
-  "Self-host Replay: run the app, database and a Postal mail server on infrastructure you control.";
+  "Managed Replay sends via Amazon SES today. Self-hosting — app, database and a Postal mail server on infrastructure you control — is the ownership path; its public install pack is on the roadmap.";
 export const Route = createFileRoute("/self-hosting")({
   head: () => seo("/self-hosting", "Self-hosting — Replay", d),
   component: Page,
@@ -48,7 +48,8 @@ function Page() {
             Open-source release
           </h2>
           <p className="mt-3">
-            Replay is open-source and self-hostable, with install documentation for your own server.
+            The public open-source release and install pack are on the roadmap; the repository is
+            not public yet. Managed Replay (SES) is live now — contact us for self-hosting access.
           </p>
         </section>
         <section>

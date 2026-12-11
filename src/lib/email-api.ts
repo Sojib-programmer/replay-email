@@ -4,10 +4,31 @@ export const MAX_RECIPIENTS = 50;
 /** Free trial: at most this many emails total per customer account, no card. */
 export const TRIAL_EMAIL_LIMIT = 200;
 
-/** A new email is within the trial only while fewer than the limit already exist. */
-export function isWithinTrialLimit(existingCount: number): boolean {
-  return existingCount < TRIAL_EMAIL_LIMIT;
+/** Trial counts recipients (to+cc+bcc), not messages: one send to 50 people uses 50. */
+export function recipientCount(input: {
+  to: readonly string[];
+  cc?: readonly string[] | undefined;
+  bcc?: readonly string[] | undefined;
+}): number {
+  return input.to.length + (input.cc?.length ?? 0) + (input.bcc?.length ?? 0);
 }
+
+export function isWithinTrialLimit(existingRecipients: number, newRecipients = 1): boolean {
+  return existingRecipients + newRecipients <= TRIAL_EMAIL_LIMIT;
+}
+
+/** Simple per-account send rate limit (sliding window, in-process). */
+export const RATE_LIMIT = { max: 30, windowMs: 60_000 } as const;
+export function isRateLimited(
+  timestamps: readonly number[],
+  now: number,
+  max: number = RATE_LIMIT.max,
+  windowMs: number = RATE_LIMIT.windowMs,
+): boolean {
+  return timestamps.filter((t) => now - t < windowMs).length >= max;
+}
+
+export const idempotencyKeySchema = z.string().trim().min(1).max(255);
 export const API_KEY_PREFIX = "rp_";
 export const WEBHOOK_EVENTS = [
   "email.queued",
@@ -17,6 +38,11 @@ export const WEBHOOK_EVENTS = [
   "email.bounced",
   "email.complained",
 ] as const;
+export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
+export const webhookEventsSchema = z
+  .array(z.enum(WEBHOOK_EVENTS))
+  .min(1, "Select at least one event")
+  .transform((events) => [...new Set(events)]);
 
 const ADDRESS = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
@@ -26,6 +52,21 @@ export function parseAddress(value: string): string | null {
   const bracketed = /<([^<>]+)>\s*$/.exec(trimmed);
   const address = (bracketed?.[1] ?? trimmed).trim().toLowerCase();
   return ADDRESS.test(address) ? address : null;
+}
+
+/** Recipients (bare, lower-cased) that appear on the suppression list. */
+export function suppressedRecipients(
+  input: {
+    to: readonly string[];
+    cc?: readonly string[] | undefined;
+    bcc?: readonly string[] | undefined;
+  },
+  suppressed: readonly string[],
+): string[] {
+  const blocked = new Set(suppressed.map((a) => a.trim().toLowerCase()));
+  return [...input.to, ...(input.cc ?? []), ...(input.bcc ?? [])]
+    .map((a) => parseAddress(a))
+    .filter((a): a is string => a !== null && blocked.has(a));
 }
 
 export function senderDomain(from: string): string | null {

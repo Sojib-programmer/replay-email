@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { createWebhook } from "@/lib/dashboard.functions";
-import { webhookUrlSchema } from "@/lib/email-api";
+import { WEBHOOK_EVENTS, webhookUrlSchema, type WebhookEvent } from "@/lib/email-api";
 
 export const Route = createFileRoute("/_authenticated/webhooks")({
   head: () => ({
@@ -32,6 +32,7 @@ function WebhooksPage() {
   const queryClient = useQueryClient();
   const create = useServerFn(createWebhook);
   const [url, setUrl] = useState("");
+  const [events, setEvents] = useState<WebhookEvent[]>([...WEBHOOK_EVENTS]);
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ["webhooks"] });
 
   const {
@@ -52,7 +53,7 @@ function WebhooksPage() {
   });
 
   const createMutation = useMutation({
-    mutationFn: (endpoint: string) => create({ data: { url: endpoint } }),
+    mutationFn: (input: { url: string; events: WebhookEvent[] }) => create({ data: input }),
     onSuccess: () => {
       setUrl("");
       refresh();
@@ -73,14 +74,15 @@ function WebhooksPage() {
     event.preventDefault();
     const parsed = webhookUrlSchema.safeParse(url);
     if (!parsed.success) return void toast.error(parsed.error.issues[0]?.message ?? "Invalid URL");
-    createMutation.mutate(parsed.data);
+    if (events.length === 0) return void toast.error("Select at least one event");
+    createMutation.mutate({ url: parsed.data, events });
   }
 
   return (
     <>
       <PageHeader
         title="Webhooks"
-        description="Replay posts a signed event to your endpoint when an email is queued."
+        description="Replay posts signed events to your endpoint for the states you select."
       />
       <form onSubmit={handleSubmit} className="mb-6 flex flex-wrap gap-2">
         <Input
@@ -93,6 +95,24 @@ function WebhooksPage() {
         <Button type="submit" disabled={!url.trim()} loading={createMutation.isPending}>
           Add webhook
         </Button>
+        <fieldset className="flex w-full flex-wrap gap-x-4 gap-y-2">
+          <legend className="mb-1 text-xs font-medium text-muted-foreground">Events</legend>
+          {WEBHOOK_EVENTS.map((event) => (
+            <label key={event} className="flex min-h-11 items-center gap-2 font-mono text-xs">
+              <input
+                type="checkbox"
+                className="size-4"
+                checked={events.includes(event)}
+                onChange={(e) =>
+                  setEvents((prev) =>
+                    e.target.checked ? [...prev, event] : prev.filter((x) => x !== event),
+                  )
+                }
+              />
+              {event}
+            </label>
+          ))}
+        </fieldset>
       </form>
       {isPending ? (
         <LoadingSkeleton />

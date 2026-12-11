@@ -55,6 +55,30 @@ function Page() {
           </Link>{" "}
           explains what we collect and why.
         </p>
+        <h2 className="text-xl font-semibold text-foreground">Buying a managed plan</h2>
+        <p>
+          There is no self-serve checkout yet. Start the free trial (200 recipients, no card), then
+          contact MarketSync Global naming your Replay account email and the plan (Starter $19,
+          Growth $49, or Business) — we confirm price, taxes and activation in writing before any
+          payment. The trial cap applies until a paid plan is active.
+        </p>
+        <h2 className="text-xl font-semibold text-foreground">DPA and legal</h2>
+        <p>
+          See our{" "}
+          <Link to="/dpa" className="text-primary underline-offset-4 hover:underline">
+            DPA
+          </Link>
+          ,{" "}
+          <Link to="/subprocessors" className="text-primary underline-offset-4 hover:underline">
+            subprocessors
+          </Link>{" "}
+          and{" "}
+          <Link to="/data-retention" className="text-primary underline-offset-4 hover:underline">
+            data retention
+          </Link>{" "}
+          pages. A signed DPA is arranged through MarketSync Global; there is no self-serve DPA
+          signing yet.
+        </p>
         <h2 className="text-xl font-semibold text-foreground">Product help</h2>
         <p>
           Start with the{" "}

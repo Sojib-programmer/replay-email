@@ -21,9 +21,12 @@ const FIELDS = [
     'Sender, "Name <you@yourdomain.com>" or a bare address. The domain must be verified.',
   ],
   ["to", "string | string[]", `One address or up to ${MAX_RECIPIENTS}.`],
-  ["subject", "string", "Required."],
-  ["html", "string", "HTML body. Provide html, text or both."],
-  ["text", "string", "Plain-text body."],
+  ["cc", "string[]", `Optional, up to ${MAX_RECIPIENTS}. Counts toward the trial cap.`],
+  ["bcc", "string[]", `Optional, up to ${MAX_RECIPIENTS}. Counts toward the trial cap.`],
+  ["reply_to", "string", "Optional single reply-to address."],
+  ["subject", "string", "Required, max 998 characters."],
+  ["html", "string", "HTML body, max 500,000 characters. Provide html, text or both."],
+  ["text", "string", "Plain-text body, max 500,000 characters."],
 ] as const;
 
 const ENDPOINTS = [
@@ -42,6 +45,13 @@ const ERRORS = [
   ["400", "invalid_json", "The body is not valid JSON."],
   ["422", "validation_error", "A field is missing or malformed; the message names it."],
   ["403", "domain_not_verified", "The from domain is not verified on your account."],
+  ["422", "suppressed_recipient", "A recipient is on your suppression list; nothing is sent."],
+  ["429", "rate_limited", "Over 30 sends/minute per account. Wait and retry with backoff."],
+  [
+    "429",
+    "trial_limit_reached",
+    "200-recipient free-trial cap reached; contact us to activate a paid plan.",
+  ],
   ["404", "not_found", "No email with that id on your account."],
   ["500", "internal_error", "Something failed on our side; the message says what."],
 ] as const;
@@ -144,6 +154,67 @@ export function isFromReplay(rawBody, headers, secret) {
 
         <Section title="Request fields">
           <DocTable head={["Field", "Type", "Notes"]} rows={FIELDS} />
+        </Section>
+
+        <Section title="Domain and DNS setup">
+          <p className="text-sm text-muted-foreground">
+            Use a dedicated sending subdomain, e.g.{" "}
+            <code className="font-mono text-foreground">send.example.com</code>, so transactional
+            reputation stays separate from your root domain. Add that exact subdomain under Domains;
+            the dashboard shows your ownership record. Publish it exactly:
+          </p>
+          <DocTable
+            head={["Type", "Host", "Value"]}
+            rows={[
+              ["TXT", "_replay.send.example.com", "replay-verify=<token shown in dashboard>"],
+              ["TXT (SPF)", "send.example.com", "v=spf1 include:amazonses.com -all"],
+              [
+                "TXT (DMARC)",
+                "_dmarc.send.example.com",
+                "v=DMARC1; p=none; (tighten to quarantine/reject after alignment)",
+              ],
+              [
+                "CNAME ×3 (DKIM)",
+                "<selector>._domainkey.send.example.com",
+                "Unique per domain — provided during managed onboarding",
+              ],
+              [
+                "MX (MAIL FROM)",
+                "mail.send.example.com",
+                "10 feedback-smtp.eu-north-1.amazonses.com",
+              ],
+              ["TXT (MAIL FROM SPF)", "mail.send.example.com", "v=spf1 include:amazonses.com ~all"],
+            ]}
+          />
+          <p className="text-sm text-muted-foreground">
+            Honest state: the dashboard verifies ownership (the _replay TXT) today. DKIM and custom
+            MAIL FROM records for your domain are issued during managed onboarding — automated SES
+            domain setup is on the roadmap — and sending from a domain without completed DKIM/MAIL
+            FROM setup can fail or land unauthenticated, so complete onboarding before production
+            traffic. One SPF record per host only; merge includes instead of adding a second record.
+          </p>
+        </Section>
+
+        <Section title="Idempotency, rate limits and status">
+          <p className="text-sm text-muted-foreground">
+            Send an <code className="font-mono text-foreground">Idempotency-Key</code> header (1–255
+            characters) to make retries safe: a repeat with the same key within 24 hours returns the
+            original id and status with{" "}
+            <code className="font-mono text-foreground">deduplicated: true</code> and does not send
+            again. Keys are currently held in-process, so treat this as best-effort across restarts,
+            not a durable guarantee.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Rate limit: 30 sends per minute per account (429 rate_limited; no Retry-After header yet
+            — back off exponentially). Free trial: 200 recipients total (to+cc+bcc count), then 429
+            trial_limit_reached until a paid plan is activated via the contact page; there is no
+            self-serve checkout yet.
+          </p>
+          <p className="text-sm text-muted-foreground">
+            Send returns 200 with status queued, sent or failed. Later outcomes — delivered,
+            bounced, complained — arrive by signed webhook and update the email log; poll GET
+            /api/public/emails/{"{id}"} for the current status.
+          </p>
         </Section>
 
         <Section title="Retrieve an email">

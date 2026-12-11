@@ -10,7 +10,7 @@ import {
   sendTestEmailFor,
   verifyDomainFor,
 } from "./dashboard.server";
-import { domainNameSchema, webhookUrlSchema } from "./email-api";
+import { domainNameSchema, webhookEventsSchema, webhookUrlSchema } from "./email-api";
 
 export const createApiKey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -27,12 +27,17 @@ export const verifyDomain = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => verifyDomainFor(context.userId, data.id));
 
-/** Whether the Postal delivery engine is configured (env names only, never values). */
+/** Which delivery engine is configured: SES first, then Postal (env names only). */
 export const deliveryStatus = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async () => {
-    const { isPostalConfigured } = await import("./postal.server");
-    return { configured: isPostalConfigured(), engine: "postal" as const };
+    const [{ isSesConfigured }, { isPostalConfigured }] = await Promise.all([
+      import("./ses.server"),
+      import("./postal.server"),
+    ]);
+    if (isSesConfigured()) return { configured: true, engine: "ses" as const };
+    if (isPostalConfigured()) return { configured: true, engine: "postal" as const };
+    return { configured: false, engine: "none" as const };
   });
 
 /** Send one test email to the signed-in user's own address. */
@@ -44,5 +49,7 @@ export const sendTestEmail = createServerFn({ method: "POST" })
 
 export const createWebhook = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ url: webhookUrlSchema }).parse(d))
-  .handler(async ({ data, context }) => createWebhookFor(context.userId, data.url));
+  .inputValidator((d) =>
+    z.object({ url: webhookUrlSchema, events: webhookEventsSchema.optional() }).parse(d),
+  )
+  .handler(async ({ data, context }) => createWebhookFor(context.userId, data.url, data.events));

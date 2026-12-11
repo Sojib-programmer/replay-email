@@ -5,7 +5,7 @@ export const FAQS = [
   },
   {
     q: "Is it open source?",
-    a: "Replay is open-source, self-hosted email infrastructure. Explore the project on GitHub.",
+    a: "Replay is built for self-hosting; the public open-source release is on the roadmap and the repository is not public yet. Managed Replay is live today — contact us for self-hosting access.",
   },
   {
     q: "What does self-hosted mean here?",
@@ -13,11 +13,11 @@ export const FAQS = [
   },
   {
     q: "Does Replay support SMTP?",
-    a: "Yes — send over the HTTP API or SMTP submission with your Replay credentials.",
+    a: "Not yet. Sending is HTTP API (plus SDK, CLI and MCP) today; SMTP submission is on the roadmap.",
   },
   {
     q: "Can I buy a managed plan?",
-    a: "Managed Starter is $19/month with 50,000 emails/month included and Managed Growth is $49/month with 200,000 emails/month included. Overage is $0.50 per 1,000 emails on both plans. Create your account to choose the plan that fits your workspace.",
+    a: "Managed Starter is $19/month with 50,000 emails/month included and Managed Growth is $49/month with 200,000 emails/month included. Overage is $0.50 per 1,000 emails on both plans. There is no self-serve checkout yet: start the free trial, then contact us to activate a paid plan manually before you reach the trial cap.",
   },
   {
     q: "Is there a free trial?",
@@ -66,7 +66,7 @@ export const PLANS = [
       "30-day free trial — 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain",
       "Hosted Replay workspace",
       "Managed sending infrastructure",
-      "Templates and suppressions",
+      "Suppressions and bounce handling",
       "Verified domains and signed webhooks",
     ],
     cta: "Start 30-day free trial",
@@ -81,7 +81,7 @@ export const PLANS = [
       "Overage $0.50 per 1,000 emails",
       "30-day free trial — 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain",
       "Everything in Starter",
-      "Team members and roles",
+      "Higher volume and limits",
       "Suppressions and bounce handling",
     ],
     cta: "Start 30-day free trial",

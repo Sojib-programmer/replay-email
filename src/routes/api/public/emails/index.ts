@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { sendEmailSchema } from "@/lib/email-api";
+import { idempotencyKeySchema, sendEmailSchema } from "@/lib/email-api";
 
 const json = (status: number, body: unknown) =>
   Response.json(body, { status, headers: { "cache-control": "no-store" } });
@@ -42,18 +42,30 @@ export const Route = createFileRoute("/api/public/emails/")({
           });
         }
 
-        const result = await acceptEmail(caller, parsed.data);
+        const rawKey = request.headers.get("idempotency-key");
+        const idempotencyKey = rawKey ? idempotencyKeySchema.safeParse(rawKey) : null;
+        if (idempotencyKey && !idempotencyKey.success)
+          return json(422, { name: "validation_error", message: "Invalid Idempotency-Key header" });
+
+        const result = await acceptEmail(caller, parsed.data, {
+          idempotencyKey: idempotencyKey?.data,
+        });
         if (!result.ok)
           return json(result.status, {
             name:
-              result.status === 403
+              result.name ??
+              (result.status === 403
                 ? "domain_not_verified"
                 : result.status === 429
                   ? "trial_limit_reached"
-                  : "internal_error",
+                  : "internal_error"),
             message: result.message,
           });
-        return json(200, { id: result.id, status: result.status });
+        return json(200, {
+          id: result.id,
+          status: result.status,
+          ...(result.deduplicated ? { deduplicated: true } : {}),
+        });
       },
     },
   },

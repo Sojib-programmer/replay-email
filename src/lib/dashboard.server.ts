@@ -1,7 +1,13 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import { acceptEmail, domainHasVerificationRecord } from "./email-api.server";
-import { generateApiKey, hashApiKey, randomToken } from "./email-api";
+import {
+  WEBHOOK_EVENTS,
+  generateApiKey,
+  hashApiKey,
+  randomToken,
+  type WebhookEvent,
+} from "./email-api";
 
 // Every helper here takes the user id verified by requireSupabaseAuth and scopes its write to it.
 
@@ -86,10 +92,14 @@ export async function sendTestEmailFor(userId: string, email: string | undefined
   return { ok: true as const, id: result.id, status: result.status, to: email };
 }
 
-export async function createWebhookFor(userId: string, url: string) {
+export async function createWebhookFor(
+  userId: string,
+  url: string,
+  events: readonly WebhookEvent[] = WEBHOOK_EVENTS,
+) {
   const { error } = await supabaseAdmin
     .from("webhooks")
-    .insert({ user_id: userId, url, secret: `whsec_${randomToken(24)}` });
+    .insert({ user_id: userId, url, secret: `whsec_${randomToken(24)}`, events: [...events] });
   if (error) throw new Error("Could not create the webhook");
   return { ok: true as const };
 }

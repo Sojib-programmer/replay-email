@@ -4,8 +4,12 @@ import {
   API_KEY_PREFIX,
   TRIAL_EMAIL_LIMIT,
   hashApiKey,
+  isRateLimited,
   isSenderAllowed,
   isWithinTrialLimit,
+  parseAddress,
+  recipientCount,
+  suppressedRecipients,
   senderDomain,
   signWebhook,
   verificationRecord,
@@ -14,7 +18,7 @@ import {
 import { deliverEmail } from "./delivery.server";
 import type { SesEvent } from "./ses.server";
 
-export type ApiCaller = { userId: string; keyId: string };
+export type ApiCaller = { userId: string; keyId: string | null };
 
 export async function authenticateApiKey(request: Request): Promise<ApiCaller | null> {
   const header = request.headers.get("authorization") ?? "";
@@ -36,10 +40,41 @@ export async function authenticateApiKey(request: Request): Promise<ApiCaller | 
 }
 
 type AcceptResult =
-  | { ok: true; id: string; status: "queued" | "sent" | "failed" }
-  | { ok: false; status: number; message: string };
+  | { ok: true; id: string; status: "queued" | "sent" | "failed"; deduplicated?: boolean }
+  | { ok: false; status: number; message: string; name?: string };
 
-export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Promise<AcceptResult> {
+/* In-process guards. Single-instance only: a schema-backed store (unique
+ * idempotency column, DB rate counter) is the durable upgrade via Lovable. */
+const rateWindow = new Map<string, number[]>();
+const idempotent = new Map<
+  string,
+  { id: string; status: "queued" | "sent" | "failed"; at: number }
+>();
+const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
+
+export async function acceptEmail(
+  caller: ApiCaller,
+  input: SendEmailInput,
+  options: { idempotencyKey?: string | undefined } = {},
+): Promise<AcceptResult> {
+  const now = Date.now();
+  const idemKey = options.idempotencyKey ? `${caller.userId}:${options.idempotencyKey}` : null;
+  if (idemKey) {
+    const prior = idempotent.get(idemKey);
+    if (prior && now - prior.at < IDEMPOTENCY_TTL_MS)
+      return { ok: true, id: prior.id, status: prior.status, deduplicated: true };
+  }
+  const stamps = (rateWindow.get(caller.userId) ?? []).filter((t) => now - t < 60_000);
+  if (isRateLimited(stamps, now))
+    return {
+      ok: false,
+      status: 429,
+      name: "rate_limited",
+      message: "Rate limit: at most 30 sends per minute per account.",
+    };
+  stamps.push(now);
+  rateWindow.set(caller.userId, stamps);
+
   const { data: domains, error: domainError } = await supabaseAdmin
     .from("domains")
     .select("name")
@@ -60,17 +95,57 @@ export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Pro
     };
   }
 
-  // Trial cap: 200 emails total per customer account, counted before accept.
-  const { count, error: countError } = await supabaseAdmin
+  // Suppression pre-check: never send to a bounced/complained/manual address.
+  const recipients = [...input.to, ...(input.cc ?? []), ...(input.bcc ?? [])]
+    .map((a) => parseAddress(a))
+    .filter((a): a is string => a !== null);
+  const db = supabaseAdmin as unknown as {
+    from: (table: string) => {
+      select: (cols: string) => {
+        eq: (
+          c: string,
+          v: string,
+        ) => {
+          in: (
+            c: string,
+            v: string[],
+          ) => Promise<{ data: { address: string }[] | null; error: { message: string } | null }>;
+        };
+      };
+    };
+  };
+  const { data: suppressedRows, error: suppressionError } = await db
+    .from("suppressions")
+    .select("address")
+    .eq("user_id", caller.userId)
+    .in("address", recipients);
+  if (suppressionError) return { ok: false, status: 500, message: "Could not check suppressions" };
+  const blocked = suppressedRecipients(
+    input,
+    (suppressedRows ?? []).map((r) => r.address),
+  );
+  if (blocked.length)
+    return {
+      ok: false,
+      status: 422,
+      name: "suppressed_recipient",
+      message: `Suppressed recipient: ${blocked.join(", ")}. Remove the suppression to send.`,
+    };
+
+  // Trial cap: 200 recipients total per customer (cc/bcc of past sends were
+  // not stored, so history counts stored to_addresses; new sends count all).
+  const { data: priorEmails, error: countError } = await supabaseAdmin
     .from("emails")
-    .select("id", { count: "exact", head: true })
+    .select("to_addresses")
     .eq("user_id", caller.userId);
   if (countError) return { ok: false, status: 500, message: "Could not check trial usage" };
-  if (!isWithinTrialLimit(count ?? 0)) {
+  const usedRecipients = (priorEmails ?? []).reduce((sum, e) => sum + e.to_addresses.length, 0);
+  if (!isWithinTrialLimit(usedRecipients, recipientCount(input))) {
     return {
       ok: false,
       status: 429,
-      message: `Free trial limit reached: ${TRIAL_EMAIL_LIMIT} emails total per customer. Upgrade to keep sending.`,
+      name: "trial_limit_reached",
+      message: `Free trial limit reached: ${TRIAL_EMAIL_LIMIT} recipients total per customer. Upgrade to keep sending.`,
     };
   }
 
@@ -99,8 +174,12 @@ export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Pro
   });
 
   // Delivery step: SES when configured, else Postal, else stays honestly queued.
+  const finish = (status: "queued" | "sent" | "failed"): AcceptResult => {
+    if (idemKey) idempotent.set(idemKey, { id: data.id, status, at: Date.now() });
+    return { ok: true, id: data.id, status };
+  };
   const delivery = await deliverEmail(input);
-  if (!delivery.configured) return { ok: true, id: data.id, status: "queued" };
+  if (!delivery.configured) return finish("queued");
 
   if (delivery.ok) {
     await supabaseAdmin
@@ -116,7 +195,7 @@ export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Pro
       subject: input.subject,
       created_at: data.created_at,
     });
-    return { ok: true, id: data.id, status: "sent" };
+    return finish("sent");
   }
 
   await supabaseAdmin
@@ -132,7 +211,7 @@ export async function acceptEmail(caller: ApiCaller, input: SendEmailInput): Pro
     subject: input.subject,
     created_at: data.created_at,
   });
-  return { ok: true, id: data.id, status: "failed" };
+  return finish("failed");
 }
 
 export type EmailSummary = {

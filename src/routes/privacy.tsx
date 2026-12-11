@@ -29,15 +29,17 @@ function Page() {
         <section>
           <h2 className="text-lg font-semibold text-foreground">Processors</h2>
           <p className="mt-2">
-            Sign-in, hosting and database providers process data on our behalf. Self-hosted
-            deployments keep data on infrastructure you control. We do not sell personal data.
+            Managed sending uses Amazon SES (eu-north-1); hosting, database and sign-in providers
+            are listed on our subprocessors page. Self-hosted deployments keep data on
+            infrastructure you control. We do not sell personal data.
           </p>
         </section>
         <section>
           <h2 className="text-lg font-semibold text-foreground">Retention</h2>
           <p className="mt-2">
-            Account and email-log data is retained while your account is active or as needed for
-            security, abuse prevention and legal obligations; you may request deletion.
+            Account and email-log data (including message bodies) is retained while your account is
+            active — there is no automatic deletion schedule yet. See the data retention page; you
+            may request deletion.
           </p>
         </section>
         <section>
