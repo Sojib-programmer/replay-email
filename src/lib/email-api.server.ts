@@ -134,19 +134,24 @@ export async function acceptEmail(
 
   // Trial cap: 200 recipients total per customer (cc/bcc of past sends were
   // not stored, so history counts stored to_addresses; new sends count all).
-  const { data: priorEmails, error: countError } = await supabaseAdmin
-    .from("emails")
-    .select("to_addresses")
-    .eq("user_id", caller.userId);
-  if (countError) return { ok: false, status: 500, message: "Could not check trial usage" };
-  const usedRecipients = (priorEmails ?? []).reduce((sum, e) => sum + e.to_addresses.length, 0);
-  if (!isWithinTrialLimit(usedRecipients, recipientCount(input))) {
-    return {
-      ok: false,
-      status: 429,
-      name: "trial_limit_reached",
-      message: `Free trial limit reached: ${TRIAL_EMAIL_LIMIT} recipients total per customer. Upgrade to keep sending.`,
-    };
+  // Active paid plan (coupon/manual/checkout) is exempt; monthly quota
+  // enforcement is the follow-up once plan state is live.
+  const { hasPaidExemption } = await import("./plan.server");
+  if (!(await hasPaidExemption(caller.userId))) {
+    const { data: priorEmails, error: countError } = await supabaseAdmin
+      .from("emails")
+      .select("to_addresses")
+      .eq("user_id", caller.userId);
+    if (countError) return { ok: false, status: 500, message: "Could not check trial usage" };
+    const usedRecipients = (priorEmails ?? []).reduce((sum, e) => sum + e.to_addresses.length, 0);
+    if (!isWithinTrialLimit(usedRecipients, recipientCount(input))) {
+      return {
+        ok: false,
+        status: 429,
+        name: "trial_limit_reached",
+        message: `Free trial limit reached: ${TRIAL_EMAIL_LIMIT} recipients total per customer. Upgrade to keep sending.`,
+      };
+    }
   }
 
   const { data, error } = await supabaseAdmin

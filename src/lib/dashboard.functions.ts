@@ -11,6 +11,7 @@ import {
   verifyDomainFor,
 } from "./dashboard.server";
 import { domainNameSchema, webhookEventsSchema, webhookUrlSchema } from "./email-api";
+import { couponCodeSchema } from "./plan";
 
 export const createApiKey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -54,3 +55,27 @@ export const createWebhook = createServerFn({ method: "POST" })
     z.object({ url: webhookUrlSchema, events: webhookEventsSchema.optional() }).parse(d),
   )
   .handler(async ({ data, context }) => createWebhookFor(context.userId, data.url, data.events));
+
+/** Current plan state for the signed-in account (trial when no paid row). */
+export const getPlanStatus = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { getAccountPlan } = await import("./plan.server");
+    const { isPaidActive, PLANS } = await import("./plan");
+    const plan = await getAccountPlan(context.userId);
+    return {
+      plan: plan?.plan ?? ("trial" as const),
+      label: PLANS[plan?.plan ?? "trial"].label,
+      paidActive: isPaidActive(plan),
+      currentPeriodEnd: plan?.currentPeriodEnd ?? null,
+    };
+  });
+
+/** Redeem a coupon (e.g. 100% free activation). One per account/domain. */
+export const redeemCoupon = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ code: couponCodeSchema }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { redeemCouponFor } = await import("./plan.server");
+    return redeemCouponFor(context.userId, data.code);
+  });

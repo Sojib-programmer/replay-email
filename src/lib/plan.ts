@@ -1,0 +1,95 @@
+import { z } from "zod";
+
+/** Paid-plan state + coupon rules. Pure functions only; I/O in plan.server.ts.
+ *  Tables ship via docs/plan-coupon-migration.sql (proposal, not applied). */
+
+export const PLANS = {
+  trial: { monthlyQuota: 200, label: "Free trial" },
+  starter: { monthlyQuota: 50_000, label: "Managed Starter" },
+  growth: { monthlyQuota: 200_000, label: "Managed Growth" },
+} as const;
+export type PlanId = keyof typeof PLANS;
+
+export type AccountPlan = {
+  plan: PlanId;
+  status: "active" | "expired" | "cancelled";
+  currentPeriodEnd: string | null; // ISO; null = no expiry (manual grant)
+};
+
+/** Paid exemption: active paid plan inside its period skips the 200 trial cap. */
+export function isPaidActive(plan: AccountPlan | null, now = new Date()): boolean {
+  if (!plan || plan.plan === "trial" || plan.status !== "active") return false;
+  return plan.currentPeriodEnd === null || new Date(plan.currentPeriodEnd) > now;
+}
+
+export function monthlyQuota(plan: AccountPlan | null, now = new Date()): number {
+  return isPaidActive(plan, now) ? PLANS[plan!.plan].monthlyQuota : PLANS.trial.monthlyQuota;
+}
+
+/** Coupon codes: 4–64 chars, letters/digits/dash, case-insensitive. */
+export const couponCodeSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .regex(/^[a-z0-9][a-z0-9-]{3,63}$/, "Enter a valid coupon code");
+
+export type Coupon = {
+  plan: Exclude<PlanId, "trial">;
+  percentOff: number; // 100 = free activation, no card
+  durationDays: number;
+  maxRedemptions: number | null;
+  redeemedCount: number;
+  expiresAt: string | null;
+  active: boolean;
+};
+
+export type RedeemContext = {
+  /** Account already redeemed any coupon (one per account). */
+  accountAlreadyRedeemed: boolean;
+  /** A verified domain of this account already redeemed (one per domain). */
+  domainAlreadyRedeemed: boolean;
+  /** Verified domains owned by the account; coupon needs at least one. */
+  verifiedDomains: readonly string[];
+  currentPlan: AccountPlan | null;
+};
+
+export type RedeemVerdict =
+  | { ok: true; plan: Coupon["plan"]; periodEnd: string }
+  | { ok: false; name: string; message: string };
+
+/** Abuse limits, in order: live coupon → verified domain → one per account →
+ *  one per domain → global cap → not already paid. */
+export function evaluateRedemption(
+  coupon: Coupon | null,
+  ctx: RedeemContext,
+  now = new Date(),
+): RedeemVerdict {
+  if (!coupon || !coupon.active)
+    return { ok: false, name: "coupon_invalid", message: "That coupon code is not valid." };
+  if (coupon.expiresAt && new Date(coupon.expiresAt) <= now)
+    return { ok: false, name: "coupon_expired", message: "That coupon has expired." };
+  if (!ctx.verifiedDomains.length)
+    return {
+      ok: false,
+      name: "domain_required",
+      message: "Verify a sending domain first, then redeem.",
+    };
+  if (ctx.accountAlreadyRedeemed)
+    return {
+      ok: false,
+      name: "coupon_already_redeemed",
+      message: "This account has already redeemed a coupon.",
+    };
+  if (ctx.domainAlreadyRedeemed)
+    return {
+      ok: false,
+      name: "coupon_domain_used",
+      message: "A coupon was already redeemed for this domain.",
+    };
+  if (coupon.maxRedemptions !== null && coupon.redeemedCount >= coupon.maxRedemptions)
+    return { ok: false, name: "coupon_exhausted", message: "That coupon is fully redeemed." };
+  if (isPaidActive(ctx.currentPlan, now))
+    return { ok: false, name: "already_paid", message: "A paid plan is already active." };
+  const periodEnd = new Date(now.getTime() + coupon.durationDays * 86_400_000).toISOString();
+  return { ok: true, plan: coupon.plan, periodEnd };
+}
