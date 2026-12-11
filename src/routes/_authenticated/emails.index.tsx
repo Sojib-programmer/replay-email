@@ -1,10 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { formatDistanceToNow } from "date-fns";
+import { Send } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -21,7 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
-import { deliveryStatus } from "@/lib/dashboard.functions";
+import { deliveryStatus, sendTestEmail } from "@/lib/dashboard.functions";
 
 export const Route = createFileRoute("/_authenticated/emails/")({
   head: () => ({
@@ -60,6 +63,16 @@ function EmailsPage() {
         e.to_addresses.join(" ").toLowerCase().includes(query.toLowerCase()) ||
         e.from_address.toLowerCase().includes(query.toLowerCase())),
   );
+  const queryClient = useQueryClient();
+  const testSend = useMutation({
+    mutationFn: () => sendTestEmail(),
+    onSuccess: (result) => {
+      if (!result.ok) return void toast.error(result.error);
+      toast.success(`Test email ${result.status} to ${result.to}`);
+      void queryClient.invalidateQueries({ queryKey: ["emails"] });
+    },
+    onError: () => toast.error("Could not send the test email"),
+  });
   const { data: delivery } = useQuery({
     queryKey: ["delivery-status"],
     queryFn: () => deliveryStatus(),
@@ -70,6 +83,16 @@ function EmailsPage() {
       <PageHeader
         title="Email activity"
         description="The latest 100 emails accepted by the API. Select a message for detail."
+        action={
+          <Button
+            className="min-h-11"
+            disabled={testSend.isPending}
+            onClick={() => testSend.mutate()}
+          >
+            <Send aria-hidden />
+            {testSend.isPending ? "Sending…" : "Send test"}
+          </Button>
+        }
       />
       {delivery && !delivery.configured ? (
         <div className="mb-6 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
