@@ -161,7 +161,7 @@ function Page() {
                 <a
                   href={logo.file}
                   download
-                  className="inline-flex items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline"
+                  className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline"
                 >
                   <Download aria-hidden="true" className="size-4" /> Download PNG
                 </a>

@@ -70,7 +70,7 @@ export function Showcase({ snippet }: { snippet: string }) {
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("api");
   const active = TABS.find((t) => t.id === tab) ?? TABS[0];
   return (
-    <section aria-label="Product showcase" className="showcase relative py-10">
+    <section aria-label="Product showcase" className="showcase relative overflow-x-clip py-10">
       <div aria-hidden="true" className="orb orb-a" />
       <div aria-hidden="true" className="orb orb-b" />
       <div className="relative grid items-center gap-8 lg:grid-cols-2">

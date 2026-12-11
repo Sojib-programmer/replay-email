@@ -81,7 +81,7 @@ function MicrosoftLogo() {
 
 // Google's dark theme, per its branding guidelines; these colors are fixed by Google, not app tokens.
 const providerButton =
-  "h-10 w-full gap-2.5 border border-[#8E918F] bg-[#131314] px-3 text-sm font-medium text-[#E3E3E3] shadow-none hover:bg-[#1f1f20] hover:text-[#E3E3E3]";
+  "h-11 w-full gap-2.5 border border-[#8E918F] bg-[#131314] px-3 text-sm font-medium text-[#E3E3E3] shadow-none hover:bg-[#1f1f20] hover:text-[#E3E3E3]";
 
 type Provider = "google" | "microsoft";
 
@@ -402,7 +402,7 @@ function AuthPage() {
             type="submit"
             disabled={busy !== null}
             loading={busy === "email"}
-            className="h-10 w-full"
+            className="h-11 w-full"
           >
             {busy === "email" ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
           </Button>

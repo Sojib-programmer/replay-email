@@ -143,7 +143,7 @@ function Index() {
   }'`;
   return (
     <PublicPage wide>
-      <section className="grid items-center gap-12 py-16 lg:grid-cols-2">
+      <section className="grid items-center gap-12 py-16 [&>*]:min-w-0 lg:grid-cols-2">
         <div>
           <p className="font-mono text-xs tracking-widest text-primary uppercase">
             Replay · Your email. Your infrastructure. Your control.
