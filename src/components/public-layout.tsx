@@ -196,6 +196,7 @@ const FOOTER: { title: string; links: { label: string; to?: string; href?: strin
       { label: "How it works", to: "/how-it-works" },
       { label: "Self-hosting", to: "/self-hosting" },
       { label: "Compare", to: "/compare" },
+      { label: "Kyify case study", to: "/case-studies/kyify" },
       { label: "Partnership", to: "/partnership" },
       { label: "Download", to: "/download" },
       { label: "Pricing", to: "/pricing" },

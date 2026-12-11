@@ -50,6 +50,7 @@ import { Route as AuthenticatedTemplatesRouteImport } from './routes/_authentica
 import { Route as AuthenticatedWebhooksRouteImport } from './routes/_authenticated/webhooks'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as CaseStudiesKyifyRouteImport } from './routes/case-studies.kyify'
 import { Route as GuidesEmailAuthenticationRouteImport } from './routes/guides/email-authentication'
 import { Route as GuidesEmailDeliverabilityRouteImport } from './routes/guides/email-deliverability'
 import { Route as GuidesSelfHostedEmailRouteImport } from './routes/guides/self-hosted-email'
@@ -266,6 +267,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CaseStudiesKyifyRoute = CaseStudiesKyifyRouteImport.update({
+  id: '/case-studies/kyify',
+  path: '/case-studies/kyify',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuidesEmailAuthenticationRoute =
   GuidesEmailAuthenticationRouteImport.update({
     id: '/guides/email-authentication',
@@ -361,6 +367,7 @@ export interface FileRoutesByFullPath {
   '/templates': typeof AuthenticatedTemplatesRoute
   '/webhooks': typeof AuthenticatedWebhooksRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/case-studies/kyify': typeof CaseStudiesKyifyRoute
   '/guides/email-authentication': typeof GuidesEmailAuthenticationRoute
   '/guides/email-deliverability': typeof GuidesEmailDeliverabilityRoute
   '/guides/self-hosted-email': typeof GuidesSelfHostedEmailRoute
@@ -413,6 +420,7 @@ export interface FileRoutesByTo {
   '/templates': typeof AuthenticatedTemplatesRoute
   '/webhooks': typeof AuthenticatedWebhooksRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/case-studies/kyify': typeof CaseStudiesKyifyRoute
   '/guides/email-authentication': typeof GuidesEmailAuthenticationRoute
   '/guides/email-deliverability': typeof GuidesEmailDeliverabilityRoute
   '/guides/self-hosted-email': typeof GuidesSelfHostedEmailRoute
@@ -467,6 +475,7 @@ export interface FileRoutesById {
   '/_authenticated/templates': typeof AuthenticatedTemplatesRoute
   '/_authenticated/webhooks': typeof AuthenticatedWebhooksRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/case-studies/kyify': typeof CaseStudiesKyifyRoute
   '/guides/email-authentication': typeof GuidesEmailAuthenticationRoute
   '/guides/email-deliverability': typeof GuidesEmailDeliverabilityRoute
   '/guides/self-hosted-email': typeof GuidesSelfHostedEmailRoute
@@ -521,6 +530,7 @@ export interface FileRouteTypes {
     | '/templates'
     | '/webhooks'
     | '/blog/$slug'
+    | '/case-studies/kyify'
     | '/guides/email-authentication'
     | '/guides/email-deliverability'
     | '/guides/self-hosted-email'
@@ -573,6 +583,7 @@ export interface FileRouteTypes {
     | '/templates'
     | '/webhooks'
     | '/blog/$slug'
+    | '/case-studies/kyify'
     | '/guides/email-authentication'
     | '/guides/email-deliverability'
     | '/guides/self-hosted-email'
@@ -626,6 +637,7 @@ export interface FileRouteTypes {
     | '/_authenticated/templates'
     | '/_authenticated/webhooks'
     | '/blog/$slug'
+    | '/case-studies/kyify'
     | '/guides/email-authentication'
     | '/guides/email-deliverability'
     | '/guides/self-hosted-email'
@@ -671,6 +683,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   UseCasesRoute: typeof UseCasesRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  CaseStudiesKyifyRoute: typeof CaseStudiesKyifyRoute
   GuidesEmailAuthenticationRoute: typeof GuidesEmailAuthenticationRoute
   GuidesEmailDeliverabilityRoute: typeof GuidesEmailDeliverabilityRoute
   GuidesSelfHostedEmailRoute: typeof GuidesSelfHostedEmailRoute
@@ -971,6 +984,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/case-studies/kyify': {
+      id: '/case-studies/kyify'
+      path: '/case-studies/kyify'
+      fullPath: '/case-studies/kyify'
+      preLoaderRoute: typeof CaseStudiesKyifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guides/email-authentication': {
       id: '/guides/email-authentication'
       path: '/guides/email-authentication'
@@ -1107,6 +1127,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   UseCasesRoute: UseCasesRoute,
   BlogSlugRoute: BlogSlugRoute,
+  CaseStudiesKyifyRoute: CaseStudiesKyifyRoute,
   GuidesEmailAuthenticationRoute: GuidesEmailAuthenticationRoute,
   GuidesEmailDeliverabilityRoute: GuidesEmailDeliverabilityRoute,
   GuidesSelfHostedEmailRoute: GuidesSelfHostedEmailRoute,
