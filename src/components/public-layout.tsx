@@ -229,6 +229,7 @@ const FOOTER: { title: string; links: { label: string; to?: string; href?: strin
   {
     title: "Company",
     links: [
+      { label: "Press", to: "/press" },
       { label: "Security", to: "/security" },
       { label: "Privacy", to: "/privacy" },
       { label: "Terms", to: "/terms" },
@@ -271,6 +272,7 @@ const FOOTER_LINK_ICONS: Record<string, ReactNode> = {
   About: <Boxes />,
   Contact: <LifeBuoy />,
   "Get started": <Gauge />,
+  Press: <Newspaper />,
   Security: <ShieldCheck />,
   Privacy: <Lock />,
   Terms: <ScrollText />,
@@ -363,6 +365,11 @@ export function SiteFooter() {
             Launched 10 December 2026 · Self-hosted · API-first · No lock-in
           </p>
         </div>
+      </div>
+      <div aria-hidden="true" className="pointer-events-none relative overflow-hidden select-none">
+        <p className="text-primary -mb-[0.18em] text-center text-[clamp(4.5rem,19vw,17rem)] leading-[0.78] font-extrabold tracking-[-0.04em] whitespace-nowrap opacity-[0.06]">
+          REPLAY
+        </p>
       </div>
     </footer>
   );
