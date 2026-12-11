@@ -43,8 +43,9 @@ export const deliveryStatus = createServerFn({ method: "GET" })
 /** Send one test email to the signed-in user's own address. */
 export const sendTestEmail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) =>
-    sendTestEmailFor(context.userId, context.claims.email as string | undefined),
+  .inputValidator((d) => z.object({ domainId: z.string().uuid().optional() }).parse(d ?? {}))
+  .handler(async ({ data, context }) =>
+    sendTestEmailFor(context.userId, context.claims.email as string | undefined, data.domainId),
   );
 
 export const createWebhook = createServerFn({ method: "POST" })

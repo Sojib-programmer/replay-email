@@ -63,9 +63,25 @@ function EmailsPage() {
         e.to_addresses.join(" ").toLowerCase().includes(query.toLowerCase()) ||
         e.from_address.toLowerCase().includes(query.toLowerCase())),
   );
+  const { data: verifiedDomains = [] } = useQuery({
+    queryKey: ["verified-domains"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("domains")
+        .select("id, name")
+        .eq("status", "verified")
+        .order("verified_at", { ascending: false, nullsFirst: false })
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+  const [domainId, setDomainId] = useState("");
+  const selectedDomainId = domainId || verifiedDomains[0]?.id || "";
   const queryClient = useQueryClient();
   const testSend = useMutation({
-    mutationFn: () => sendTestEmail(),
+    mutationFn: () =>
+      sendTestEmail({ data: selectedDomainId ? { domainId: selectedDomainId } : {} }),
     onSuccess: (result) => {
       if (!result.ok) return void toast.error(result.error);
       toast.success(`Test email ${result.status} to ${result.to}`);
@@ -84,14 +100,33 @@ function EmailsPage() {
         title="Email activity"
         description="The latest 100 emails accepted by the API. Select a message for detail."
         action={
-          <Button
-            className="min-h-11"
-            disabled={testSend.isPending}
-            onClick={() => testSend.mutate()}
-          >
-            <Send aria-hidden />
-            {testSend.isPending ? "Sending…" : "Send test"}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={selectedDomainId}
+              onChange={(e) => setDomainId(e.target.value)}
+              aria-label="Verified sending domain for test email"
+              disabled={verifiedDomains.length === 0 || testSend.isPending}
+              className="min-h-11 max-w-56 rounded-md border bg-card px-2 text-sm"
+            >
+              {verifiedDomains.length === 0 ? (
+                <option value="">No verified domain</option>
+              ) : (
+                verifiedDomains.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    hello@{d.name}
+                  </option>
+                ))
+              )}
+            </select>
+            <Button
+              className="min-h-11"
+              disabled={testSend.isPending}
+              onClick={() => testSend.mutate()}
+            >
+              <Send aria-hidden />
+              {testSend.isPending ? "Sending…" : "Send test"}
+            </Button>
+          </div>
         }
       />
       {delivery && !delivery.configured ? (

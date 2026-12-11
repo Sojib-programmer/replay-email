@@ -58,17 +58,24 @@ export async function verifyDomainFor(userId: string, id: string) {
   return { verified: true };
 }
 
-/** One test email: hello@<first verified domain> to the signed-in user's own
- *  address. Goes through acceptEmail, so the verified-domain rule and the
- *  200-email trial cap apply exactly as for API sends. */
-export async function sendTestEmailFor(userId: string, email: string | undefined) {
+/** One test email: hello@<chosen verified domain, latest by default> to the
+ *  signed-in user's own address. Goes through acceptEmail, so the
+ *  verified-domain rule and trial cap apply exactly as for API sends. */
+export async function sendTestEmailFor(
+  userId: string,
+  email: string | undefined,
+  domainId?: string,
+) {
   if (!email) return { ok: false as const, error: "Your account has no email address." };
-  const { data: domain, error } = await supabaseAdmin
+  let query = supabaseAdmin
     .from("domains")
     .select("name")
     .eq("user_id", userId)
-    .eq("status", "verified")
-    .order("created_at", { ascending: true })
+    .eq("status", "verified");
+  if (domainId) query = query.eq("id", domainId);
+  const { data: domain, error } = await query
+    .order("verified_at", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
   if (error) return { ok: false as const, error: "Could not check your sending domains." };
