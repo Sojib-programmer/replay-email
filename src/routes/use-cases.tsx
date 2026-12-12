@@ -1,14 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { UseCaseDetails } from "@/components/use-cases";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 
 const d =
-  "Replay use cases: authentication, SaaS onboarding, e-commerce, invoices, notifications, alerts and marketplace email on infrastructure you own.";
+  "Replay use-case studies: OTP and authentication, SaaS activation, e-commerce orders, invoices, product notifications, alerts, marketplace messages and paid inbound forwarding to Gmail — pain, solution and honest proof for each.";
 export const Route = createFileRoute("/use-cases")({
   head: () => ({
-    ...seo("/use-cases", "Use cases — Replay", d),
+    ...seo("/use-cases", "Use-case studies — Replay", d),
     scripts: [
       jsonLd(
         breadcrumbSchema([
@@ -25,10 +25,31 @@ function Page() {
   return (
     <PublicPage wide>
       <PageHero
-        eyebrow="Use cases"
-        title="What will you send with Replay?"
-        lead="Seven common jobs, in plain terms: what the email is, who it is for, and what Replay does — sent from your verified domain with a log and signed webhooks. No delivery guarantee is promised; every message state is visible."
+        eyebrow="Use-case studies"
+        title="The pain points Replay solves, one job at a time"
+        lead="Eight real jobs — OTP, SaaS activation, orders, invoices, notifications, alerts, marketplace messages and forwarding. Each study names the pain moment, how Replay solves it, and the honest proof state. No invented customer results."
       />
+      <section aria-label="How to read the proof labels" className="pb-10">
+        <div className="glass-card rounded-3xl border p-6 leading-relaxed text-muted-foreground">
+          <p>
+            <strong className="text-foreground">How to read the proof labels.</strong>{" "}
+            <strong className="text-foreground">Path proven</strong> means the sending path behind
+            that case has a recorded production delivery — the{" "}
+            <Link
+              to="/case-studies/kyify"
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              Kyify pilot
+            </Link>{" "}
+            from a dedicated subdomain, recorded Delivered.{" "}
+            <strong className="text-foreground">Mechanism proven</strong> means the API, log,
+            webhook and guardrail pieces are live and tested, but that exact job has no volume data
+            yet. <strong className="text-foreground">Paid pilot</strong> means managed onboarding
+            for paid customers, not a self-serve feature. Every study ends with what is <em>not</em>{" "}
+            proven yet.
+          </p>
+        </div>
+      </section>
       <UseCaseDetails />
       <CtaBand />
     </PublicPage>

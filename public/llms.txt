@@ -6,7 +6,7 @@
 - [Home](https://replay.email/): The email API you own.
 - [Product](https://replay.email/product): HTTP API, domains, webhooks, suppressions, email log.
 - [Features](https://replay.email/features): Complete sending stack.
-- [Use cases](https://replay.email/use-cases): Authentication, SaaS onboarding, e-commerce, invoices, notifications, alerts and marketplace email.
+- [Use-case studies](https://replay.email/use-cases): OTP/authentication, SaaS activation, e-commerce orders, invoices, product notifications, alerts, marketplace messages and paid inbound forwarding to Gmail — pain moment, solution and honest proof state (path proven / mechanism proven / paid pilot) per case, no invented customer results.
 - [How it works](https://replay.email/how-it-works): From API call to inbox on your stack.
 - [Self-hosting](https://replay.email/self-hosting): Run Replay and Postal on your server.
 - [Documentation](https://replay.email/docs): API reference and quickstart.

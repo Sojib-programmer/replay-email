@@ -1,8 +1,10 @@
 import {
+  ArrowRight,
   AtSign,
   BellRing,
   Check,
   Clock3,
+  Forward,
   Inbox,
   PackageCheck,
   ReceiptText,
@@ -208,7 +210,7 @@ const SCENES: Record<string, React.ReactNode> = {
     </Shell>
   ),
   "marketplace-messages": (
-    <Shell label="Marketplace email" status="replayable">
+    <Shell label="Marketplace email" status="in message log">
       <Sender from="market@yourapp.com" subject="New offer on your listing" time="now" />
       <div className="mt-3 space-y-2 text-[13px]">
         <p className="uc-row max-w-[85%] rounded-2xl rounded-bl-md bg-[#F1F5F9] px-3 py-2">
@@ -221,7 +223,29 @@ const SCENES: Record<string, React.ReactNode> = {
           Yes. I just sent you an offer.
         </p>
       </div>
-      <p className="mt-2.5 text-xs text-[#6B7280]">Failed sends stay in the log to replay</p>
+      <p className="mt-2.5 text-xs text-[#6B7280]">Failed sends stay in the log, with status</p>
+    </Shell>
+  ),
+  forwarding: (
+    <Shell label="Inbound forwarding" status="paid pilot">
+      <Sender from="support@yourapp.com" subject="Question about my invoice" time="now" />
+      <div className="mt-3 space-y-2 text-[13px]">
+        {["hello@yourapp.com", "support@yourapp.com", "billing@yourapp.com"].map((alias, i) => (
+          <p
+            key={alias}
+            className="uc-row flex items-center gap-2 rounded-xl bg-[#F8FAFC] px-3 py-2"
+            style={{ animationDelay: `${i * 0.4}s` }}
+          >
+            <Forward className="size-4 shrink-0 text-[#635BFF]" />
+            <span className="truncate font-mono text-[12px] font-semibold">{alias}</span>
+            <ArrowRight className="size-3.5 shrink-0 text-[#9CA3AF]" />
+            <span className="truncate text-[#6B7280]">your Gmail</span>
+          </p>
+        ))}
+      </div>
+      <p className="mt-2.5 inline-flex items-center gap-1.5 text-xs text-[#6B7280]">
+        <Check className="size-3.5 text-[#0F766E]" /> Destination verified · aliases, not mailboxes
+      </p>
     </Shell>
   ),
 };

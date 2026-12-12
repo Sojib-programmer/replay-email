@@ -147,7 +147,7 @@ const PROVES = [
 
 const NOT_PROVES = [
   "Inbox placement or deliverability at volume — three emails is the whole dataset.",
-  "Willingness to pay — no checkout or paid-plan state exists yet; paid activation is manual via contact.",
+  "Willingness to pay — no self-serve checkout yet; paid activation is manual via contact (coupon activation exists, payment does not).",
   "Readiness for marketing campaigns — Kyify's GO was transactional pilot only.",
   "Automated customer onboarding — the tx.kyify.com pattern is proven manually, not yet automated.",
 ] as const;
@@ -245,9 +245,9 @@ function Page() {
           <BadgeCheck aria-hidden="true" className="mt-1 size-5 shrink-0 text-primary" />
           <span>
             Pilot message: <span className="font-mono">hello@tx.kyify.com</span>, 11 December 2026
-            17:58 UTC, status <strong className="text-foreground">Sent</strong>. The delivered or
-            bounce event for this message has not been reported yet, so this page does not claim
-            delivery — only the send, exactly as recorded.
+            17:58 UTC, status <strong className="text-foreground">Delivered</strong> — the SNS
+            delivery event was recorded in Email activity. That proves this one message arrived; it
+            is not an inbox-placement or deliverability rate.
           </span>
         </p>
       </section>
