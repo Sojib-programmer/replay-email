@@ -33,8 +33,8 @@ function Page() {
           },
           {
             icon: <Server className="size-5" />,
-            title: "SMTP submission",
-            body: "Credentials-based SMTP sending for tools that cannot call an HTTP API.",
+            title: "SMTP submission (roadmap)",
+            body: "Credentials-based SMTP sending is on the roadmap, not available yet — use the HTTP API today.",
           },
           {
             icon: <KeyRound className="size-5" />,

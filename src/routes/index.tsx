@@ -90,8 +90,8 @@ const FEATURES = [
   },
   {
     icon: <Server className="size-5" />,
-    title: "SMTP submission",
-    body: "Send from existing apps over SMTP credentials, alongside the HTTP API.",
+    title: "SMTP submission (roadmap)",
+    body: "SMTP sending from existing apps is on the roadmap, not available yet — the HTTP API is live today.",
   },
   {
     icon: <Layers className="size-5" />,
@@ -183,10 +183,7 @@ function Index() {
         </div>
       </section>
 
-      <section
-        aria-label="Use cases"
-        className="reveal border-t border-border/60 py-14 sm:py-20"
-      >
+      <section aria-label="Use cases" className="reveal border-t border-border/60 py-14 sm:py-20">
         <h2 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
           Email your product already needs to send
         </h2>
@@ -204,10 +201,7 @@ function Index() {
         </p>
       </section>
 
-      <section
-        id="architecture"
-        className="scroll-mt-24 border-t border-border/60 py-14 sm:py-20"
-      >
+      <section id="architecture" className="scroll-mt-24 border-t border-border/60 py-14 sm:py-20">
         <h2 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
           Technical architecture
         </h2>
@@ -308,7 +302,10 @@ function Index() {
         </p>
       </section>
 
-      <section aria-label="Vision and mission" className="reveal border-t border-border/60 py-14 sm:py-16">
+      <section
+        aria-label="Vision and mission"
+        className="reveal border-t border-border/60 py-14 sm:py-16"
+      >
         <VisionMission />
       </section>
 

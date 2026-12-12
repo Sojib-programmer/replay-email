@@ -14,6 +14,7 @@ export const Route = createFileRoute("/contact")({
         name: "Contact Replay",
         url: "https://replay.email/contact",
         about: ORGANIZATION,
+        email: "hello@replay.email",
       }),
     ],
   }),
@@ -34,12 +35,25 @@ function Page() {
           >
             MarketSync Global
           </a>
-          . Reach the team through MarketSync Global for product, partnership and account questions.
+          . Email{" "}
+          <a
+            href="mailto:hello@replay.email"
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            hello@replay.email
+          </a>{" "}
+          for product, partnership and account questions.
         </p>
         <h2 className="text-xl font-semibold text-foreground">Security reports</h2>
         <p>
-          Report vulnerabilities privately via MarketSync Global with steps to reproduce and
-          affected URLs. See our{" "}
+          Report vulnerabilities privately to{" "}
+          <a
+            href="mailto:hello@replay.email"
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            hello@replay.email
+          </a>{" "}
+          with steps to reproduce and affected URLs. See our{" "}
           <Link to="/security" className="text-primary underline-offset-4 hover:underline">
             security page
           </Link>{" "}
@@ -48,8 +62,14 @@ function Page() {
         </p>
         <h2 className="text-xl font-semibold text-foreground">Privacy and policy</h2>
         <p>
-          For data access, correction or deletion requests, contact MarketSync Global and reference
-          your Replay account email. Our{" "}
+          For data access, correction or deletion requests, email{" "}
+          <a
+            href="mailto:hello@replay.email"
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            hello@replay.email
+          </a>{" "}
+          and reference your Replay account email. Our{" "}
           <Link to="/privacy" className="text-primary underline-offset-4 hover:underline">
             privacy policy
           </Link>{" "}
@@ -58,9 +78,16 @@ function Page() {
         <h2 className="text-xl font-semibold text-foreground">Buying a managed plan</h2>
         <p>
           There is no self-serve checkout yet. Start the free trial (200 recipients, no card), then
-          contact MarketSync Global naming your Replay account email and the plan (Starter $19,
-          Growth $49, or Business) — we confirm price, taxes and activation in writing before any
-          payment. The trial cap applies until a paid plan is active.
+          email{" "}
+          <a
+            href="mailto:hello@replay.email"
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            hello@replay.email
+          </a>{" "}
+          naming your Replay account email and the plan (Starter $19, Growth $49, or Business) — we
+          confirm price, taxes and activation in writing before any payment. The trial cap applies
+          until a paid plan is active.
         </p>
         <h2 className="text-xl font-semibold text-foreground">DPA and legal</h2>
         <p>
@@ -76,8 +103,14 @@ function Page() {
           <Link to="/data-retention" className="text-primary underline-offset-4 hover:underline">
             data retention
           </Link>{" "}
-          pages. A signed DPA is arranged through MarketSync Global; there is no self-serve DPA
-          signing yet.
+          pages. A signed DPA is arranged via{" "}
+          <a
+            href="mailto:hello@replay.email"
+            className="font-medium text-foreground underline-offset-4 hover:underline"
+          >
+            hello@replay.email
+          </a>
+          ; there is no self-serve DPA signing yet.
         </p>
         <h2 className="text-xl font-semibold text-foreground">Product help</h2>
         <p>

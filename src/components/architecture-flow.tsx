@@ -75,9 +75,10 @@ const MODES: Mode[] = [
   },
   {
     id: "smtp",
-    label: "SMTP",
+    label: "SMTP (roadmap)",
     icon: <Send />,
-    tagline: "Point any mail library at Replay SMTP. Same queue, same log, same control.",
+    tagline:
+      "Roadmap: point any mail library at Replay SMTP. Not available yet — use the HTTP API today.",
     loopLabel: "delivery status back to your systems",
     steps: [
       {
@@ -85,14 +86,14 @@ const MODES: Mode[] = [
         label: "Your App",
         icon: <MailPlus />,
         detail:
-          "Existing code keeps speaking SMTP — change host, port and credentials, keep your templates and sending logic untouched.",
+          "Roadmap: existing code keeps speaking SMTP — change host, port and credentials. Not available yet.",
       },
       {
         id: "smtp",
-        label: "SMTP Submission",
+        label: "SMTP Submission (roadmap)",
         icon: <KeyRound />,
         detail:
-          "Replay authenticates the SMTP credentials over TLS and checks the sender domain is verified before accepting the message.",
+          "Roadmap: Replay will authenticate SMTP credentials over TLS and check the sender domain is verified.",
       },
       {
         id: "queue",

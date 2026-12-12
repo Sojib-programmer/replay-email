@@ -39,7 +39,10 @@ function Page() {
               ))}
             </ul>
             <Button asChild className="mt-6 w-full">
-              <Link to="/auth" search={{ mode: "signup" }}>
+              <Link
+                to="/auth"
+                search={{ mode: "signup", ...("plan" in p ? { plan: p.plan } : {}) }}
+              >
                 {p.cta}
               </Link>
             </Button>
@@ -77,8 +80,8 @@ function Page() {
         <div className="glass-card rounded-xl border p-6">
           <h2 className="font-semibold text-foreground">Inbound forwarding to Gmail (paid)</h2>
           <p className="mt-2">
-            Paid Starter includes 5 forwarding aliases and Growth 25 — hello@, support@, billing@
-            on your domain, delivered to the Gmail inbox you already read, without extra Google
+            Paid Starter includes 5 forwarding aliases and Growth 25 — hello@, support@, billing@ on
+            your domain, delivered to the Gmail inbox you already read, without extra Google
             Workspace seats. Aliases, not mailboxes: no inbox or storage in Replay. Forwarding is
             paid-only (not on the free trial), set up through managed onboarding after your plan is
             activated in writing, and every destination Gmail must click a verification link first.
@@ -91,8 +94,8 @@ function Page() {
           <h2 className="font-semibold text-foreground">Connect with your AI agent</h2>
           <p className="mt-2">
             Every plan can use the Replay MCP server (send_email, list_emails, get_email) with the
-            same API key and verified-domain rule as the HTTP API. Copy the ready-made prompt on
-            the developers page into Claude, Cursor or ChatGPT and let your agent connect, send one
+            same API key and verified-domain rule as the HTTP API. Copy the ready-made prompt on the
+            developers page into Claude, Cursor or ChatGPT and let your agent connect, send one
             test, and compare Replay with your current provider before you switch.
           </p>
         </div>

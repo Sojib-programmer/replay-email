@@ -13,17 +13,26 @@ import { tablistKeyDown } from "@/lib/tablist-keys";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): { mode?: "signup" } =>
-    search["mode"] === "signup" ? { mode: "signup" } : {},
-  head: () => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { mode?: "signup"; plan?: "starter" | "growth" } => ({
+    ...(search["mode"] === "signup" ? { mode: "signup" as const } : {}),
+    ...(search["plan"] === "starter" || search["plan"] === "growth"
+      ? { plan: search["plan"] }
+      : {}),
+  }),
+  head: ({ match }) => ({
     meta: [
-      { title: "Sign in — Replay" },
+      { title: match.search.mode === "signup" ? "Create account — Replay" : "Sign in — Replay" },
       { name: "robots", content: "noindex" },
       {
         name: "description",
         content: "Sign in to Replay to manage API keys, domains, webhooks and your email log.",
       },
-      { property: "og:title", content: "Sign in — Replay" },
+      {
+        property: "og:title",
+        content: match.search.mode === "signup" ? "Create account — Replay" : "Sign in — Replay",
+      },
       {
         property: "og:description",
         content: "Sign in to Replay to manage API keys, domains, webhooks and your email log.",
@@ -92,7 +101,7 @@ function CountrySelect({
 }: {
   value: Country | null;
   onChange: (country: Country) => void;
-  error?: string;
+  error?: string | undefined;
 }) {
   const countries = useMemo(allCountries, []);
   const [query, setQuery] = useState("");
@@ -112,7 +121,7 @@ function CountrySelect({
           aria-expanded={open}
           aria-controls="auth-country-list"
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? "auth-error" : undefined}
+          aria-describedby={error ? "auth-country-error" : undefined}
           autoComplete="country-name"
           placeholder="Search your country"
           className="pr-9 pl-9"
@@ -145,7 +154,7 @@ function CountrySelect({
           id="auth-country-list"
           role="listbox"
           aria-label="Countries"
-          className="glass-panel absolute top-full right-0 left-0 z-20 mt-1 max-h-56 overflow-auto rounded-xl border p-1 shadow-xl"
+          className="absolute bg-card top-full right-0 left-0 z-20 mt-1 max-h-56 overflow-auto rounded-xl border p-1 shadow-xl"
         >
           {results.length ? (
             results.map((c) => (
@@ -168,6 +177,11 @@ function CountrySelect({
             <li className="px-3 py-2 text-sm text-muted-foreground">No country matches.</li>
           )}
         </ul>
+      ) : null}
+      {error ? (
+        <p id="auth-country-error" role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
       ) : null}
     </div>
   );
@@ -252,13 +266,18 @@ function WaitlistPopup({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { mode: initialMode } = Route.useSearch();
+  const { mode: initialMode, plan } = Route.useSearch();
   const [mode, setMode] = useState<"signin" | "signup">(
     initialMode === "signup" ? "signup" : "signin",
   );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [formError, setFormError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<{
+    email?: string;
+    password?: string;
+    country?: string;
+  }>({});
   const [busy, setBusy] = useState<Provider | "email" | null>(null);
   const [country, setCountry] = useState<Country | null>(null);
   const [waitlist, setWaitlist] = useState<{ country: Country; needsConfirmation: boolean } | null>(
@@ -297,10 +316,12 @@ function AuthPage() {
   async function submitEmail(event: React.FormEvent) {
     event.preventDefault();
     setFormError("");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-      return setFormError("Enter a valid email address.");
-    if (password.length < 8) return setFormError("Password must be at least 8 characters.");
-    if (mode === "signup" && !country) return setFormError("Select your country.");
+    const errors: typeof fieldErrors = {};
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Enter a valid email address.";
+    if (password.length < 8) errors.password = "Password must be at least 8 characters.";
+    if (mode === "signup" && !country) errors.country = "Select your country.";
+    setFieldErrors(errors);
+    if (Object.keys(errors).length) return;
     setBusy("email");
     const { data, error } =
       mode === "signup"
@@ -312,6 +333,7 @@ function AuthPage() {
                 country: country?.code,
                 country_name: country?.name,
                 waitlist: true,
+                ...(plan ? { selected_plan: plan } : {}),
               },
             },
           })
@@ -340,6 +362,13 @@ function AuthPage() {
         <p className="mt-1 text-sm text-muted-foreground">
           Your email. Your infrastructure. Your control.
         </p>
+        {plan ? (
+          <p className="mt-3 rounded-lg border bg-muted px-3 py-2 text-sm">
+            Selected plan:{" "}
+            <strong>{plan === "starter" ? "Starter $19/month" : "Growth $49/month"}</strong> — start
+            free, we confirm activation by email before any payment.
+          </p>
+        ) : null}
         <div
           role="tablist"
           aria-label="Authentication"
@@ -352,7 +381,19 @@ function AuthPage() {
               role="tab"
               aria-selected={mode === m}
               tabIndex={mode === m ? 0 : -1}
-              onClick={() => setMode(m)}
+              onClick={() => {
+                setMode(m);
+                setFieldErrors({});
+                setFormError("");
+                void navigate({
+                  to: "/auth",
+                  search: {
+                    ...(m === "signup" ? { mode: "signup" as const } : {}),
+                    ...(plan ? { plan } : {}),
+                  },
+                  replace: true,
+                });
+              }}
               className={
                 mode === m
                   ? "min-h-11 rounded-md bg-card px-3 py-2 text-sm font-medium shadow-sm"
@@ -372,10 +413,15 @@ function AuthPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              aria-invalid={formError ? true : undefined}
-              aria-describedby={formError ? "auth-error" : undefined}
+              aria-invalid={fieldErrors.email ? true : undefined}
+              aria-describedby={fieldErrors.email ? "auth-email-error" : undefined}
               required
             />
+            {fieldErrors.email ? (
+              <p id="auth-email-error" role="alert" className="text-sm text-destructive">
+                {fieldErrors.email}
+              </p>
+            ) : null}
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="auth-password">Password</Label>
@@ -385,13 +431,18 @@ function AuthPage() {
               autoComplete={mode === "signup" ? "new-password" : "current-password"}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              aria-invalid={formError ? true : undefined}
-              aria-describedby={formError ? "auth-error" : undefined}
+              aria-invalid={fieldErrors.password ? true : undefined}
+              aria-describedby={fieldErrors.password ? "auth-password-error" : undefined}
               required
             />
+            {fieldErrors.password ? (
+              <p id="auth-password-error" role="alert" className="text-sm text-destructive">
+                {fieldErrors.password}
+              </p>
+            ) : null}
           </div>
           {mode === "signup" ? (
-            <CountrySelect value={country} onChange={setCountry} error={formError} />
+            <CountrySelect value={country} onChange={setCountry} error={fieldErrors.country} />
           ) : null}
           {formError ? (
             <p id="auth-error" role="alert" className="text-sm text-destructive">
@@ -406,6 +457,27 @@ function AuthPage() {
           >
             {busy === "email" ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
           </Button>
+          {mode === "signin" ? (
+            <button
+              type="button"
+              className="min-h-11 text-sm text-primary underline-offset-4 hover:underline"
+              onClick={() =>
+                void (async () => {
+                  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    setFieldErrors({ email: "Enter your email first, then request a reset link." });
+                    return;
+                  }
+                  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                    redirectTo: `${window.location.origin}/auth`,
+                  });
+                  if (error) toast.error(error.message);
+                  else toast.success("Password reset link sent — check your inbox.");
+                })()
+              }
+            >
+              Forgot password?
+            </button>
+          ) : null}
         </form>
         <p className="mt-5 text-center text-xs text-muted-foreground">or continue with</p>
         <div className="mt-3 grid gap-3">

@@ -32,8 +32,8 @@ function Page() {
           },
           {
             icon: <Server className="size-5" />,
-            title: "SMTP",
-            body: "SMTP submission for existing applications and frameworks.",
+            title: "SMTP (roadmap)",
+            body: "SMTP submission for existing applications is on the roadmap, not available yet.",
           },
           {
             icon: <KeyRound className="size-5" />,
