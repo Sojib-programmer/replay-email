@@ -11,11 +11,11 @@ import {
   recipientCount,
   suppressedRecipients,
   senderDomain,
-  signWebhook,
   verificationRecord,
   type SendEmailInput,
 } from "./email-api";
 import { deliverEmail } from "./delivery.server";
+import { dispatchWebhooks } from "./webhook.server";
 import type { SesEvent } from "./ses.server";
 
 export type ApiCaller = { userId: string; keyId: string | null };
@@ -333,44 +333,6 @@ export async function applySesEvent(
   }
 
   return { matched: true, suppressed };
-}
-
-async function dispatchWebhooks(userId: string, type: string, data: Record<string, unknown>) {
-  const { data: hooks } = await supabaseAdmin
-    .from("webhooks")
-    .select("id, url, secret")
-    .eq("user_id", userId)
-    .contains("events", [type]);
-  if (!hooks?.length) return;
-
-  const timestamp = Math.floor(Date.now() / 1000);
-  const body = JSON.stringify({ type, created_at: new Date().toISOString(), data });
-
-  await Promise.allSettled(
-    hooks.map(async (hook) => {
-      let status = 0; // 0 = endpoint unreachable
-      try {
-        const response = await fetch(hook.url, {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            "replay-timestamp": String(timestamp),
-            "replay-signature": await signWebhook(hook.secret, timestamp, body),
-          },
-          body,
-          redirect: "manual",
-          signal: AbortSignal.timeout(5000),
-        });
-        status = response.status;
-      } catch (error) {
-        console.error(`Webhook ${hook.id} delivery failed`, error);
-      }
-      await supabaseAdmin
-        .from("webhooks")
-        .update({ last_delivery_status: status, last_delivery_at: new Date().toISOString() })
-        .eq("id", hook.id);
-    }),
-  );
 }
 
 /** Looks up the TXT record over DNS-over-HTTPS and checks it carries the account's token. */
