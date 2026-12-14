@@ -1,7 +1,24 @@
 import { z } from "zod";
 
 /** Paid-plan state + coupon rules. Pure functions only; I/O in plan.server.ts.
- *  Tables ship via docs/plan-coupon-migration.sql (proposal, not applied). */
+ *  Tables ship via docs/plan-coupon-migration.sql (idempotent; apply via
+ *  Lovable, then verify rows exist — 14 Dec 2026 live check: tables missing,
+ *  which is why billing said "not available"). */
+
+/** Why a coupon DB call failed, for server logs (never shown raw to users).
+ *  PostgREST PGRST205 / PG 42P01 = table missing (migration not applied);
+ *  42501 = grant/RLS permission; anything else stays unknown. */
+export function classifyCouponDbError(
+  error: { code?: string; message?: string } | null | undefined,
+): "migration_missing" | "permission" | "unknown" {
+  if (!error) return "unknown";
+  const code = error.code ?? "";
+  const message = (error.message ?? "").toLowerCase();
+  if (code === "PGRST205" || code === "42P01" || message.includes("could not find the table"))
+    return "migration_missing";
+  if (code === "42501" || message.includes("permission denied")) return "permission";
+  return "unknown";
+}
 
 export const PLANS = {
   trial: { monthlyQuota: 200, label: "Free trial" },

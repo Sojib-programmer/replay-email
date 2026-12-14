@@ -2,6 +2,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import { hashApiKey } from "./email-api";
 import {
+  classifyCouponDbError,
   evaluateRedemption,
   isPaidActive,
   type AccountPlan,
@@ -9,10 +10,17 @@ import {
   type PlanId,
 } from "./plan";
 
-/* account_plans / coupons / coupon_redemptions ship via
- * docs/plan-coupon-migration.sql — NOT applied yet, no deploy before it.
- * Until then every lookup errors and callers fall back to trial behaviour,
- * so this code is safe to land ahead of the migration. */
+/* account_plans / coupons / coupon_redemptions ship via the idempotent
+ * docs/plan-coupon-migration.sql — apply via Lovable and verify the tables
+ * exist before expecting redemption to work. 14 Dec 2026: live query proved
+ * all three tables missing, so every redeem hit the fallback below while
+ * plan lookups silently fell back to trial. Errors are now logged with a
+ * classification so a missing migration is visible in server logs. */
+function logCouponDbError(where: string, error: { code?: string; message: string }) {
+  console.error(
+    `[coupon] ${where} failed: ${classifyCouponDbError(error)} (${error.code ?? "no-code"}: ${error.message})`,
+  );
+}
 type Row = Record<string, unknown> & {
   id?: unknown;
   plan?: unknown;
@@ -76,7 +84,10 @@ export async function getAccountPlan(userId: string): Promise<AccountPlan | null
     .select("plan, status, current_period_end")
     .eq("user_id", userId)
     .maybeSingle();
-  if (error) return null;
+  if (error) {
+    logCouponDbError("getAccountPlan", error);
+    return null;
+  }
   return toPlan(data);
 }
 
@@ -93,7 +104,10 @@ export async function redeemCouponFor(userId: string, code: string) {
     )
     .eq("code_hash", codeHash)
     .maybeSingle();
-  if (couponError) return { ok: false as const, error: "Coupon redemption is not available yet." };
+  if (couponError) {
+    logCouponDbError("redeemCouponFor/coupons", couponError);
+    return { ok: false as const, error: "Coupon redemption is not available yet." };
+  }
   const coupon: Coupon | null = c
     ? {
         plan: c.plan as Coupon["plan"],
@@ -120,6 +134,13 @@ export async function redeemCouponFor(userId: string, code: string) {
       : Promise.resolve({ data: [] as Row[], error: null }),
     getAccountPlan(userId),
   ]);
+  // Fail closed: a missing coupon_redemptions table must not read as
+  // "never redeemed" and then fail confusingly at insert time.
+  const lookupError = byAccount.error ?? byDomain.error;
+  if (lookupError) {
+    logCouponDbError("redeemCouponFor/redemptions", lookupError);
+    return { ok: false as const, error: "Coupon redemption is not available yet." };
+  }
 
   const verdict = evaluateRedemption(coupon, {
     accountAlreadyRedeemed: Boolean(byAccount.data?.length),

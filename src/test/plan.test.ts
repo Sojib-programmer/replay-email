@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  classifyCouponDbError,
   couponCodeSchema,
   evaluateRedemption,
   isPaidActive,
@@ -92,6 +93,23 @@ describe("coupon redemption", () => {
         now,
       ),
     ).toMatchObject({ name: "already_paid" });
+  });
+  it("classifies DB errors so a missing migration is diagnosable", () => {
+    // Live 14 Dec 2026 failure mode: coupons table did not exist.
+    expect(
+      classifyCouponDbError({
+        code: "PGRST205",
+        message: "Could not find the table 'public.coupons' in the schema cache",
+      }),
+    ).toBe("migration_missing");
+    expect(classifyCouponDbError({ code: "42P01", message: "relation does not exist" })).toBe(
+      "migration_missing",
+    );
+    expect(classifyCouponDbError({ code: "42501", message: "permission denied" })).toBe(
+      "permission",
+    );
+    expect(classifyCouponDbError({ message: "network" })).toBe("unknown");
+    expect(classifyCouponDbError(null)).toBe("unknown");
   });
   it("code schema normalizes case/space and rejects junk", () => {
     expect(couponCodeSchema.parse("  EWSRDTFYG ")).toBe("ewsrdtfyg");
