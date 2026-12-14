@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_plans: {
+        Row: {
+          coupon_id: string | null
+          created_at: string
+          current_period_end: string | null
+          plan: string
+          source: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          coupon_id?: string | null
+          created_at?: string
+          current_period_end?: string | null
+          plan: string
+          source: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          coupon_id?: string | null
+          created_at?: string
+          current_period_end?: string | null
+          plan?: string
+          source?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_plans_coupon_fk"
+            columns: ["coupon_id"]
+            isOneToOne: false
+            referencedRelation: "coupons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       api_keys: {
         Row: {
           created_at: string
@@ -42,6 +84,79 @@ export type Database = {
           last_used_at?: string | null
           name?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      coupon_redemptions: {
+        Row: {
+          coupon_id: string
+          domain: string
+          id: string
+          redeemed_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          coupon_id: string
+          domain: string
+          id?: string
+          redeemed_at?: string
+          user_id: string
+        }
+        Update: {
+          coupon_id?: string
+          domain?: string
+          id?: string
+          redeemed_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coupon_redemptions_coupon_id_fkey"
+            columns: ["coupon_id"]
+            isOneToOne: false
+            referencedRelation: "coupons"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coupons: {
+        Row: {
+          active: boolean
+          code_hash: string
+          created_at: string
+          duration_days: number
+          expires_at: string | null
+          id: string
+          max_redemptions: number | null
+          percent_off: number
+          plan: string
+          redeemed_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code_hash: string
+          created_at?: string
+          duration_days?: number
+          expires_at?: string | null
+          id?: string
+          max_redemptions?: number | null
+          percent_off: number
+          plan: string
+          redeemed_count?: number
+        }
+        Update: {
+          active?: boolean
+          code_hash?: string
+          created_at?: string
+          duration_days?: number
+          expires_at?: string | null
+          id?: string
+          max_redemptions?: number | null
+          percent_off?: number
+          plan?: string
+          redeemed_count?: number
         }
         Relationships: []
       }

@@ -50,7 +50,12 @@ import { Route as AuthenticatedTemplatesRouteImport } from './routes/_authentica
 import { Route as AuthenticatedWebhooksRouteImport } from './routes/_authenticated/webhooks'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as CaseStudiesIndexRouteImport } from './routes/case-studies.index'
+import { Route as CaseStudiesAffilayerRouteImport } from './routes/case-studies.affilayer'
+import { Route as CaseStudiesCyberRouteImport } from './routes/case-studies.cyber'
 import { Route as CaseStudiesKyifyRouteImport } from './routes/case-studies.kyify'
+import { Route as CaseStudiesMarketplacesRouteImport } from './routes/case-studies.marketplaces'
+import { Route as CaseStudiesResaleRouteImport } from './routes/case-studies.resale'
 import { Route as GuidesEmailAuthenticationRouteImport } from './routes/guides/email-authentication'
 import { Route as GuidesEmailDeliverabilityRouteImport } from './routes/guides/email-deliverability'
 import { Route as GuidesSelfHostedEmailRouteImport } from './routes/guides/self-hosted-email'
@@ -267,9 +272,34 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CaseStudiesIndexRoute = CaseStudiesIndexRouteImport.update({
+  id: '/case-studies/',
+  path: '/case-studies/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaseStudiesAffilayerRoute = CaseStudiesAffilayerRouteImport.update({
+  id: '/case-studies/affilayer',
+  path: '/case-studies/affilayer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaseStudiesCyberRoute = CaseStudiesCyberRouteImport.update({
+  id: '/case-studies/cyber',
+  path: '/case-studies/cyber',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CaseStudiesKyifyRoute = CaseStudiesKyifyRouteImport.update({
   id: '/case-studies/kyify',
   path: '/case-studies/kyify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaseStudiesMarketplacesRoute = CaseStudiesMarketplacesRouteImport.update({
+  id: '/case-studies/marketplaces',
+  path: '/case-studies/marketplaces',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaseStudiesResaleRoute = CaseStudiesResaleRouteImport.update({
+  id: '/case-studies/resale',
+  path: '/case-studies/resale',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GuidesEmailAuthenticationRoute =
@@ -367,12 +397,17 @@ export interface FileRoutesByFullPath {
   '/templates': typeof AuthenticatedTemplatesRoute
   '/webhooks': typeof AuthenticatedWebhooksRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/case-studies/affilayer': typeof CaseStudiesAffilayerRoute
+  '/case-studies/cyber': typeof CaseStudiesCyberRoute
   '/case-studies/kyify': typeof CaseStudiesKyifyRoute
+  '/case-studies/marketplaces': typeof CaseStudiesMarketplacesRoute
+  '/case-studies/resale': typeof CaseStudiesResaleRoute
   '/guides/email-authentication': typeof GuidesEmailAuthenticationRoute
   '/guides/email-deliverability': typeof GuidesEmailDeliverabilityRoute
   '/guides/self-hosted-email': typeof GuidesSelfHostedEmailRoute
   '/guides/transactional-email-api': typeof GuidesTransactionalEmailApiRoute
   '/blog/': typeof BlogIndexRoute
+  '/case-studies/': typeof CaseStudiesIndexRoute
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/api/public/ses-events': typeof ApiPublicSesEventsRoute
@@ -420,12 +455,17 @@ export interface FileRoutesByTo {
   '/templates': typeof AuthenticatedTemplatesRoute
   '/webhooks': typeof AuthenticatedWebhooksRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/case-studies/affilayer': typeof CaseStudiesAffilayerRoute
+  '/case-studies/cyber': typeof CaseStudiesCyberRoute
   '/case-studies/kyify': typeof CaseStudiesKyifyRoute
+  '/case-studies/marketplaces': typeof CaseStudiesMarketplacesRoute
+  '/case-studies/resale': typeof CaseStudiesResaleRoute
   '/guides/email-authentication': typeof GuidesEmailAuthenticationRoute
   '/guides/email-deliverability': typeof GuidesEmailDeliverabilityRoute
   '/guides/self-hosted-email': typeof GuidesSelfHostedEmailRoute
   '/guides/transactional-email-api': typeof GuidesTransactionalEmailApiRoute
   '/blog': typeof BlogIndexRoute
+  '/case-studies': typeof CaseStudiesIndexRoute
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/api/public/ses-events': typeof ApiPublicSesEventsRoute
@@ -475,12 +515,17 @@ export interface FileRoutesById {
   '/_authenticated/templates': typeof AuthenticatedTemplatesRoute
   '/_authenticated/webhooks': typeof AuthenticatedWebhooksRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/case-studies/affilayer': typeof CaseStudiesAffilayerRoute
+  '/case-studies/cyber': typeof CaseStudiesCyberRoute
   '/case-studies/kyify': typeof CaseStudiesKyifyRoute
+  '/case-studies/marketplaces': typeof CaseStudiesMarketplacesRoute
+  '/case-studies/resale': typeof CaseStudiesResaleRoute
   '/guides/email-authentication': typeof GuidesEmailAuthenticationRoute
   '/guides/email-deliverability': typeof GuidesEmailDeliverabilityRoute
   '/guides/self-hosted-email': typeof GuidesSelfHostedEmailRoute
   '/guides/transactional-email-api': typeof GuidesTransactionalEmailApiRoute
   '/blog/': typeof BlogIndexRoute
+  '/case-studies/': typeof CaseStudiesIndexRoute
   '/_authenticated/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/api/public/ses-events': typeof ApiPublicSesEventsRoute
@@ -530,12 +575,17 @@ export interface FileRouteTypes {
     | '/templates'
     | '/webhooks'
     | '/blog/$slug'
+    | '/case-studies/affilayer'
+    | '/case-studies/cyber'
     | '/case-studies/kyify'
+    | '/case-studies/marketplaces'
+    | '/case-studies/resale'
     | '/guides/email-authentication'
     | '/guides/email-deliverability'
     | '/guides/self-hosted-email'
     | '/guides/transactional-email-api'
     | '/blog/'
+    | '/case-studies/'
     | '/emails/$id'
     | '/api/public/mcp'
     | '/api/public/ses-events'
@@ -583,12 +633,17 @@ export interface FileRouteTypes {
     | '/templates'
     | '/webhooks'
     | '/blog/$slug'
+    | '/case-studies/affilayer'
+    | '/case-studies/cyber'
     | '/case-studies/kyify'
+    | '/case-studies/marketplaces'
+    | '/case-studies/resale'
     | '/guides/email-authentication'
     | '/guides/email-deliverability'
     | '/guides/self-hosted-email'
     | '/guides/transactional-email-api'
     | '/blog'
+    | '/case-studies'
     | '/emails/$id'
     | '/api/public/mcp'
     | '/api/public/ses-events'
@@ -637,12 +692,17 @@ export interface FileRouteTypes {
     | '/_authenticated/templates'
     | '/_authenticated/webhooks'
     | '/blog/$slug'
+    | '/case-studies/affilayer'
+    | '/case-studies/cyber'
     | '/case-studies/kyify'
+    | '/case-studies/marketplaces'
+    | '/case-studies/resale'
     | '/guides/email-authentication'
     | '/guides/email-deliverability'
     | '/guides/self-hosted-email'
     | '/guides/transactional-email-api'
     | '/blog/'
+    | '/case-studies/'
     | '/_authenticated/emails/$id'
     | '/api/public/mcp'
     | '/api/public/ses-events'
@@ -683,12 +743,17 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   UseCasesRoute: typeof UseCasesRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  CaseStudiesAffilayerRoute: typeof CaseStudiesAffilayerRoute
+  CaseStudiesCyberRoute: typeof CaseStudiesCyberRoute
   CaseStudiesKyifyRoute: typeof CaseStudiesKyifyRoute
+  CaseStudiesMarketplacesRoute: typeof CaseStudiesMarketplacesRoute
+  CaseStudiesResaleRoute: typeof CaseStudiesResaleRoute
   GuidesEmailAuthenticationRoute: typeof GuidesEmailAuthenticationRoute
   GuidesEmailDeliverabilityRoute: typeof GuidesEmailDeliverabilityRoute
   GuidesSelfHostedEmailRoute: typeof GuidesSelfHostedEmailRoute
   GuidesTransactionalEmailApiRoute: typeof GuidesTransactionalEmailApiRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  CaseStudiesIndexRoute: typeof CaseStudiesIndexRoute
   ApiPublicMcpRoute: typeof ApiPublicMcpRoute
   ApiPublicSesEventsRoute: typeof ApiPublicSesEventsRoute
   ApiPublicEmailsIdRoute: typeof ApiPublicEmailsIdRoute
@@ -984,11 +1049,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/case-studies/': {
+      id: '/case-studies/'
+      path: '/case-studies'
+      fullPath: '/case-studies/'
+      preLoaderRoute: typeof CaseStudiesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/case-studies/affilayer': {
+      id: '/case-studies/affilayer'
+      path: '/case-studies/affilayer'
+      fullPath: '/case-studies/affilayer'
+      preLoaderRoute: typeof CaseStudiesAffilayerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/case-studies/cyber': {
+      id: '/case-studies/cyber'
+      path: '/case-studies/cyber'
+      fullPath: '/case-studies/cyber'
+      preLoaderRoute: typeof CaseStudiesCyberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/case-studies/kyify': {
       id: '/case-studies/kyify'
       path: '/case-studies/kyify'
       fullPath: '/case-studies/kyify'
       preLoaderRoute: typeof CaseStudiesKyifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/case-studies/marketplaces': {
+      id: '/case-studies/marketplaces'
+      path: '/case-studies/marketplaces'
+      fullPath: '/case-studies/marketplaces'
+      preLoaderRoute: typeof CaseStudiesMarketplacesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/case-studies/resale': {
+      id: '/case-studies/resale'
+      path: '/case-studies/resale'
+      fullPath: '/case-studies/resale'
+      preLoaderRoute: typeof CaseStudiesResaleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/guides/email-authentication': {
@@ -1127,12 +1227,17 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   UseCasesRoute: UseCasesRoute,
   BlogSlugRoute: BlogSlugRoute,
+  CaseStudiesAffilayerRoute: CaseStudiesAffilayerRoute,
+  CaseStudiesCyberRoute: CaseStudiesCyberRoute,
   CaseStudiesKyifyRoute: CaseStudiesKyifyRoute,
+  CaseStudiesMarketplacesRoute: CaseStudiesMarketplacesRoute,
+  CaseStudiesResaleRoute: CaseStudiesResaleRoute,
   GuidesEmailAuthenticationRoute: GuidesEmailAuthenticationRoute,
   GuidesEmailDeliverabilityRoute: GuidesEmailDeliverabilityRoute,
   GuidesSelfHostedEmailRoute: GuidesSelfHostedEmailRoute,
   GuidesTransactionalEmailApiRoute: GuidesTransactionalEmailApiRoute,
   BlogIndexRoute: BlogIndexRoute,
+  CaseStudiesIndexRoute: CaseStudiesIndexRoute,
   ApiPublicMcpRoute: ApiPublicMcpRoute,
   ApiPublicSesEventsRoute: ApiPublicSesEventsRoute,
   ApiPublicEmailsIdRoute: ApiPublicEmailsIdRoute,

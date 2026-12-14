@@ -41,7 +41,12 @@ function Page() {
             <Button asChild className="mt-6 w-full">
               <Link
                 to="/auth"
-                search={{ mode: "signup", ...("plan" in p ? { plan: p.plan } : {}) }}
+                search={{
+                  mode: "signup",
+                  ...("plan" in p && (p.plan === "starter" || p.plan === "growth")
+                    ? { plan: p.plan }
+                    : {}),
+                }}
               >
                 {p.cta}
               </Link>
