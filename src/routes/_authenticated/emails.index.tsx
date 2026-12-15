@@ -131,40 +131,6 @@ function EmailsPage() {
     composeSend.mutate();
   }
 
-  const [composeOpen, setComposeOpen] = useState(false);
-  const [compose, setCompose] = useState({ to: "", subject: "", text: "" });
-  const [composeError, setComposeError] = useState("");
-  const composeSend = useMutation({
-    mutationFn: () =>
-      sendComposeEmail({
-        data: {
-          ...(selectedDomainId ? { domainId: selectedDomainId } : {}),
-          to: compose.to,
-          subject: compose.subject,
-          text: compose.text,
-        },
-      }),
-    onSuccess: (result) => {
-      if (!result.ok) return void setComposeError(result.error);
-      toast.success(`Email ${result.status} to ${result.to.join(", ")}`);
-      setCompose({ to: "", subject: "", text: "" });
-      setComposeError("");
-      setComposeOpen(false);
-      void queryClient.invalidateQueries({ queryKey: ["emails"] });
-    },
-    onError: () => setComposeError("Could not send the email. Try again."),
-  });
-  function submitCompose() {
-    const parsed = composeEmailSchema.safeParse({
-      ...(selectedDomainId ? { domainId: selectedDomainId } : {}),
-      ...compose,
-    });
-    if (!parsed.success)
-      return void setComposeError(parsed.error.issues[0]?.message ?? "Check the form");
-    setComposeError("");
-    composeSend.mutate();
-  }
-
   return (
     <>
       <PageHeader
