@@ -1,13 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { formatDistanceToNow } from "date-fns";
-import { Send } from "lucide-react";
+import { PenLine, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Sheet,
   SheetContent,
@@ -24,7 +27,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
-import { deliveryStatus, sendTestEmail } from "@/lib/dashboard.functions";
+import { deliveryStatus, sendComposeEmail, sendTestEmail } from "@/lib/dashboard.functions";
+import { composeEmailSchema } from "@/lib/email-api";
 
 export const Route = createFileRoute("/_authenticated/emails/")({
   head: () => ({
@@ -93,6 +97,39 @@ function EmailsPage() {
     queryKey: ["delivery-status"],
     queryFn: () => deliveryStatus(),
   });
+  const [composeOpen, setComposeOpen] = useState(false);
+  const [compose, setCompose] = useState({ to: "", subject: "", text: "" });
+  const [composeError, setComposeError] = useState("");
+  const composeSend = useMutation({
+    mutationFn: () =>
+      sendComposeEmail({
+        data: {
+          ...(selectedDomainId ? { domainId: selectedDomainId } : {}),
+          to: compose.to,
+          subject: compose.subject,
+          text: compose.text,
+        },
+      }),
+    onSuccess: (result) => {
+      if (!result.ok) return void setComposeError(result.error);
+      toast.success(`Email ${result.status} to ${result.to.join(", ")}`);
+      setCompose({ to: "", subject: "", text: "" });
+      setComposeError("");
+      setComposeOpen(false);
+      void queryClient.invalidateQueries({ queryKey: ["emails"] });
+    },
+    onError: () => setComposeError("Could not send the email. Try again."),
+  });
+  function submitCompose() {
+    const parsed = composeEmailSchema.safeParse({
+      ...(selectedDomainId ? { domainId: selectedDomainId } : {}),
+      ...compose,
+    });
+    if (!parsed.success)
+      return void setComposeError(parsed.error.issues[0]?.message ?? "Check the form");
+    setComposeError("");
+    composeSend.mutate();
+  }
 
   return (
     <>
@@ -125,6 +162,10 @@ function EmailsPage() {
             >
               <Send aria-hidden />
               {testSend.isPending ? "Sending…" : "Send test"}
+            </Button>
+            <Button className="min-h-11" variant="secondary" onClick={() => setComposeOpen(true)}>
+              <PenLine aria-hidden />
+              Compose
             </Button>
           </div>
         }
@@ -217,6 +258,95 @@ function EmailsPage() {
           )}
         </>
       )}
+      <Sheet open={composeOpen} onOpenChange={setComposeOpen}>
+        <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
+          <SheetHeader>
+            <SheetTitle>Compose email</SheetTitle>
+            <SheetDescription>
+              Send plain text from your verified domain. Trial cap, suppressions and rate limits
+              apply as for API sends.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="grid gap-4 px-4 pb-6">
+            <div className="grid gap-2">
+              <Label htmlFor="compose-from">From</Label>
+              <select
+                id="compose-from"
+                value={selectedDomainId}
+                onChange={(e) => setDomainId(e.target.value)}
+                disabled={verifiedDomains.length === 0 || composeSend.isPending}
+                className="min-h-11 rounded-md border bg-card px-2 text-sm"
+              >
+                {verifiedDomains.length === 0 ? (
+                  <option value="">No verified domain</option>
+                ) : (
+                  verifiedDomains.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      hello@{d.name}
+                    </option>
+                  ))
+                )}
+              </select>
+              {verifiedDomains.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  Verify a domain under{" "}
+                  <Link to="/domains" className="text-primary underline-offset-4 hover:underline">
+                    Domains
+                  </Link>{" "}
+                  first.
+                </p>
+              ) : null}
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="compose-to">To</Label>
+              <Input
+                id="compose-to"
+                type="text"
+                inputMode="email"
+                autoComplete="email"
+                placeholder="person@example.com"
+                value={compose.to}
+                onChange={(e) => setCompose({ ...compose, to: e.target.value })}
+                aria-describedby="compose-to-hint"
+              />
+              <p id="compose-to-hint" className="text-xs text-muted-foreground">
+                Separate multiple recipients with commas (max 50).
+              </p>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="compose-subject">Subject</Label>
+              <Input
+                id="compose-subject"
+                value={compose.subject}
+                onChange={(e) => setCompose({ ...compose, subject: e.target.value })}
+                maxLength={998}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="compose-text">Message</Label>
+              <Textarea
+                id="compose-text"
+                rows={10}
+                value={compose.text}
+                onChange={(e) => setCompose({ ...compose, text: e.target.value })}
+              />
+            </div>
+            {composeError ? (
+              <p role="alert" className="text-sm text-destructive">
+                {composeError}
+              </p>
+            ) : null}
+            <Button
+              className="min-h-11"
+              disabled={verifiedDomains.length === 0 || composeSend.isPending}
+              onClick={submitCompose}
+            >
+              <Send aria-hidden />
+              {composeSend.isPending ? "Sending…" : "Send email"}
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
       <Sheet open={Boolean(open)} onOpenChange={(next) => !next && setOpenId(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
           {open ? (

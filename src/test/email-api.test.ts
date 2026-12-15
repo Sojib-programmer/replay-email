@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   TRIAL_EMAIL_LIMIT,
+  buildComposeEmail,
+  composeEmailSchema,
   domainNameSchema,
   generateApiKey,
   hashApiKey,
@@ -9,6 +11,7 @@ import {
   isRateLimited,
   isSenderAllowed,
   isWithinTrialLimit,
+  parseComposeRecipients,
   recipientCount,
   suppressedRecipients,
   sendEmailSchema,
@@ -127,5 +130,51 @@ describe("hardening", () => {
     ).toEqual(["email.delivered", "email.bounced", "email.complained"]);
     expect(webhookEventsSchema.safeParse([]).success).toBe(false);
     expect(webhookEventsSchema.safeParse(["email.opened"]).success).toBe(false);
+  });
+});
+
+describe("dashboard compose", () => {
+  it("parses, lower-cases and dedupes typed recipients", () => {
+    expect(parseComposeRecipients("A@x.co, b@y.co; a@X.co\nc@z.co")).toEqual([
+      "a@x.co",
+      "b@y.co",
+      "c@z.co",
+    ]);
+  });
+  it("validates to/subject/text and builds hello@ verified-domain send", () => {
+    const parsed = composeEmailSchema.parse({
+      to: "Person <person@example.com>, other@example.com",
+      subject: " Hello ",
+      text: " Body ",
+    });
+    expect(parsed).toEqual({
+      to: ["person@example.com", "other@example.com"],
+      subject: "Hello",
+      text: "Body",
+    });
+    expect(buildComposeEmail("tx.example.com", parsed)).toEqual({
+      from: "hello@tx.example.com",
+      to: ["person@example.com", "other@example.com"],
+      subject: "Hello",
+      text: "Body",
+    });
+    // Built payload passes the same schema acceptEmail callers use.
+    expect(sendEmailSchema.safeParse(buildComposeEmail("tx.example.com", parsed)).success).toBe(
+      true,
+    );
+  });
+  it("rejects invalid recipient, empty subject and empty message", () => {
+    expect(
+      composeEmailSchema.safeParse({ to: "not-an-email", subject: "Hi", text: "x" }).success,
+    ).toBe(false);
+    expect(
+      composeEmailSchema.safeParse({ to: "a@x.co, bad", subject: "Hi", text: "x" }).success,
+    ).toBe(false);
+    expect(composeEmailSchema.safeParse({ to: "a@x.co", subject: " ", text: "x" }).success).toBe(
+      false,
+    );
+    expect(composeEmailSchema.safeParse({ to: "a@x.co", subject: "Hi", text: " " }).success).toBe(
+      false,
+    );
   });
 });

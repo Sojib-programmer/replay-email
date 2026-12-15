@@ -7,10 +7,16 @@ import {
   addDomainFor,
   createApiKeyFor,
   createWebhookFor,
+  sendComposeEmailFor,
   sendTestEmailFor,
   verifyDomainFor,
 } from "./dashboard.server";
-import { domainNameSchema, webhookEventsSchema, webhookUrlSchema } from "./email-api";
+import {
+  composeEmailSchema,
+  domainNameSchema,
+  webhookEventsSchema,
+  webhookUrlSchema,
+} from "./email-api";
 import { couponCodeSchema } from "./plan";
 
 export const createApiKey = createServerFn({ method: "POST" })
@@ -48,6 +54,12 @@ export const sendTestEmail = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) =>
     sendTestEmailFor(context.userId, context.claims.email as string | undefined, data.domainId),
   );
+
+/** Compose and send from the dashboard (verified domain, to/subject/text). */
+export const sendComposeEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => composeEmailSchema.parse(d))
+  .handler(async ({ data, context }) => sendComposeEmailFor(context.userId, data));
 
 export const createWebhook = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

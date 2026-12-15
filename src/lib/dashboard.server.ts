@@ -3,9 +3,11 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { acceptEmail, domainHasVerificationRecord } from "./email-api.server";
 import {
   WEBHOOK_EVENTS,
+  buildComposeEmail,
   generateApiKey,
   hashApiKey,
   randomToken,
+  type ComposeEmailInput,
   type WebhookEvent,
 } from "./email-api";
 
@@ -58,6 +60,28 @@ export async function verifyDomainFor(userId: string, id: string) {
   return { verified: true };
 }
 
+/** Chosen verified domain owned by the user (latest verified by default). */
+async function getVerifiedDomain(userId: string, domainId?: string) {
+  let query = supabaseAdmin
+    .from("domains")
+    .select("name")
+    .eq("user_id", userId)
+    .eq("status", "verified");
+  if (domainId) query = query.eq("id", domainId);
+  const { data, error } = await query
+    .order("verified_at", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) return { ok: false as const, error: "Could not check your sending domains." };
+  if (!data)
+    return {
+      ok: false as const,
+      error: "Verify a domain under Domains first, then send.",
+    };
+  return { ok: true as const, domain: data };
+}
+
 /** One test email: hello@<chosen verified domain, latest by default> to the
  *  signed-in user's own address. Goes through acceptEmail, so the
  *  verified-domain rule and trial cap apply exactly as for API sends. */
@@ -67,23 +91,9 @@ export async function sendTestEmailFor(
   domainId?: string,
 ) {
   if (!email) return { ok: false as const, error: "Your account has no email address." };
-  let query = supabaseAdmin
-    .from("domains")
-    .select("name")
-    .eq("user_id", userId)
-    .eq("status", "verified");
-  if (domainId) query = query.eq("id", domainId);
-  const { data: domain, error } = await query
-    .order("verified_at", { ascending: false, nullsFirst: false })
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (error) return { ok: false as const, error: "Could not check your sending domains." };
-  if (!domain)
-    return {
-      ok: false as const,
-      error: "Verify a domain under Domains first, then send a test.",
-    };
+  const found = await getVerifiedDomain(userId, domainId);
+  if (!found.ok) return found;
+  const domain = found.domain;
 
   const result = await acceptEmail(
     { userId, keyId: null },
@@ -97,6 +107,26 @@ export async function sendTestEmailFor(
   );
   if (!result.ok) return { ok: false as const, error: result.message };
   return { ok: true as const, id: result.id, status: result.status, to: email };
+}
+
+/** Dashboard Compose: hello@<chosen verified domain> to typed recipient(s).
+ *  Goes through acceptEmail, so verified-domain rule, suppression check,
+ *  trial cap, rate limit and webhooks apply exactly as for API sends. */
+export async function sendComposeEmailFor(userId: string, input: ComposeEmailInput) {
+  const found = await getVerifiedDomain(userId, input.domainId);
+  if (!found.ok) return found;
+  const result = await acceptEmail(
+    { userId, keyId: null },
+    buildComposeEmail(found.domain.name, input),
+  );
+  if (!result.ok) return { ok: false as const, error: result.message };
+  return {
+    ok: true as const,
+    id: result.id,
+    status: result.status,
+    from: `hello@${found.domain.name}`,
+    to: input.to,
+  };
 }
 
 export async function createWebhookFor(

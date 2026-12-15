@@ -110,6 +110,54 @@ export const sendEmailSchema = z
 
 export type SendEmailInput = z.infer<typeof sendEmailSchema>;
 
+/** Dashboard Compose: recipients typed as one field, comma/semicolon/newline separated. */
+export function parseComposeRecipients(value: string): string[] {
+  const seen = new Set<string>();
+  for (const part of value.split(/[,;\n]+/)) {
+    const parsed = parseAddress(part);
+    if (parsed) seen.add(parsed);
+  }
+  return [...seen];
+}
+
+export const composeEmailSchema = z.object({
+  domainId: z.string().uuid().optional(),
+  to: z
+    .string()
+    .trim()
+    .min(1, "Recipient is required")
+    .max(10_000)
+    .refine(
+      (v) =>
+        v
+          .split(/[,;\n]+/)
+          .map((p) => p.trim())
+          .filter(Boolean)
+          .every((p) => parseAddress(p) !== null),
+      "Enter valid email address(es), separated by commas",
+    )
+    .transform(parseComposeRecipients)
+    .refine((v) => v.length >= 1, "Recipient is required")
+    .refine((v) => v.length <= MAX_RECIPIENTS, `At most ${MAX_RECIPIENTS} recipients per email`),
+  subject: z.string().trim().min(1, "Subject is required").max(998),
+  text: z.string().trim().min(1, "Message is required").max(500_000),
+});
+
+export type ComposeEmailInput = z.infer<typeof composeEmailSchema>;
+
+/** Compose always sends as hello@<verified domain>, plain text only. */
+export function buildComposeEmail(
+  domainName: string,
+  input: Omit<ComposeEmailInput, "domainId">,
+): SendEmailInput {
+  return {
+    from: `hello@${domainName}`,
+    to: input.to,
+    subject: input.subject,
+    text: input.text,
+  };
+}
+
 export const domainNameSchema = z
   .string()
   .trim()
