@@ -58,8 +58,8 @@ function Page() {
           },
           {
             icon: <LayoutTemplate className="size-5" />,
-            title: "Templates",
-            body: "Reusable HTML templates with preview and editing in the dashboard.",
+            title: "Templates (roadmap)",
+            body: "Roadmap: reusable HTML templates with preview and editing. Not live yet — send HTML/text from your code today.",
           },
           {
             icon: <Ban className="size-5" />,

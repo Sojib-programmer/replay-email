@@ -28,7 +28,7 @@ const STEPS = [
   ],
   [
     "4. Delivery engine sends",
-    "A self-hosted mail engine such as Postal delivers to the recipient from your IP.",
+    "Managed Replay delivers via Amazon SES; self-hosted Postal delivers from your own server and IP.",
     true,
   ],
   [

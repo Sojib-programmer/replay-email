@@ -207,14 +207,14 @@ function Index() {
         </h2>
         <p className="mt-3 max-w-2xl leading-[1.7] text-muted-foreground">
           Your application calls the Replay API. Messages are validated, stored and queued, then
-          handed to a self-hosted mail engine such as Postal for delivery. Webhooks report each
+          handed to Amazon SES for managed delivery (Postal is the self-hosted path). Webhooks report each
           state change back to your systems.
         </p>
         <div className="mt-8">
           <ArchitectureFlow />
         </div>
         <p className="mt-4 text-sm text-muted-foreground">
-          Postal delivers from your server and IP, so reputation stays yours.{" "}
+          Managed Replay delivers via Amazon SES from your verified domain; self-hosting Postal keeps server and IP yours.{" "}
           <Link to="/self-hosting" className="text-primary underline-offset-4 hover:underline">
             How self-hosting works
           </Link>

@@ -30,7 +30,7 @@ function Page() {
     <>
       <PageHeader
         title="Templates"
-        description="Reusable email templates with HTML preview and editing."
+        description="Roadmap: reusable templates are not live yet. Send HTML/text from your code today."
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TEMPLATES.map((t) => (

@@ -59,10 +59,10 @@ const MODES: Mode[] = [
       },
       {
         id: "postal",
-        label: "Postal Engine",
+        label: "Amazon SES (managed)",
         icon: <Server />,
         detail:
-          "Your self-hosted Postal engine signs with DKIM, aligns SPF/DMARC and delivers from your server and IP — reputation stays yours.",
+          "Managed Replay delivers via Amazon SES (eu-north-1) with DKIM, SPF/DMARC alignment and SNS bounce/complaint feedback. Self-hosted Postal is the ownership path, not the managed engine.",
       },
       {
         id: "inbox",
@@ -104,10 +104,10 @@ const MODES: Mode[] = [
       },
       {
         id: "postal",
-        label: "Postal Engine",
+        label: "Amazon SES (managed)",
         icon: <Server />,
         detail:
-          "Your self-hosted Postal engine signs with DKIM, aligns SPF/DMARC and delivers from your server and IP — reputation stays yours.",
+          "Managed Replay delivers via Amazon SES (eu-north-1) with DKIM, SPF/DMARC alignment and SNS bounce/complaint feedback. Self-hosted Postal is the ownership path, not the managed engine.",
       },
       {
         id: "inbox",

@@ -37,8 +37,8 @@ function Page() {
         <h2 className="text-xl font-semibold tracking-tight text-foreground">What Replay does</h2>
         <p>
           The platform provides an HTTP API, API keys, verified domains, signed webhooks and an
-          email log, with SMTP submission, templates, suppressions and team features completing the
-          sending stack. Self-hosting keeps your sending IP, message data and infrastructure under
+          email log and suppressions. SMTP submission, templates and team features are roadmap,
+          not live yet. Self-hosting keeps your sending IP, message data and infrastructure under
           your control.
         </p>
       </div>

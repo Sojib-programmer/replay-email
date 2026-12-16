@@ -57,6 +57,7 @@ export const PLANS = [
   },
   {
     name: "Managed Starter",
+    plan: "starter" as const,
     price: "$19",
     period: "/month",
 
@@ -75,6 +76,7 @@ export const PLANS = [
   },
   {
     name: "Managed Growth",
+    plan: "growth" as const,
     price: "$49",
     period: "/month",
 
@@ -113,7 +115,7 @@ export const POSTS = [
     body: [
       "Transactional email sits on the critical path of signups, receipts and password resets. When a hosted provider owns the sending IP, the logs and the pricing, your product inherits their limits.",
       "Replay is built the other way: an HTTP API and dashboard you run yourself, with a mail engine such as Postal on a server you control.",
-      "SMTP submission, templates and suppressions complete the sending stack you operate.",
+      "Suppressions are live; SMTP submission and templates are roadmap, not live yet.",
     ],
   },
   {
@@ -149,7 +151,7 @@ export const POSTS = [
     body: [
       "SPF lists servers allowed to send for your domain — publish one valid record. DKIM signs each message with a key whose public half lives in DNS. DMARC tells receivers what to do when alignment fails.",
       "Start DMARC in monitoring mode, read reports, fix legitimate senders, then strengthen the policy.",
-      "Verify your domain in Replay and keep records aligned with your Postal server.",
+      "Verify your domain in Replay and keep records aligned with your sending engine (Amazon SES managed, or Postal self-hosted).",
     ],
   },
   {

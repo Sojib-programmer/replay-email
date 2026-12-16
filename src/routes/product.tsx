@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { seo } from "@/lib/seo";
 
 const d =
-  "Replay product overview: HTTP API, SMTP, verified domains, signed webhooks, templates, email activity and message replay.";
+  "Replay product overview: HTTP API, verified domains, signed webhooks, email activity and message replay. SMTP and templates are roadmap.";
 export const Route = createFileRoute("/product")({
   head: () => seo("/product", "Product — Replay", d),
   component: Page,

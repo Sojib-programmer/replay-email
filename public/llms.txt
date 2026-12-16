@@ -8,7 +8,7 @@
 - [Features](https://replay.email/features): Complete sending stack.
 - [Use-case studies](https://replay.email/use-cases): OTP/authentication, SaaS activation, e-commerce orders, invoices, product notifications, alerts, marketplace messages and paid inbound forwarding to Gmail — pain moment, solution and honest proof state (path proven / mechanism proven / paid pilot) per case, no invented customer results.
 - [How it works](https://replay.email/how-it-works): From API call to inbox on your stack.
-- [Self-hosting](https://replay.email/self-hosting): Run Replay and Postal on your server.
+- [Self-hosting](https://replay.email/self-hosting): Managed via Amazon SES; self-host Replay + Postal on your server (roadmap install pack).
 - [Documentation](https://replay.email/docs): API reference and quickstart.
 - [Pricing](https://replay.email/pricing): Community Self-hosted $0 on your own infrastructure, Managed Starter $19/month for 50,000 emails/month, Managed Growth $49/month for 200,000 emails/month, overage $0.50 per 1,000, 30-day free trial with 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain, Business custom. No self-serve checkout yet; paid plans activate manually via contact. Paid plans include inbound forwarding aliases to a verified Gmail inbox (Starter 5 aliases, Growth 25, +10 aliases $5/month) through managed onboarding — aliases not mailboxes, no catch-all, no reply-from in phase 1, not on the free trial.
 - [About](https://replay.email/about): Replay, a MarketSync Global product.

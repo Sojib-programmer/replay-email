@@ -36,7 +36,7 @@
   repository under packages/sdk and packages/cli — install from the repo,
   NOT from the npm registry yet.
 - Managed sending runs through Amazon SES (eu-north-1, EU). Self-hosted
-  Replay runs the app, database and Postal engine on your own server.
+  Managed Replay sends via Amazon SES eu-north-1. Self-hosting runs app, database and Postal on your own server; install pack roadmap.
 
 ## Pricing and trial (honest state)
 

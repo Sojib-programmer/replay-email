@@ -443,10 +443,10 @@ export function FeatureGrid({
 }
 
 const FINAL_CTA_POINTS = [
-  "Own your sending stack — your server, your IP, your reputation",
+  "Own your domain and data; managed SES today, self-host path yours",
   "API keys + verified domains, enforced before anything sends",
   "Signed webhooks + full message logs for every state change",
-  "Self-hosted Postal delivery engine under your control",
+  "Managed delivery via Amazon SES; self-hosted Postal path under your control",
   "No lock-in — your data and infrastructure stay yours",
 ] as const;
 
