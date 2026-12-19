@@ -24,14 +24,86 @@ export async function createApiKeyFor(userId: string, name: string) {
   return { id: data.id, key };
 }
 
-export async function addDomainFor(userId: string, name: string) {
-  const { error } = await supabaseAdmin
+/** SES auto-setup state for one owned domain. Automation off => honest
+ *  manual state with ownership record only; on => provision (idempotent),
+ *  exact DNS set incl. DKIM CNAMEs, live DKIM/MAIL FROM status. */
+export async function domainSetupFor(userId: string, id: string) {
+  const { data: domain } = await supabaseAdmin
     .from("domains")
-    .insert({ user_id: userId, name, verification_token: randomToken(16) });
+    .select("id, name, verification_token, status")
+    .eq("id", id)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!domain) throw new Error("Domain not found");
+  const ownership = domain.status === "verified";
+  const { automationReady, provisionSesIdentity } = await import("./ses-identity.server");
+  const { dnsRecordsFor, identityState, missingStep, sendingUnlocked } =
+    await import("./ses-identity");
+  if (!automationReady()) {
+    return {
+      automation: false as const,
+      domain: domain.name,
+      ownership,
+      dkim: false,
+      mailFrom: false,
+      unlocked: ownership,
+      missing: ownership ? null : "ownership",
+      records: dnsRecordsFor(domain.name, domain.verification_token),
+      error: null as string | null,
+    };
+  }
+  const provisioned = await provisionSesIdentity(domain.name);
+  if (!("ses" in provisioned) || !provisioned.ses) {
+    return {
+      automation: true as const,
+      domain: domain.name,
+      ownership,
+      dkim: false,
+      mailFrom: false,
+      unlocked: false,
+      missing: ownership ? "dkim" : "ownership",
+      records: dnsRecordsFor(domain.name, domain.verification_token),
+      error:
+        "message" in provisioned && provisioned.message
+          ? provisioned.message
+          : "SES setup could not be completed yet. Try Check again shortly.",
+    };
+  }
+  const state = identityState(ownership, provisioned.ses);
+  return {
+    automation: true as const,
+    domain: domain.name,
+    ownership,
+    dkim: state.dkim,
+    mailFrom: state.mailFrom,
+    unlocked: sendingUnlocked(state),
+    missing: missingStep(state),
+    records: dnsRecordsFor(
+      domain.name,
+      domain.verification_token,
+      provisioned.ses.dkimTokens,
+      process.env["AWS_REGION"]?.trim() || "eu-north-1",
+    ),
+    error:
+      provisioned.mailFromOk && provisioned.feedbackOk
+        ? null
+        : "SES identity created, but MAIL FROM or feedback setup needs another check.",
+  };
+}
+
+export async function addDomainFor(userId: string, name: string) {
+  const { data, error } = await supabaseAdmin
+    .from("domains")
+    .insert({ user_id: userId, name, verification_token: randomToken(16) })
+    .select("id")
+    .single();
   if (error?.code === "23505")
     return { ok: false as const, error: "You already added this domain." };
-  if (error) throw new Error("Could not add the domain");
-  return { ok: true as const };
+  if (error || !data) throw new Error("Could not add the domain");
+  // Provision SES identity now (no-op honest manual state when automation
+  // is off) so the UI can show the full DNS set immediately.
+  const setup = await domainSetupFor(userId, data.id).catch(() => null);
+  return { ok: true as const, id: data.id, setup };
 }
 
 export async function verifyDomainFor(userId: string, id: string) {
@@ -42,7 +114,8 @@ export async function verifyDomainFor(userId: string, id: string) {
     .eq("user_id", userId)
     .maybeSingle();
   if (!domain) throw new Error("Domain not found");
-  if (domain.status === "verified") return { verified: true };
+  if (domain.status === "verified")
+    return { verified: true, setup: await domainSetupFor(userId, id).catch(() => null) };
 
   let found = false;
   try {
@@ -57,7 +130,7 @@ export async function verifyDomainFor(userId: string, id: string) {
     .from("domains")
     .update({ status: "verified", verified_at: new Date().toISOString() })
     .eq("id", domain.id);
-  return { verified: true };
+  return { verified: true, setup: await domainSetupFor(userId, id).catch(() => null) };
 }
 
 /** Chosen verified domain owned by the user (latest verified by default). */

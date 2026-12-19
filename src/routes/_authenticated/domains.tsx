@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { addDomain, verifyDomain } from "@/lib/dashboard.functions";
+import { addDomain, domainSetup, verifyDomain } from "@/lib/dashboard.functions";
 import { domainNameSchema, verificationRecord } from "@/lib/email-api";
 
 export const Route = createFileRoute("/_authenticated/domains")({
@@ -25,7 +25,10 @@ function DomainsPage() {
   const queryClient = useQueryClient();
   const add = useServerFn(addDomain);
   const verify = useServerFn(verifyDomain);
+  const setupFn = useServerFn(domainSetup);
   const [name, setName] = useState("");
+  type Setup = Awaited<ReturnType<typeof setupFn>>;
+  const [setups, setSetups] = useState<Record<string, Setup>>({});
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ["domains"] });
 
   const {
@@ -50,6 +53,7 @@ function DomainsPage() {
     onSuccess: (result) => {
       if (!result.ok) return void toast.error(result.error);
       setName("");
+      if (result.setup) setSetups((s) => ({ ...s, [result.id]: result.setup! }));
       refresh();
     },
     onError: () => toast.error("Could not add the domain"),
@@ -67,6 +71,17 @@ function DomainsPage() {
       refresh();
     },
     onError: () => toast.error("Could not check the domain"),
+  });
+
+  const setupMutation = useMutation({
+    mutationFn: (id: string) => setupFn({ data: { id } }),
+    onSuccess: (result, id) => {
+      setSetups((s) => ({ ...s, [id]: result }));
+      if (result.unlocked) toast.success("Sending setup complete");
+      else if (result.error) toast.error(result.error);
+      else toast.message(`Waiting on ${result.missing ?? "DNS"} — publish the records below.`);
+    },
+    onError: () => toast.error("Could not check sending setup"),
   });
 
   const deleteMutation = useMutation({
@@ -145,6 +160,16 @@ function DomainsPage() {
                       </Button>
                     )}
                     <Button
+                      size="sm"
+                      variant="outline"
+                      className="min-h-11"
+                      disabled={setupMutation.isPending}
+                      loading={setupMutation.isPending && setupMutation.variables === domain.id}
+                      onClick={() => setupMutation.mutate(domain.id)}
+                    >
+                      Check sending setup
+                    </Button>
+                    <Button
                       variant="ghost"
                       size="icon"
                       aria-label={`Remove ${domain.name}`}
@@ -175,6 +200,53 @@ function DomainsPage() {
                     ))}
                   </div>
                 )}
+                {setups[domain.id] ? (
+                  <div className="mt-4 grid gap-3 text-sm">
+                    <div className="flex flex-wrap gap-2" aria-label="Sending setup status">
+                      {(
+                        [
+                          ["Ownership", setups[domain.id]!.ownership],
+                          ["DKIM", setups[domain.id]!.dkim],
+                          ["MAIL FROM", setups[domain.id]!.mailFrom],
+                        ] as const
+                      ).map(([label, ok]) => (
+                        <Badge key={label} variant={ok ? "default" : "secondary"}>
+                          {label}: {ok ? "verified" : "pending"}
+                        </Badge>
+                      ))}
+                      <Badge variant={setups[domain.id]!.unlocked ? "default" : "secondary"}>
+                        {setups[domain.id]!.unlocked ? "Sending unlocked" : "Sending locked"}
+                      </Badge>
+                    </div>
+                    <p className="text-muted-foreground">
+                      {setups[domain.id]!.automation
+                        ? "Publish every record below at your DNS provider, then press Check sending setup again. DNS can take a while to appear."
+                        : "Automatic SES setup is not enabled yet; publish the ownership record and our team completes DKIM and MAIL FROM onboarding."}
+                    </p>
+                    {setups[domain.id]!.error ? (
+                      <p role="alert" className="text-destructive">
+                        {setups[domain.id]!.error}
+                      </p>
+                    ) : null}
+                    <div className="grid gap-2">
+                      {setups[domain.id]!.records.map((r) => (
+                        <div
+                          key={`${r.type}-${r.name}-${r.purpose}`}
+                          className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md border bg-background px-3 py-1.5"
+                        >
+                          <span className="text-xs text-muted-foreground">
+                            {r.type}
+                            {r.priority ? ` ${r.priority}` : ""}
+                          </span>
+                          <code className="font-mono text-xs break-all">
+                            {r.name} → {r.value}
+                          </code>
+                          <CopyButton value={r.value} label={`Copy ${r.purpose} value`} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
               </li>
             );
           })}

@@ -95,6 +95,21 @@ export async function acceptEmail(
     };
   }
 
+  // SES unlock gate (automation on only): a provisioned identity whose
+  // DKIM/MAIL FROM are not SUCCESS yet cannot send unauthenticated.
+  // Automation off, legacy/manual domain, or SES unreachable => allowed,
+  // so existing verified domains keep current behaviour.
+  const { sesSendingGate } = await import("./ses-identity.server");
+  const gate = await sesSendingGate(senderDomain(input.from) ?? "");
+  if (!gate.allowed) {
+    return {
+      ok: false,
+      status: 403,
+      name: "ses_identity_not_ready",
+      message: `Sending setup for ${senderDomain(input.from) ?? ""} is not complete yet (${gate.missing ?? "dkim"} pending). Finish the DNS records under Domains, then check again.`,
+    };
+  }
+
   // Suppression pre-check: never send to a bounced/complained/manual address.
   const recipients = [...input.to, ...(input.cc ?? []), ...(input.bcc ?? [])]
     .map((a) => parseAddress(a))

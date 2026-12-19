@@ -7,6 +7,7 @@ import {
   addDomainFor,
   createApiKeyFor,
   createWebhookFor,
+  domainSetupFor,
   sendComposeEmailFor,
   sendTestEmailFor,
   verifyDomainFor,
@@ -33,6 +34,13 @@ export const verifyDomain = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => verifyDomainFor(context.userId, data.id));
+
+/** SES auto-setup check/poll: provisions idempotently when automation is
+ *  on and returns exact DNS records + ownership/DKIM/MAIL FROM state. */
+export const domainSetup = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => domainSetupFor(context.userId, data.id));
 
 /** Which delivery engine is configured: SES first, then Postal (env names only). */
 export const deliveryStatus = createServerFn({ method: "GET" })
