@@ -10,13 +10,18 @@ export const Route = createFileRoute("/api/public/ses-events")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const { isSnsUrl, parseSesEvent, verifySnsSignature } = await import("@/lib/ses.server");
+        const { isAllowedSnsTopic, isSnsUrl, parseSesEvent, verifySnsSignature } =
+          await import("@/lib/ses.server");
 
         let message: Parameters<typeof verifySnsSignature>[0];
         try {
           message = JSON.parse(await request.text());
         } catch {
           return json(400, { error: "Invalid JSON" });
+        }
+
+        if (!isAllowedSnsTopic(message.TopicArn)) {
+          return json(401, { error: "SNS topic not allowed" });
         }
 
         if (!(await verifySnsSignature(message))) {

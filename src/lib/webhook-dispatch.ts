@@ -22,6 +22,8 @@ export type WebhookEndpoint = { id: string; url: string; secret: string };
 export type WebhookAttemptLog = {
   eventId: string;
   webhookId: string;
+  /** Account owner, for the durable delivery log; "" when unknown. */
+  userId: string;
   type: string;
   attempt: number;
   /** HTTP status, 0 = unreachable. */
@@ -67,6 +69,7 @@ export function createWebhookDispatcher(deps: WebhookDispatcherDeps = {}) {
     type: string,
     body: string,
     attemptNumber: number,
+    userId = "",
   ): Promise<WebhookOutcome> {
     const startedAt = now();
     let status = 0; // 0 = endpoint unreachable
@@ -102,7 +105,7 @@ export function createWebhookDispatcher(deps: WebhookDispatcherDeps = {}) {
         pending += 1;
         schedule(() => {
           pending -= 1;
-          void attempt(hook, eventId, type, body, attemptNumber + 1);
+          void attempt(hook, eventId, type, body, attemptNumber + 1, userId);
         }, delay);
       }
     }
@@ -111,6 +114,7 @@ export function createWebhookDispatcher(deps: WebhookDispatcherDeps = {}) {
       await deps.onAttempt?.({
         eventId,
         webhookId: hook.id,
+        userId,
         type,
         attempt: attemptNumber,
         status,
@@ -135,11 +139,12 @@ export function createWebhookDispatcher(deps: WebhookDispatcherDeps = {}) {
       hooks: readonly WebhookEndpoint[],
       type: string,
       data: Record<string, unknown>,
+      userId = "",
     ): Promise<string> {
       const eventId = newWebhookEventId();
       if (!hooks.length) return eventId;
       const { body } = buildWebhookPayload(eventId, type, data, new Date(now()));
-      await Promise.allSettled(hooks.map((hook) => attempt(hook, eventId, type, body, 1)));
+      await Promise.allSettled(hooks.map((hook) => attempt(hook, eventId, type, body, 1, userId)));
       return eventId;
     },
     /** Pending retry count (observability/tests). */

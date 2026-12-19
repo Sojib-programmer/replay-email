@@ -5,7 +5,9 @@ import {
   couponCodeSchema,
   evaluateRedemption,
   isPaidActive,
+  isWithinMonthlyQuota,
   monthlyQuota,
+  quotaWindow,
   type Coupon,
   type RedeemContext,
 } from "@/lib/plan";
@@ -52,6 +54,15 @@ describe("paid exemption", () => {
     expect(isPaidActive(starter, now)).toBe(true);
     expect(monthlyQuota(starter, now)).toBe(50_000);
     expect(monthlyQuota(null, now)).toBe(200);
+  });
+  it("monthly quota window is UTC calendar month; hard cap at quota", () => {
+    expect(quotaWindow(new Date("2026-12-19T20:15:00Z"))).toEqual({
+      start: "2026-12-01T00:00:00.000Z",
+      end: "2027-01-01T00:00:00.000Z",
+    });
+    expect(isWithinMonthlyQuota(49_999, 1, 50_000)).toBe(true);
+    expect(isWithinMonthlyQuota(50_000, 1, 50_000)).toBe(false);
+    expect(isWithinMonthlyQuota(49_990, 50, 50_000)).toBe(false);
   });
 });
 

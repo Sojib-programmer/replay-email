@@ -6,6 +6,8 @@ import { deliverEmail } from "@/lib/delivery.server";
 import { sendEmailSchema } from "@/lib/email-api";
 import {
   buildSesPayload,
+  DEFAULT_SNS_TOPIC_ARN,
+  isAllowedSnsTopic,
   isSesConfigured,
   isSnsUrl,
   parseSesEvent,
@@ -223,6 +225,15 @@ describe("sns / ses event parsing", () => {
     expect(isSnsUrl("https://sns.eu-north-1.amazonaws.com.evil.com/cert.pem", true)).toBe(false);
     expect(isSnsUrl("http://sns.eu-north-1.amazonaws.com/cert.pem", true)).toBe(false);
     expect(isSnsUrl("https://example.com/cert.pem", true)).toBe(false);
+  });
+
+  it("SNS TopicArn allowlist: default topic only, env overrides", () => {
+    expect(isAllowedSnsTopic(DEFAULT_SNS_TOPIC_ARN, {})).toBe(true);
+    expect(isAllowedSnsTopic("arn:aws:sns:eu-north-1:999999999999:other", {})).toBe(false);
+    expect(isAllowedSnsTopic(undefined, {})).toBe(false);
+    const env = { AWS_SNS_TOPIC_ARNS: "arn:a, arn:b" };
+    expect(isAllowedSnsTopic("arn:b", env)).toBe(true);
+    expect(isAllowedSnsTopic(DEFAULT_SNS_TOPIC_ARN, env)).toBe(false);
   });
 
   it("builds the SNS canonical string and verifies a real RSA signature", async () => {

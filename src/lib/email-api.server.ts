@@ -132,12 +132,34 @@ export async function acceptEmail(
       message: `Suppressed recipient: ${blocked.join(", ")}. Remove the suppression to send.`,
     };
 
-  // Trial cap: 200 recipients total per customer (cc/bcc of past sends were
-  // not stored, so history counts stored to_addresses; new sends count all).
-  // Active paid plan (coupon/manual/checkout) is exempt; monthly quota
-  // enforcement is the follow-up once plan state is live.
-  const { hasPaidExemption } = await import("./plan.server");
-  if (!(await hasPaidExemption(caller.userId))) {
+  // Quota: trial = 200 recipients total; paid = plan monthly quota
+  // (Starter 50k / Growth 200k recipients per UTC calendar month, hard cap
+  // until overage billing exists). History counts stored to_addresses
+  // (past cc/bcc were not stored); new sends count all recipients.
+  // Count-then-insert race remains; DB counter is the durable upgrade.
+  const { getAccountPlan } = await import("./plan.server");
+  const { isPaidActive, isWithinMonthlyQuota, monthlyQuota, quotaWindow } = await import("./plan");
+  const plan = await getAccountPlan(caller.userId);
+  if (isPaidActive(plan)) {
+    const { start, end } = quotaWindow();
+    const { data: monthEmails, error: countError } = await supabaseAdmin
+      .from("emails")
+      .select("to_addresses")
+      .eq("user_id", caller.userId)
+      .gte("created_at", start)
+      .lt("created_at", end);
+    if (countError) return { ok: false, status: 500, message: "Could not check monthly usage" };
+    const used = (monthEmails ?? []).reduce((sum, e) => sum + e.to_addresses.length, 0);
+    const quota = monthlyQuota(plan);
+    if (!isWithinMonthlyQuota(used, recipientCount(input), quota)) {
+      return {
+        ok: false,
+        status: 429,
+        name: "monthly_quota_reached",
+        message: `Monthly quota reached: ${quota} recipients per month on your plan. Upgrade or wait for next month.`,
+      };
+    }
+  } else {
     const { data: priorEmails, error: countError } = await supabaseAdmin
       .from("emails")
       .select("to_addresses")

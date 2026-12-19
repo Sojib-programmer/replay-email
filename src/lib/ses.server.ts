@@ -194,6 +194,27 @@ export type SesEvent = {
 
 const SNS_HOST = /^sns\.[a-z0-9-]+\.amazonaws\.com(\.cn)?$/;
 
+/** Default Replay topic; self-hosters override via AWS_SNS_TOPIC_ARNS
+ *  (comma-separated) or AWS_SES_SNS_TOPIC_ARN. Signature alone proves AWS
+ *  sent it, not that it is OUR topic — allowlist closes cross-account SNS. */
+export const DEFAULT_SNS_TOPIC_ARN = "arn:aws:sns:eu-north-1:608744603238:replay-ses-events";
+
+export function allowedSnsTopics(env: Record<string, string | undefined> = process.env): string[] {
+  const raw = env["AWS_SNS_TOPIC_ARNS"] ?? env["AWS_SES_SNS_TOPIC_ARN"];
+  const list = (raw ?? DEFAULT_SNS_TOPIC_ARN)
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return list.length ? list : [DEFAULT_SNS_TOPIC_ARN];
+}
+
+export function isAllowedSnsTopic(
+  topicArn: string | undefined,
+  env: Record<string, string | undefined> = process.env,
+): boolean {
+  return Boolean(topicArn) && allowedSnsTopics(env).includes(topicArn!);
+}
+
 /** Only AWS SNS hosts may serve signing certs or subscription confirmations. */
 export function isSnsUrl(value: string | undefined, requirePem = false): boolean {
   if (!value) return false;

@@ -43,6 +43,18 @@ export function monthlyQuota(plan: AccountPlan | null, now = new Date()): number
   return isPaidActive(plan, now) ? PLANS[plan!.plan].monthlyQuota : PLANS.trial.monthlyQuota;
 }
 
+/** UTC calendar-month window [start, end) for paid monthly quota counting. */
+export function quotaWindow(now = new Date()): { start: string; end: string } {
+  const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
+  const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
+  return { start: new Date(start).toISOString(), end: new Date(end).toISOString() };
+}
+
+/** Hard cap until overage billing exists: used + new must not exceed quota. */
+export function isWithinMonthlyQuota(used: number, adding: number, quota: number): boolean {
+  return used >= 0 && adding > 0 && used + adding <= quota;
+}
+
 /** Coupon codes: 4–64 chars, letters/digits/dash, case-insensitive. */
 export const couponCodeSchema = z
   .string()
