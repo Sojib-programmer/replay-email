@@ -228,6 +228,12 @@ function DomainsPage() {
                         {setups[domain.id]!.error}
                       </p>
                     ) : null}
+                    {setups[domain.id]!.errorDetail &&
+                    setups[domain.id]!.errorDetail !== setups[domain.id]!.error ? (
+                      <p className="font-mono text-xs break-all text-muted-foreground">
+                        {setups[domain.id]!.errorDetail}
+                      </p>
+                    ) : null}
                     <div className="grid gap-2">
                       {setups[domain.id]!.records.map((r) => (
                         <div

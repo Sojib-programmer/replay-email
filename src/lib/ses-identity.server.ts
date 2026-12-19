@@ -103,8 +103,37 @@ async function signed(
   return { ok: res.ok, status: res.status, json };
 }
 
+export type SesErrorDetail = { status: number; type: string | null; message: string };
+
+/** Safe SES error detail for the dashboard: HTTP status + AWS error
+ *  type/message only. Never credentials; key-shaped strings redacted. */
+export function sesErrorDetail(status: number, json: unknown): SesErrorDetail {
+  const j = (json ?? {}) as Record<string, unknown>;
+  const rawType = j["__type"] ?? j["type"] ?? j["code"] ?? j["Code"];
+  const rawMessage = j["message"] ?? j["Message"] ?? j["errorMessage"];
+  const clean = (v: unknown) =>
+    typeof v === "string"
+      ? v.replace(/\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/g, "[redacted]").slice(0, 500)
+      : null;
+  return {
+    status,
+    type: clean(rawType),
+    message: clean(rawMessage) ?? "SES returned no error message.",
+  };
+}
+
+export function formatSesError(step: string, detail: SesErrorDetail): string {
+  return `SES ${step} failed (${detail.status}${detail.type ? ` ${detail.type}` : ""}): ${detail.message}`;
+}
+
 export type ProvisionResult =
-  | { ok: false; name: string; message?: string; status?: number }
+  | {
+      ok: false;
+      name: string;
+      message?: string;
+      status?: number;
+      errorDetail?: SesErrorDetail;
+    }
   | {
       ok: boolean;
       domain: string;
@@ -112,6 +141,8 @@ export type ProvisionResult =
       mailFromOk: boolean;
       feedbackOk: boolean;
       ses: SesIdentityStatus | null;
+      errorDetail?: SesErrorDetail;
+      errorStep?: string;
     };
 
 /** Idempotent: existing identity (409) is fetched, MAIL FROM + feedback
@@ -137,8 +168,17 @@ export async function provisionSesIdentity(
       createIdentityPayload(domain),
       fetchFn,
     );
-    if (!id.ok && id.status !== 409)
-      return { ok: false, name: "ses_identity_failed", status: id.status };
+    if (!id.ok && id.status !== 409) {
+      const errorDetail = sesErrorDetail(id.status, id.json);
+      console.error("SES CreateEmailIdentity failed", errorDetail);
+      return {
+        ok: false,
+        name: "ses_identity_failed",
+        status: id.status,
+        errorDetail,
+        message: formatSesError("CreateEmailIdentity", errorDetail),
+      };
+    }
     const mf = await signed(
       env,
       "PUT",
@@ -153,14 +193,24 @@ export async function provisionSesIdentity(
       feedbackPayload(env.AWS_SES_SNS_TOPIC_ARN!),
       fetchFn,
     );
-    const ses = await getSesIdentity(domain, env, fetchFn);
+    const got = await getSesIdentityDetailed(domain, env, fetchFn);
+    const ses = got.ses;
+    const failed = !mf.ok
+      ? { step: "PutEmailIdentityMailFromAttributes", detail: sesErrorDetail(mf.status, mf.json) }
+      : !fb.ok
+        ? { step: "PutEmailIdentityFeedbackAttributes", detail: sesErrorDetail(fb.status, fb.json) }
+        : !ses && got.errorDetail
+          ? { step: "GetEmailIdentity", detail: got.errorDetail }
+          : null;
+    if (failed) console.error(`SES ${failed.step} failed`, failed.detail);
     return {
-      ok: mf.ok && fb.ok,
+      ok: mf.ok && fb.ok && Boolean(ses),
       domain,
       identityStatus: id.status,
       mailFromOk: mf.ok,
       feedbackOk: fb.ok,
       ses,
+      ...(failed ? { errorDetail: failed.detail, errorStep: failed.step } : {}),
     };
   } catch (error) {
     console.error("SES provision failed", error instanceof Error ? error.message : error);
@@ -170,20 +220,28 @@ export async function provisionSesIdentity(
 
 /** Live SES status, or null when no identity exists / automation off /
  *  SES unreachable. Callers treat null as legacy behaviour, never a lock. */
+export async function getSesIdentityDetailed(
+  domainRaw: string,
+  env: SesIdentityEnv = process.env,
+  fetchFn: typeof fetch = fetch,
+): Promise<{ ses: SesIdentityStatus | null; errorDetail?: SesErrorDetail }> {
+  const domain = normalizeDomain(domainRaw);
+  if (!domain || !automationReady(env)) return { ses: null };
+  try {
+    const res = await signed(env, "GET", `/v2/email/identities/${domain}`, undefined, fetchFn);
+    if (!res.ok) return { ses: null, errorDetail: sesErrorDetail(res.status, res.json) };
+    return { ses: parseIdentityStatus(res.json) };
+  } catch {
+    return { ses: null };
+  }
+}
+
 export async function getSesIdentity(
   domainRaw: string,
   env: SesIdentityEnv = process.env,
   fetchFn: typeof fetch = fetch,
 ): Promise<SesIdentityStatus | null> {
-  const domain = normalizeDomain(domainRaw);
-  if (!domain || !automationReady(env)) return null;
-  try {
-    const res = await signed(env, "GET", `/v2/email/identities/${domain}`, undefined, fetchFn);
-    if (!res.ok) return null;
-    return parseIdentityStatus(res.json);
-  } catch {
-    return null;
-  }
+  return (await getSesIdentityDetailed(domainRaw, env, fetchFn)).ses;
 }
 
 /* Unlock-gate cache: unlocked 5 min, locked 30 s, per domain. */

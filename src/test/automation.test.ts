@@ -38,6 +38,13 @@ describe("automation",()=>{
   expect(calls).toHaveLength(4);
   const gate=await sesSendingGate("tx.example.com",env,fetchFn as typeof fetch);
   expect(gate).toEqual({allowed:false,missing:"dkim"})});
+ it("provision surfaces SES error detail, no secrets",async()=>{
+  const env={AWS_REGION:"eu-north-1",AWS_SES_AUTOMATION_ENABLED:"1",AWS_SES_SNS_TOPIC_ARN:"arn:aws:sns:eu-north-1:608744603238:replay-ses-events",AWS_SES_AUTOMATION_ACCESS_KEY_ID:"AKIDEXAMPLE",AWS_SES_AUTOMATION_SECRET_ACCESS_KEY:"secret-example"};
+  const fetchFn=async()=>Response.json({__type:"AccessDeniedException",message:"not authorized to perform ses:CreateEmailIdentity"},{status:403});
+  const r=await provisionSesIdentity("tx.artefector.com",env,fetchFn as typeof fetch);
+  expect(r).toMatchObject({ok:false,name:"ses_identity_failed",status:403,errorDetail:{status:403,type:"AccessDeniedException"}});
+  if("message" in r)expect(r.message).toContain("403 AccessDeniedException");
+  expect(JSON.stringify(r)).not.toContain("secret-example")});
  it("onboarding next step",()=>{const o=onboardingSteps({emailVerified:true,verifiedDomains:1,apiKeys:0,webhooks:0,testSent:false,paidActive:false,forwardingAliases:0});
   expect(o.next?.id).toBe("api-key");expect(o.forwardingEligible).toBe(false)});
  it("forwarding guards",()=>{expect(validateAlias("*","example.com",["example.com"])).toMatchObject({name:"catch_all_blocked"});

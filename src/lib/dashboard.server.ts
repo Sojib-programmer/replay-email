@@ -50,9 +50,18 @@ export async function domainSetupFor(userId: string, id: string) {
       missing: ownership ? null : "ownership",
       records: dnsRecordsFor(domain.name, domain.verification_token),
       error: null as string | null,
+      errorDetail: null as string | null,
     };
   }
   const provisioned = await provisionSesIdentity(domain.name);
+  const { formatSesError } = await import("./ses-identity.server");
+  const detailText =
+    "errorDetail" in provisioned && provisioned.errorDetail
+      ? formatSesError(
+          ("errorStep" in provisioned && provisioned.errorStep) || "CreateEmailIdentity",
+          provisioned.errorDetail,
+        )
+      : null;
   if (!("ses" in provisioned) || !provisioned.ses) {
     return {
       automation: true as const,
@@ -64,9 +73,11 @@ export async function domainSetupFor(userId: string, id: string) {
       missing: ownership ? "dkim" : "ownership",
       records: dnsRecordsFor(domain.name, domain.verification_token),
       error:
-        "message" in provisioned && provisioned.message
+        detailText ??
+        ("message" in provisioned && provisioned.message
           ? provisioned.message
-          : "SES setup could not be completed yet. Try Check again shortly.",
+          : "SES setup could not be completed yet. Try Check again shortly."),
+      errorDetail: detailText,
     };
   }
   const state = identityState(ownership, provisioned.ses);
@@ -87,7 +98,9 @@ export async function domainSetupFor(userId: string, id: string) {
     error:
       provisioned.mailFromOk && provisioned.feedbackOk
         ? null
-        : "SES identity created, but MAIL FROM or feedback setup needs another check.",
+        : (detailText ??
+          "SES identity created, but MAIL FROM or feedback setup needs another check."),
+    errorDetail: detailText,
   };
 }
 

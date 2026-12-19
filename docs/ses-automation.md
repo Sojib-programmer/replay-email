@@ -55,6 +55,16 @@ policy `replay-ses-identity-automation`:
 }
 ```
 
+**Resource-scope hypothesis (19 Dec 2026, tx.artefector.com):** ownership
+verified, but Check sending setup returned a generic error with no DKIM
+tokens — `CreateEmailIdentity` may be denied because the identity does
+not exist yet, so IAM cannot match `identity/*` for a create call and
+may require `Resource: "*"` (or a separate statement: Create on `*`,
+Get/Put on `identity/*`). Unproven until the surfaced SES error detail
+(status + type + message, shown in Domains UI since this fix) confirms
+an AccessDenied on create. Do not widen blindly: read the exact error
+first, then split statements if confirmed. No IAM change in this fix.
+
 Deliberately no `ses:SendEmail` (send user stays separate), no delete,
 no list, no other region/account. Note: sending from a newly created
 identity also requires that identity ARN on the existing
