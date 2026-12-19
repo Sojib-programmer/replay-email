@@ -145,8 +145,19 @@ export type ProvisionResult =
       errorStep?: string;
     };
 
-/** Idempotent: existing identity (409) is fetched, MAIL FROM + feedback
- *  are re-asserted, DKIM tokens/status returned for the Domains UI. */
+/** SES signals an existing identity as 409, or as 400 with an
+ *  already-exist type/message (seen live: "Email identity
+ *  tx.artefector.com already exist."). Both mean: continue idempotently.
+ *  A 400 for any other reason still fails honestly. */
+export function isExistingIdentity(status: number, json: unknown): boolean {
+  if (status === 409) return true;
+  if (status !== 400) return false;
+  const detail = sesErrorDetail(status, json);
+  return /already\s*exist/i.test(`${detail.type ?? ""} ${detail.message}`);
+}
+
+/** Idempotent: existing identity (409, or 400 already-exist) is fetched,
+ *  MAIL FROM + feedback are re-asserted, DKIM tokens/status returned. */
 export async function provisionSesIdentity(
   domainRaw: string,
   env: SesIdentityEnv = process.env,
@@ -168,7 +179,7 @@ export async function provisionSesIdentity(
       createIdentityPayload(domain),
       fetchFn,
     );
-    if (!id.ok && id.status !== 409) {
+    if (!id.ok && !isExistingIdentity(id.status, id.json)) {
       const errorDetail = sesErrorDetail(id.status, id.json);
       console.error("SES CreateEmailIdentity failed", errorDetail);
       return {

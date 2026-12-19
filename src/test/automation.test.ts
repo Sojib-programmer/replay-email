@@ -38,6 +38,20 @@ describe("automation",()=>{
   expect(calls).toHaveLength(4);
   const gate=await sesSendingGate("tx.example.com",env,fetchFn as typeof fetch);
   expect(gate).toEqual({allowed:false,missing:"dkim"})});
+ it("provision idempotent on 400 already-exist, other 400 fails",async()=>{
+  const env={AWS_REGION:"eu-north-1",AWS_SES_AUTOMATION_ENABLED:"1",AWS_SES_SNS_TOPIC_ARN:"arn:aws:sns:eu-north-1:608744603238:replay-ses-events",AWS_SES_AUTOMATION_ACCESS_KEY_ID:"AKIDEXAMPLE",AWS_SES_AUTOMATION_SECRET_ACCESS_KEY:"secret-example"};
+  const calls:string[]=[];
+  const fetchFn=async(url:string|URL|Request,init?:RequestInit)=>{
+   const u=String(url);calls.push(`${init?.method} ${u}`);
+   if(u.endsWith("/v2/email/identities"))return Response.json({__type:"BadRequestException",message:"Email identity tx.artefector.com already exist."},{status:400});
+   if(init?.method==="GET")return Response.json({VerifiedForSendingStatus:true,DkimAttributes:{Status:"SUCCESS",Tokens:["t1","t2","t3"]},MailFromAttributes:{MailFromDomain:"mail.tx.artefector.com",MailFromDomainStatus:"SUCCESS"}});
+   return Response.json({})};
+  const r=await provisionSesIdentity("tx.artefector.com",env,fetchFn as typeof fetch);
+  expect(r).toMatchObject({ok:true,identityStatus:400,mailFromOk:true,feedbackOk:true});
+  if("ses" in r)expect(r.ses?.dkimTokens).toEqual(["t1","t2","t3"]);
+  expect(calls).toHaveLength(4);
+  const bad=await provisionSesIdentity("tx.artefector.com",env,(async()=>Response.json({__type:"BadRequestException",message:"Invalid domain"},{status:400})) as typeof fetch);
+  expect(bad).toMatchObject({ok:false,name:"ses_identity_failed",status:400})});
  it("provision surfaces SES error detail, no secrets",async()=>{
   const env={AWS_REGION:"eu-north-1",AWS_SES_AUTOMATION_ENABLED:"1",AWS_SES_SNS_TOPIC_ARN:"arn:aws:sns:eu-north-1:608744603238:replay-ses-events",AWS_SES_AUTOMATION_ACCESS_KEY_ID:"AKIDEXAMPLE",AWS_SES_AUTOMATION_SECRET_ACCESS_KEY:"secret-example"};
   const fetchFn=async()=>Response.json({__type:"AccessDeniedException",message:"not authorized to perform ses:CreateEmailIdentity"},{status:403});
