@@ -1,4 +1,5 @@
--- PROPOSAL ONLY — not applied. Apply via Lovable (schema owner) after approval.
+-- APPLIED 19 Dec 2026 via Lovable; verified provider_idx=1 in DB.
+-- Originally proposal only. Re-apply is idempotent.
 -- Do not hand-edit supabase/migrations/ or drizzle/. Idempotent.
 --
 -- Why: SES bounce/complaint/delivery intake (applySesEvent) looks emails up

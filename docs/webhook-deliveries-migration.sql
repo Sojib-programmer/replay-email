@@ -1,4 +1,5 @@
--- PROPOSAL ONLY — not applied. Apply via Lovable (schema owner) after approval.
+-- APPLIED 19 Dec 2026 via Lovable; verified table/indexes/RLS in DB.
+-- Originally proposal only.
 -- Do not hand-edit supabase/migrations/ or drizzle/.
 --
 -- Durable webhook delivery log: one row per attempt. Today retries are
