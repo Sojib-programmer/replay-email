@@ -284,9 +284,62 @@ export type Database = {
           },
         ]
       }
+      webhook_deliveries: {
+        Row: {
+          attempt: number
+          created_at: string
+          event_id: string
+          event_type: string
+          id: string
+          latency_ms: number | null
+          next_attempt_at: string | null
+          outcome: string
+          status_code: number
+          user_id: string
+          webhook_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt: number
+          created_at?: string
+          event_id: string
+          event_type: string
+          id?: string
+          latency_ms?: number | null
+          next_attempt_at?: string | null
+          outcome: string
+          status_code: number
+          user_id: string
+          webhook_id: string
+        }
+        Update: {
+          attempt?: number
+          created_at?: string
+          event_id?: string
+          event_type?: string
+          id?: string
+          latency_ms?: number | null
+          next_attempt_at?: string | null
+          outcome?: string
+          status_code?: number
+          user_id?: string
+          webhook_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_deliveries_webhook_id_fkey"
+            columns: ["webhook_id"]
+            isOneToOne: false
+            referencedRelation: "webhooks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       webhooks: {
         Row: {
+          consecutive_dead: number
           created_at: string
+          disabled_at: string | null
           events: string[]
           id: string
           last_delivery_at: string | null
@@ -297,7 +350,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          consecutive_dead?: number
           created_at?: string
+          disabled_at?: string | null
           events?: string[]
           id?: string
           last_delivery_at?: string | null
@@ -307,7 +362,9 @@ export type Database = {
           user_id: string
         }
         Update: {
+          consecutive_dead?: number
           created_at?: string
+          disabled_at?: string | null
           events?: string[]
           id?: string
           last_delivery_at?: string | null

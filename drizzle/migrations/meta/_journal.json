@@ -29,6 +29,20 @@
       "when": 1797261635207,
       "tag": "0003_create_plans_and_coupons",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797692518637,
+      "tag": "0004_provider_id_index",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797692540008,
+      "tag": "0005_webhook_deliveries",
+      "breakpoints": true
     }
   ]
 }
