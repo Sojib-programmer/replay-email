@@ -81,6 +81,11 @@ export function PillarPage({
                 </li>
               ))}
               <li>
+                <Link to="/tools/email-auth-checker" className="text-primary underline-offset-4 hover:underline">
+                  Free SPF, DKIM and DMARC checker
+                </Link>
+              </li>
+              <li>
                 <Link to="/docs" className="text-primary underline-offset-4 hover:underline">
                   Replay API documentation
                 </Link>

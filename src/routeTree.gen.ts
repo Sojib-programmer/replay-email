@@ -62,6 +62,8 @@ import { Route as GuidesEmailAuthenticationRouteImport } from './routes/guides/e
 import { Route as GuidesEmailDeliverabilityRouteImport } from './routes/guides/email-deliverability'
 import { Route as GuidesSelfHostedEmailRouteImport } from './routes/guides/self-hosted-email'
 import { Route as GuidesTransactionalEmailApiRouteImport } from './routes/guides/transactional-email-api'
+import { Route as ToolsEmailAuthCheckerRouteImport } from './routes/tools/email-auth-checker'
+import { Route as ToolsEmailTemplatesRouteImport } from './routes/tools/email-templates'
 import { Route as AuthenticatedEmailsIndexRouteImport } from './routes/_authenticated/emails.index'
 import { Route as AuthenticatedEmailsIdRouteImport } from './routes/_authenticated/emails.$id'
 import { Route as ApiPublicMcpRouteImport } from './routes/api/public/mcp'
@@ -339,6 +341,16 @@ const GuidesTransactionalEmailApiRoute =
     path: '/guides/transactional-email-api',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ToolsEmailAuthCheckerRoute = ToolsEmailAuthCheckerRouteImport.update({
+  id: '/tools/email-auth-checker',
+  path: '/tools/email-auth-checker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsEmailTemplatesRoute = ToolsEmailTemplatesRouteImport.update({
+  id: '/tools/email-templates',
+  path: '/tools/email-templates',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedEmailsIndexRoute =
   AuthenticatedEmailsIndexRouteImport.update({
     id: '/emails/',
@@ -432,6 +444,8 @@ export interface FileRoutesByFullPath {
   '/guides/email-deliverability': typeof GuidesEmailDeliverabilityRoute
   '/guides/self-hosted-email': typeof GuidesSelfHostedEmailRoute
   '/guides/transactional-email-api': typeof GuidesTransactionalEmailApiRoute
+  '/tools/email-auth-checker': typeof ToolsEmailAuthCheckerRoute
+  '/tools/email-templates': typeof ToolsEmailTemplatesRoute
   '/blog/': typeof BlogIndexRoute
   '/case-studies/': typeof CaseStudiesIndexRoute
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
@@ -494,6 +508,8 @@ export interface FileRoutesByTo {
   '/guides/email-deliverability': typeof GuidesEmailDeliverabilityRoute
   '/guides/self-hosted-email': typeof GuidesSelfHostedEmailRoute
   '/guides/transactional-email-api': typeof GuidesTransactionalEmailApiRoute
+  '/tools/email-auth-checker': typeof ToolsEmailAuthCheckerRoute
+  '/tools/email-templates': typeof ToolsEmailTemplatesRoute
   '/blog': typeof BlogIndexRoute
   '/case-studies': typeof CaseStudiesIndexRoute
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
@@ -558,6 +574,8 @@ export interface FileRoutesById {
   '/guides/email-deliverability': typeof GuidesEmailDeliverabilityRoute
   '/guides/self-hosted-email': typeof GuidesSelfHostedEmailRoute
   '/guides/transactional-email-api': typeof GuidesTransactionalEmailApiRoute
+  '/tools/email-auth-checker': typeof ToolsEmailAuthCheckerRoute
+  '/tools/email-templates': typeof ToolsEmailTemplatesRoute
   '/blog/': typeof BlogIndexRoute
   '/case-studies/': typeof CaseStudiesIndexRoute
   '/_authenticated/emails/$id': typeof AuthenticatedEmailsIdRoute
@@ -622,6 +640,8 @@ export interface FileRouteTypes {
     | '/guides/email-deliverability'
     | '/guides/self-hosted-email'
     | '/guides/transactional-email-api'
+    | '/tools/email-auth-checker'
+    | '/tools/email-templates'
     | '/blog/'
     | '/case-studies/'
     | '/emails/$id'
@@ -684,6 +704,8 @@ export interface FileRouteTypes {
     | '/guides/email-deliverability'
     | '/guides/self-hosted-email'
     | '/guides/transactional-email-api'
+    | '/tools/email-auth-checker'
+    | '/tools/email-templates'
     | '/blog'
     | '/case-studies'
     | '/emails/$id'
@@ -747,6 +769,8 @@ export interface FileRouteTypes {
     | '/guides/email-deliverability'
     | '/guides/self-hosted-email'
     | '/guides/transactional-email-api'
+    | '/tools/email-auth-checker'
+    | '/tools/email-templates'
     | '/blog/'
     | '/case-studies/'
     | '/_authenticated/emails/$id'
@@ -801,6 +825,8 @@ export interface RootRouteChildren {
   GuidesEmailDeliverabilityRoute: typeof GuidesEmailDeliverabilityRoute
   GuidesSelfHostedEmailRoute: typeof GuidesSelfHostedEmailRoute
   GuidesTransactionalEmailApiRoute: typeof GuidesTransactionalEmailApiRoute
+  ToolsEmailAuthCheckerRoute: typeof ToolsEmailAuthCheckerRoute
+  ToolsEmailTemplatesRoute: typeof ToolsEmailTemplatesRoute
   BlogIndexRoute: typeof BlogIndexRoute
   CaseStudiesIndexRoute: typeof CaseStudiesIndexRoute
   ApiPublicMcpRoute: typeof ApiPublicMcpRoute
@@ -1184,6 +1210,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesTransactionalEmailApiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tools/email-auth-checker': {
+      id: '/tools/email-auth-checker'
+      path: '/tools/email-auth-checker'
+      fullPath: '/tools/email-auth-checker'
+      preLoaderRoute: typeof ToolsEmailAuthCheckerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/email-templates': {
+      id: '/tools/email-templates'
+      path: '/tools/email-templates'
+      fullPath: '/tools/email-templates'
+      preLoaderRoute: typeof ToolsEmailTemplatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/emails/': {
       id: '/_authenticated/emails/'
       path: '/emails'
@@ -1318,6 +1358,8 @@ const rootRouteChildren: RootRouteChildren = {
   GuidesEmailDeliverabilityRoute: GuidesEmailDeliverabilityRoute,
   GuidesSelfHostedEmailRoute: GuidesSelfHostedEmailRoute,
   GuidesTransactionalEmailApiRoute: GuidesTransactionalEmailApiRoute,
+  ToolsEmailAuthCheckerRoute: ToolsEmailAuthCheckerRoute,
+  ToolsEmailTemplatesRoute: ToolsEmailTemplatesRoute,
   BlogIndexRoute: BlogIndexRoute,
   CaseStudiesIndexRoute: CaseStudiesIndexRoute,
   ApiPublicMcpRoute: ApiPublicMcpRoute,
