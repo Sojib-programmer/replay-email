@@ -141,7 +141,7 @@ export function SiteHeader() {
   );
 }
 
-const FOOTER: { title: string; links: { label: string; to: string }[] }[] = [
+const FOOTER: { title: string; links: { label: string; to?: string; href?: string }[] }[] = [
   { title: "Product", links: [
     { label: "Features", to: "/features" }, { label: "Pricing", to: "/pricing" },
     { label: "Use cases", to: "/use-cases" }, { label: "Case studies", to: "/case-studies" },
@@ -151,8 +151,9 @@ const FOOTER: { title: string; links: { label: string; to: string }[] }[] = [
     { label: "Self-hosting", to: "/self-hosting" }, { label: "Changelog", to: "/changelog" },
   ]},
   { title: "Company", links: [
-    { label: "About", to: "/about" }, { label: "Contact", to: "/contact" },
-    { label: "Press", to: "/press" }, { label: "Partnership", to: "/partnership" },
+    { label: "About", to: "/about" }, { label: "Team", to: "/about" },
+    { label: "Careers", href: "https://labour.bd" }, { label: "Investors", to: "/contact" },
+    { label: "Contact", to: "/contact" }, { label: "Press", to: "/press" },
   ]},
   { title: "Legal", links: [
     { label: "Privacy", to: "/privacy" }, { label: "Terms", to: "/terms" },
@@ -163,7 +164,7 @@ const FOOTER: { title: string; links: { label: string; to: string }[] }[] = [
 export function SiteFooter() {
   return (
     <footer className="relative border-t bg-card/60">
-      <div className="mx-auto grid w-full max-w-7xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.5fr_repeat(4,1fr)] lg:gap-10">
+      <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.25fr_repeat(4,minmax(0,1fr))] lg:gap-8">
         <div>
           <Logo />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -173,14 +174,18 @@ export function SiteFooter() {
             A <a href="https://marketsyncglobal.com" target="_blank" rel="noreferrer" className="font-semibold text-foreground underline-offset-4 hover:underline">MarketSync Global</a> product
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-10 sm:grid-cols-4 lg:contents">
+        <div className="grid grid-cols-2 gap-10 sm:grid-cols-4 lg:col-span-4">
           {FOOTER.map((col) => (
             <nav key={col.title} aria-label={col.title}>
               <h2 className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">{col.title}</h2>
               <ul className="mt-5 grid gap-1.5 text-[15px]">
                 {col.links.map((l) => (
                   <li key={l.label}>
-                    <Link to={l.to} className="inline-flex min-h-9 items-center text-muted-foreground transition-colors hover:text-foreground">{l.label}</Link>
+                    {l.href ? (
+                      <a href={l.href} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-muted-foreground transition-colors hover:text-foreground">{l.label}</a>
+                    ) : (
+                      <Link to={l.to!} className="inline-flex min-h-9 items-center text-muted-foreground transition-colors hover:text-foreground">{l.label}</Link>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -263,12 +268,12 @@ export function FeatureGrid({
 
 export function FinalCta() {
   return (
-    <Reveal as="section" className="my-16 rounded-3xl border bg-card px-6 py-12 text-center shadow-[0_24px_50px_-32px_rgba(16,27,56,0.45)] sm:px-10">
-      <h2 className="text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">Join Replay</h2>
+    <Reveal as="section" className="my-12 rounded-3xl border bg-card px-6 py-9 text-center shadow-[0_24px_50px_-32px_rgba(16,27,56,0.45)] sm:px-10">
+      <h2 className="text-3xl font-semibold tracking-[-0.03em] text-balance">Join Replay</h2>
       <p className="mx-auto mt-3 max-w-md leading-relaxed text-muted-foreground">
         Your domain. Your log. Email you own.
       </p>
-      <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
         <Button asChild size="lg">
           <Link to="/auth" search={{ mode: "signup" }}>Create free account</Link>
         </Button>
