@@ -54,13 +54,13 @@ const PROVIDERS = [
   {
     name: "Replay",
     pricing:
-      "Free trial $0 (200 emails); Managed Starter $19/mo (50,000 emails), Growth $49/mo (200,000 emails), monthly hard cap, no overage charge, 30-day free trial (200 emails total maximum per customer, no card, verified domain required, one per workspace/domain)",
+      "Free trial $0 (200 emails); Launch $9/mo (10,000 emails, built for South Asia startups), Managed Starter $19/mo (50,000), Growth $49/mo (200,000), monthly hard cap, no overage charge, 30-day free trial (200 emails total maximum per customer, no card, verified domain required, one per workspace/domain)",
     selfHost: "Roadmap — public install pack not released yet; managed live today",
     control: "Managed: your verified domain + log; own server/IP is self-host roadmap, not public yet",
     bestFor: "Teams that want managed sending today, ownership path on the roadmap",
     strengths: [
       "Verified-domain sending with full message log",
-      "Flat plan pricing: $19/50k, $49/200k",
+      "Flat plan pricing: $9/10k, $19/50k, $49/200k",
       "Message log with replay and recovery",
       "MCP server: your AI agent connects and tests for you",
       "Paid forwarding aliases to your Gmail (managed onboarding)",
@@ -181,7 +181,7 @@ const TRADITIONAL: { label: string; traditional: string; replay: string }[] = [
     traditional:
       "Buy Google Workspace seats per address, or juggle a separate forwarding service and its DNS.",
     replay:
-      "Paid plans add forwarding aliases to the Gmail you already read (Starter 5, Growth 25) via managed onboarding — no extra seats. Honest limits: aliases not mailboxes, no catch-all or reply-from in phase 1, not on the free trial.",
+      "Paid plans add forwarding aliases to the Gmail you already read (Launch 2, Starter 5, Growth 25) via managed onboarding — no extra seats. Honest limits: aliases not mailboxes, no catch-all or reply-from in phase 1, not on the free trial.",
   },
   {
     label: "Trying it",
@@ -194,7 +194,7 @@ const TRADITIONAL: { label: string; traditional: string; replay: string }[] = [
     traditional:
       "Bounce hunting across dashboards, support tickets to see your own logs, per-message bills that grow with you.",
     replay:
-      "One log for every send, signed webhooks for delivered/bounced/complained, automatic suppressions, idempotent retries — and flat plan pricing ($19/50k, $49/200k) instead of per-message creep.",
+      "One log for every send, signed webhooks for delivered/bounced/complained, automatic suppressions, idempotent retries — and flat plan pricing ($9/10k, $19/50k, $49/200k) instead of per-message creep.",
   },
   {
     label: "Business benefit",

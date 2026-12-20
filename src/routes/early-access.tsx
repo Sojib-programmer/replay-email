@@ -37,7 +37,7 @@ function Page() {
           </div>
         </section>
         <p className="text-sm text-muted-foreground">
-          Managed Starter $19/month (50,000 emails) · Managed Growth $49/month (200,000 emails) ·
+          Launch $9/month (10,000 emails, South Asia startups) · Managed Starter $19/month (50,000) · Managed Growth $49/month (200,000) ·
           monthly hard cap, no overage charge · 30-day free trial: 200 emails total maximum per customer, no
           card, verified domain required, one per workspace/domain.
         </p>

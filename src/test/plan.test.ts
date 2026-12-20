@@ -53,6 +53,7 @@ describe("paid exemption", () => {
     };
     expect(isPaidActive(starter, now)).toBe(true);
     expect(monthlyQuota(starter, now)).toBe(50_000);
+    expect(monthlyQuota({ plan: "launch", status: "active", currentPeriodEnd: null }, now)).toBe(10_000);
     expect(monthlyQuota(null, now)).toBe(200);
   });
   it("monthly quota window is UTC calendar month; hard cap at quota", () => {
@@ -141,5 +142,20 @@ describe("startup pilot guard", () => {
     expect(withinStartupCaps(149, 4999, 1)).toBe(true);
     expect(withinStartupCaps(150, 100, 1)).toBe(false);
     expect(withinStartupCaps(0, 5000, 1)).toBe(false);
+  });
+});
+
+import { CREDIT_PACKS, creditBalance, creditsNeeded } from "@/lib/plan";
+describe("credit packs", () => {
+  it("$5/5k and $10/15k, 12-month expiry, consumed beyond quota only", () => {
+    expect(CREDIT_PACKS.pack5k).toMatchObject({ usd: 5, credits: 5000, expiryDays: 365 });
+    expect(CREDIT_PACKS.pack15k).toMatchObject({ usd: 10, credits: 15000, expiryDays: 365 });
+    expect(creditsNeeded(9000, 500, 10000)).toBe(0);
+    expect(creditsNeeded(9900, 500, 10000)).toBe(400);
+    const now = new Date("2026-12-21T00:00:00Z");
+    expect(creditBalance([
+      { remaining: 100, expiresAt: "2027-12-21T00:00:00Z" },
+      { remaining: 50, expiresAt: "2026-01-01T00:00:00Z" },
+    ], now)).toBe(100);
   });
 });

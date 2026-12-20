@@ -6,7 +6,7 @@ const FAQS: [string, string][] = [
     "Can I self-host transactional email?",
     "Not with Replay yet: the public self-host pack and open-source release are on the roadmap and not public. Managed Replay is live today. In general, self-hosting means a mail engine such as Postal on a server with port 25 and reverse DNS.",
   ],
-  ["What does self-hosted cost?", "Replay self-hosting is not available yet, so it has no price today. Managed Replay: free trial, then $19 or $49/month."],
+  ["What does self-hosted cost?", "Replay self-hosting is not available yet, so it has no price today. Managed Replay: free trial, then $9, $19 or $49/month."],
 ];
 export const Route = createFileRoute("/guides/self-hosted-email")({
   head: () =>
@@ -44,7 +44,7 @@ function Page() {
           id: "cost",
           title: "Cost and control",
           body: [
-            "Replay self-hosting has no price today because the public pack is not released yet. Managed plans start at $19/month after a free trial.",
+            "Replay self-hosting has no price today because the public pack is not released yet. Managed plans start at $9/month after a free trial.",
           ],
         },
         {

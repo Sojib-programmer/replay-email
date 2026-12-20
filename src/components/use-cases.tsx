@@ -337,7 +337,7 @@ const USE_CASES: UseCase[] = [
       "Forwarding to an unverified inbox is an abuse and privacy risk",
     ],
     solution: [
-      "Starter includes 5 aliases, Growth 25 (+10 for $5/month), on your verified domain",
+      "Launch includes 2 aliases, Starter 5, Growth 25 (+10 for $5/month), on your verified domain",
       "Every destination Gmail click-verifies before a single message forwards",
       "Forwarding runs on inbound routing; sending stays on your separate verified subdomain, so reputation never mixes",
       "Aliases, not mailboxes: no inbox or storage held in Replay, metadata-only logs",
@@ -359,7 +359,7 @@ const USE_CASES: UseCase[] = [
     snippet: `hello@yourapp.com    -> you@gmail.com (verified)
 support@yourapp.com  -> you@gmail.com (verified)
 billing@yourapp.com  -> you@gmail.com (verified)
-# Starter: 5 aliases · Growth: 25 · +10 for $5/month`,
+# Launch: 2 aliases · Starter: 5 · Growth: 25 · +10 for $5/month`,
   },
 ];
 

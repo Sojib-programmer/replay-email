@@ -8,46 +8,47 @@ import { seo } from "@/lib/seo";
 import { FAQS, PLANS } from "@/lib/site-content";
 
 const d =
-  "Replay pricing: $0 managed free trial (200 emails, no card), Managed Starter $19/month for 50,000 emails/month, Managed Growth $49/month for 200,000 emails/month, monthly hard cap, no overage charge. Start a 30-day free trial — 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.";
+  "Replay pricing: $0 managed free trial (200 emails, no card), Launch $9/month for 10,000 emails/month (built for South Asia startups), Managed Starter $19/month for 50,000, Managed Growth $49/month for 200,000, monthly hard cap, no overage charge. Start a 30-day free trial — 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.";
 export const Route = createFileRoute("/pricing")({
   head: () => seo("/pricing", "Pricing — Replay", d),
   component: Page,
 });
 
 const RAILS = [
-  { name: "Whop", body: "International card subscription in USD. Starter $19/month, Growth $49/month." },
+  { name: "Whop", body: "International card subscription in USD. Launch $9/month, Starter $19/month, Growth $49/month." },
   { name: "Contra", body: "International invoice in USD. Contra's fee is shown before you pay; activation is manual after verified payment." },
   { name: "EPS", body: "Bangladesh card, bKash and Nagad in BDT from Billing. No auto-renew promise on EPS." },
 ] as const;
 
-const COMPARE: [string, string, string, string][] = [
-  ["Monthly emails included", "200 total (trial)", "50,000", "200,000"],
-  ["Over quota", "Trial cap", "Hard cap — pauses, no overage charge", "Hard cap — pauses, no overage charge"],
-  ["Free trial", "200 total, no card", "Included", "Included"],
-  ["Verified domains + signed webhooks", "Yes", "Yes", "Yes"],
-  ["Full message log", "Yes", "Yes", "Yes"],
-  ["MCP for AI agents", "Yes", "Yes", "Yes"],
-  ["Inbound forwarding aliases", "—", "5 (paid)", "25 (paid)"],
-  ["Self-hosting", "Roadmap, not public yet", "Roadmap", "Roadmap"],
+const COMPARE: [string, string, string, string, string][] = [
+  ["Monthly emails included", "200 total (trial)", "10,000", "50,000", "200,000"],
+  ["Over quota", "Trial cap", "Hard cap — pauses, no overage charge", "Hard cap — pauses, no overage charge", "Hard cap — pauses, no overage charge"],
+  ["Free trial", "200 total, no card", "Included", "Included", "Included"],
+  ["Verified domains + signed webhooks", "Yes", "Yes", "Yes", "Yes"],
+  ["Full message log", "Yes", "Yes", "Yes", "Yes"],
+  ["MCP for AI agents", "Yes", "Yes", "Yes", "Yes"],
+  ["Mailboxes", "1", "2", "3", "10"],
+  ["Inbound forwarding aliases", "—", "2 (paid)", "5 (paid)", "25 (paid)"],
+  ["Self-hosting", "Roadmap, not public yet", "Roadmap", "Roadmap", "Roadmap"],
 ];
 
 function Page() {
   return (
     <PublicPage wide>
       <PageHero eyebrow="Pricing" title="Pay for infrastructure, not permission" lead={d} />
-      <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {PLANS.map((p, i) => (
           <Reveal
             as="article"
             delay={i * 80}
             key={p.name}
             className={
-              i === 1
+              i === 2
                 ? "gradient-border premium-card relative flex flex-col rounded-2xl bg-card p-6 shadow-[0_24px_50px_-30px_rgba(99,91,255,0.6)] lg:-my-3 lg:py-9"
                 : "premium-card flex flex-col rounded-2xl border bg-card p-6 shadow-[0_1px_2px_rgba(16,27,56,0.05),0_18px_40px_-30px_rgba(16,27,56,0.45)]"
             }
           >
-            {i === 1 ? (
+            {i === 2 ? (
               <span className="absolute -top-3 left-6 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white shadow-md">
                 Most popular
               </span>
@@ -65,7 +66,7 @@ function Page() {
                 </li>
               ))}
             </ul>
-            <Button asChild variant={i === 1 ? "default" : "outline"} size="lg" className="mt-7 w-full">
+            <Button asChild variant={i === 2 ? "default" : "outline"} size="lg" className="mt-7 w-full">
               <Link to="/auth" search={{ mode: "signup", ...("plan" in p ? { plan: p.plan } : {}) }}>
                 {p.cta}
               </Link>
@@ -81,11 +82,12 @@ function Page() {
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Compare</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Plans side by side</h2>
         <div className="mt-8 overflow-x-auto rounded-2xl border bg-card shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
-          <table className="w-full min-w-[640px] text-left text-sm">
+          <table className="w-full min-w-[820px] text-left text-sm">
             <thead>
               <tr className="border-b bg-muted/50">
                 <th scope="col" className="p-4 font-semibold"> </th>
                 <th scope="col" className="p-4 font-semibold">Free trial $0</th>
+                <th scope="col" className="p-4 font-semibold">Launch $9</th>
                 <th scope="col" className="p-4 font-semibold text-primary">Starter $19</th>
                 <th scope="col" className="p-4 font-semibold">Growth $49</th>
               </tr>
@@ -97,6 +99,7 @@ function Page() {
                   <td className="p-4">{row[1]}</td>
                   <td className="p-4">{row[2]}</td>
                   <td className="p-4">{row[3]}</td>
+                  <td className="p-4">{row[4]}</td>
                 </tr>
               ))}
             </tbody>
@@ -104,6 +107,17 @@ function Page() {
         </div>
       </Reveal>
 
+      <Reveal as="section" aria-label="Pay as you go" className="border-t border-border/60 py-14 sm:py-16">
+        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Pay as you go</p>
+        <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Credit packs, no subscription</h2>
+        <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
+          $5 for 5,000 credits or $10 for 15,000 credits, one-time. Credits are used only after
+          your monthly plan quota, stay valid 12 months, and sending hard-caps at quota + credits
+          — no surprise overage bill. Verified domain required; rate limits and suppressions apply.
+          Pay via Whop in USD or EPS in BDT (৳610 / ৳1,220 at labelled ৳122/$); Contra adds its
+          $15 fee ($20 / $25 total), so Whop or EPS is better value for packs.
+        </p>
+      </Reveal>
       <Reveal as="section" aria-label="Payment" className="border-t border-border/60 py-14 sm:py-16">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Payment</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Three honest ways to pay</h2>

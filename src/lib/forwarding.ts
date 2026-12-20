@@ -1,7 +1,7 @@
 /** Forwarding self-serve rules. Pure; Cloudflare I/O is phase-2 proposal.
  * Paid only, verified domain, Gmail click-verify, no catch-all/loops. */
 import{normalizeDomain}from"./ses-identity";
-export const FORWARDING_QUOTA={trial:0,starter:5,growth:25}as const;
+export const FORWARDING_QUOTA={trial:0,launch:2,starter:5,growth:25}as const;
 const reserved=new Set(["admin","billing","support","postmaster","abuse","security"]);
 export function validateAlias(alias:string,domain:string,ownedDomains:readonly string[]){
  const a=alias.trim().toLowerCase(),d=normalizeDomain(domain);

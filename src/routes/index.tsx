@@ -167,7 +167,7 @@ function Index() {
             </Button>
           </div>
           <p className="mt-4 text-sm text-muted-foreground">
-            Free trial 200 emails, no card · Starter $19/mo for 50,000 · Growth $49/mo for 200,000
+            Free trial 200 emails, no card · Launch $9/mo for 10,000 (South Asia startups) · Starter $19/mo for 50,000 · Growth $49/mo for 200,000
           </p>
         </div>
         <DashboardMock />
@@ -282,7 +282,7 @@ function Index() {
                   Pricing
                 </th>
                 <td className="p-4">Per-message tiers</td>
-                <td className="p-4">$0 trial, then $19/$49 managed</td>
+                <td className="p-4">$0 trial, then $9/$19/$49 managed</td>
               </tr>
             </tbody>
           </table>
@@ -294,17 +294,17 @@ function Index() {
           Pricing
         </h2>
         <p className="mt-3 leading-[1.7] text-muted-foreground">
-          Start with a $0 managed free trial. Managed plans start at $19/month. Self-hosting is
+          Start with a $0 managed free trial. Managed plans start at $9/month. Self-hosting is
           on the roadmap and not public yet.
         </p>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {PLANS.map((p, i) => (
             <Reveal
               as="article"
               delay={i * 80}
               key={p.name}
               className={
-                i === 1
+                i === 2
                   ? "gradient-border premium-card rounded-2xl bg-card p-6 shadow-[0_20px_44px_-28px_rgba(99,91,255,0.55)]"
                   : "premium-card rounded-2xl border bg-card p-6 shadow-[0_1px_2px_rgba(16,27,56,0.05),0_16px_36px_-28px_rgba(16,27,56,0.4)]"
               }
@@ -319,7 +319,7 @@ function Index() {
                   <li key={point} className="flex gap-2"><span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />{point}</li>
                 ))}
               </ul>
-              <Button asChild variant={i === 1 ? "default" : "outline"} className="mt-5 w-full">
+              <Button asChild variant={i === 2 ? "default" : "outline"} className="mt-5 w-full">
                 <Link to="/auth" search={{ mode: "signup", ...("plan" in p ? { plan: p.plan } : {}) }}>{p.cta}</Link>
               </Button>
             </Reveal>

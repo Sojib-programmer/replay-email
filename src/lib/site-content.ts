@@ -17,7 +17,7 @@ export const FAQS = [
   },
   {
     q: "Can I buy a managed plan?",
-    a: "Managed Starter is $19/month with 50,000 emails/month included and Managed Growth is $49/month with 200,000 emails/month included. Both plans are a monthly hard cap: sending pauses at the limit, with no overage charge. Pay via Whop or Contra in USD, or EPS in BDT (Bangladesh card, bKash, Nagad) from Billing; your plan activates after verified payment.",
+    a: "Launch is $9/month with 10,000 emails/month included (built for South Asia startups), Managed Starter is $19/month with 50,000, and Managed Growth is $49/month with 200,000. All plans are a monthly hard cap: sending pauses at the limit, with no overage charge. Pay via Whop or Contra in USD, or EPS in BDT (Bangladesh card, bKash, Nagad) from Billing; your plan activates after verified payment.",
   },
   {
     q: "Is there a free trial?",
@@ -25,7 +25,7 @@ export const FAQS = [
   },
   {
     q: "Is self-hosting available today?",
-    a: "No. Self-hosting, the public install pack and the open-source release are on the roadmap and not public yet, so there is no self-hosted plan to buy or download today. Managed Replay is live: free trial, then $19 or $49/month.",
+    a: "No. Self-hosting, the public install pack and the open-source release are on the roadmap and not public yet, so there is no self-hosted plan to buy or download today. Managed Replay is live: free trial, then $9, $19 or $49/month.",
   },
   {
     q: "How do I pay, and are taxes included?",
@@ -55,6 +55,22 @@ export const PLANS = [
       "Self-hosting: roadmap, not public yet",
     ],
     cta: "Start free trial",
+  },
+  {
+    name: "Launch",
+    plan: "launch" as const,
+    price: "$9",
+    period: "/month",
+    points: [
+      "10,000 emails/month included",
+      "Built for South Asia startups — Bangladesh, India, Pakistan, Nepal, Sri Lanka",
+      "Monthly hard cap — no overage charge",
+      "Pay in BDT via EPS (৳1,098, labelled ৳122/$ assumption) or USD via Whop",
+      "HTTP API, mailbox (2), domains, signed webhooks, email log",
+      "MCP server for AI agents (send, list, inspect)",
+      "Inbound forwarding: 2 aliases to verified Gmail (paid, managed onboarding)",
+    ],
+    cta: "Start 30-day free trial",
   },
   {
     name: "Managed Starter",
@@ -163,7 +179,7 @@ export const POSTS = [
     body: [
       "Hosted APIs are fast to start and bill per message on shared infrastructure. Self-hosting trades server operations for your own IP reputation, data and flat infrastructure cost.",
       "The right choice depends on volume, compliance and how much of the stack your team wants to own.",
-      "Managed Replay is live today ($19/$49 per month after a free trial); a public self-host release is on the roadmap and not available yet, so do not plan a deployment around it today.",
+      "Managed Replay is live today ($9/$19/$49 per month after a free trial); a public self-host release is on the roadmap and not available yet, so do not plan a deployment around it today.",
     ],
   },
   {

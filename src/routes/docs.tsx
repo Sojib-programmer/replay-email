@@ -263,7 +263,7 @@ export function isFromReplay(rawBody, headers, secret) {
 
         <Section title="Inbound forwarding to Gmail (paid plans)">
           <p className="text-sm text-muted-foreground">
-            Paid Starter (5 aliases) and Growth (25 aliases) can add forwarding addresses such as{" "}
+            Paid Launch (2 aliases), Starter (5 aliases) and Growth (25 aliases) can add forwarding addresses such as{" "}
             <code className="font-mono text-foreground">hello@yourdomain.com</code> that deliver to
             a verified Gmail inbox. This is managed onboarding today, not a self-serve dashboard
             toggle: after your paid plan is activated in writing, we set up the routing with you

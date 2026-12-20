@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { PLANS } from "@/lib/site-content";
 const read=(p:string)=>readFileSync(new URL(p,import.meta.url),"utf8");
 describe("premium motion + pricing trim",()=>{
- it("only $0/$19/$49 plans, no Business/Custom",()=>{
-   expect(PLANS.map(p=>p.price)).toEqual(["$0","$19","$49"]);
+ it("only $0/$9/$19/$49 plans, no Business/Custom",()=>{
+   expect(PLANS.map(p=>p.price)).toEqual(["$0","$9","$19","$49"]);
    expect(JSON.stringify(PLANS)).not.toMatch(/Business|Custom/);
    // $0 is the managed free trial; self-hosting must read roadmap, never ready today.
    expect(PLANS[0].name).toBe("Free trial");

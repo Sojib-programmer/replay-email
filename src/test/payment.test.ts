@@ -31,6 +31,13 @@ const event = {
 
 describe("payment prices", () => {
   it("Whop USD, Contra +$15 fee, EPS BDT at labelled 122 rate", () => {
+    expect(priceFor("pack5k", "whop")).toEqual({ amount: 5, currency: "USD" });
+    expect(priceFor("pack15k", "whop")).toEqual({ amount: 10, currency: "USD" });
+    expect(priceFor("pack5k", "contra")).toEqual({ amount: 20, currency: "USD" });
+    expect(priceFor("pack15k", "eps")).toEqual({ amount: 1220, currency: "BDT" });
+    expect(priceFor("launch", "whop")).toEqual({ amount: 9, currency: "USD" });
+    expect(priceFor("launch", "contra")).toEqual({ amount: 24, currency: "USD" });
+    expect(priceFor("launch", "eps")).toEqual({ amount: 1098, currency: "BDT" });
     expect(priceFor("starter", "whop")).toEqual({ amount: 19, currency: "USD" });
     expect(priceFor("growth", "whop")).toEqual({ amount: 49, currency: "USD" });
     expect(priceFor("starter", "contra")).toEqual({ amount: 34, currency: "USD" });

@@ -27,6 +27,13 @@ const PLANS = [
     body: "200 emails total, no card, verified domain required. Self-hosting is on the roadmap and not public yet — there is no self-hosted plan today.",
   },
   {
+    name: "Launch",
+    price: "$9",
+    period: "/month",
+    icon: Sparkles,
+    body: "10,000 emails/month, hard cap — sending pauses at the limit, no overage charge. Built for South Asia startups. 2 mailboxes, 2 forwarding aliases (managed onboarding).",
+  },
+  {
     name: "Managed Starter",
     price: "$19",
     period: "/month",
@@ -69,7 +76,7 @@ function Page() {
   const [payResult, setPayResult] = useState<string | null>(null);
   const [payLink, setPayLink] = useState<string | null>(null);
   const payMutation = useMutation({
-    mutationFn: (v: { plan: "starter" | "growth"; rail: "whop" | "contra" | "eps" }) =>
+    mutationFn: (v: { plan: "launch" | "starter" | "growth" | "pack5k" | "pack15k"; rail: "whop" | "contra" | "eps" }) =>
       pay({ data: v }),
     onSuccess: (r) => {
       if (!r.ok) return void toast.error(r.error);
@@ -121,23 +128,26 @@ function Page() {
           One coupon per account and per verified domain. Verify a domain first.
         </p>
       </SectionCard>
-      {!plan?.paidActive && (
+      {(
         <SectionCard
-          title="Upgrade — pay via Whop, Contra or EPS"
+          title="Upgrade or top up — pay via Whop, Contra or EPS"
           icon={ArrowUpRight}
           className="mb-4"
         >
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Starter $19/month · Growth $49/month on Whop. Contra adds a $15 fee (customer pays
-            $34 / $64). EPS charges ৳2,318 / ৳5,978 in BDT (rate assumption ৳122/$) for
-            Bangladesh card, bKash and Nagad, monthly re-checkout with no auto-renew. No charge happens on Replay: you pay on the
+            Launch $9/month · Starter $19/month · Growth $49/month on Whop. Contra adds a $15 fee (customer pays
+            $24 / $34 / $64 — for Launch, Whop or EPS is better value). EPS charges ৳1,098 / ৳2,318 / ৳5,978 in BDT (rate assumption ৳122/$) for
+            Bangladesh card, bKash and Nagad, monthly re-checkout with no auto-renew. Pay-as-you-go credits: $5 for 5,000 or $10 for 15,000 (EPS ৳610 / ৳1,220; Contra $20 / $25 total incl. $15 fee — Whop/EPS better value), valid 12 months, used only after your monthly quota, hard cap at quota + credits. No charge happens on Replay: you pay on the
             rail, and your plan activates after verified payment.
           </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {(
               [
+                ["launch", "Launch — $9/month"],
                 ["starter", "Starter — $19/month"],
                 ["growth", "Growth — $49/month"],
+                ["pack5k", "Credits 5,000 — $5 one-time"],
+                ["pack15k", "Credits 15,000 — $10 one-time"],
               ] as const
             ).map(([planId, label]) => (
               <div key={planId} className="rounded-2xl border border-border bg-muted/40 p-4 sm:p-5">
@@ -175,7 +185,7 @@ function Page() {
           )}
         </SectionCard>
       )}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {PLANS.map((p) => (
           <article key={p.name} className="dash-card dash-card-hover p-5 sm:p-6">
             <div className="flex items-start justify-between gap-3">

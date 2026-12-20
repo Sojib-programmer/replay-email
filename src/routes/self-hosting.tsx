@@ -56,7 +56,7 @@ function Page() {
           <h2 className="text-xl font-semibold text-foreground">Costs</h2>
           <p className="mt-3">
             There is no self-hosted price today because the public install pack is not released
-            yet. Managed Replay is live: free trial, then $19 or $49/month.
+            yet. Managed Replay is live: free trial, then $9, $19 or $49/month.
           </p>
         </section>
       </div>

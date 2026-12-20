@@ -3,26 +3,31 @@ import { z } from "zod";
 /** Replay payment rails. Pure rules only; I/O in payment.server.ts.
  *  Whop + Contra charge USD. EPS charges BDT: amount = USD x rate, rate
  *  documented here and overridable server-side via REPLAY_BDT_PER_USD.
- *  Default 122 BDT/USD is a labelled pricing assumption (InboxNumber ৳781 ≈ $6.40 pattern; Starter ৳2,318, Growth ৳5,978), not a live FX quote —
+ *  Default 122 BDT/USD is a labelled pricing assumption (InboxNumber ৳781 ≈ $6.40 pattern; Launch ৳1,098, Starter ৳2,318, Growth ৳5,978), not a live FX quote —
  *  the exact BDT total is shown before payment and must match to activate. */
 export const DEFAULT_BDT_PER_USD = 122;
 export const PAYMENT_RAILS = ["whop", "contra", "eps"] as const;
 export type PaymentRail = (typeof PAYMENT_RAILS)[number];
-export const PAID_PLANS = ["starter", "growth"] as const;
+export const PAID_PLANS = ["launch", "starter", "growth"] as const;
 export type PaidPlan = (typeof PAID_PLANS)[number];
 
-export const PLAN_PRICES_USD: Record<PaidPlan, number> = { starter: 19, growth: 49 };
+export const PLAN_PRICES_USD: Record<PaidPlan, number> = { launch: 9, starter: 19, growth: 49 };
+export const CREDIT_PACKS_USD = { pack5k: 5, pack15k: 10 } as const;
+export type CreditPack = keyof typeof CREDIT_PACKS_USD;
+export const PURCHASABLE = [...PAID_PLANS, "pack5k", "pack15k"] as const;
+export type Purchasable = (typeof PURCHASABLE)[number];
+export const isCreditPack = (p: Purchasable): p is CreditPack => p in CREDIT_PACKS_USD;
 
-export function priceFor(plan: PaidPlan, rail: PaymentRail, bdtPerUsd = DEFAULT_BDT_PER_USD) {
-  const usd = PLAN_PRICES_USD[plan];
+export function priceFor(plan: Purchasable, rail: PaymentRail, bdtPerUsd = DEFAULT_BDT_PER_USD) {
+  const usd = isCreditPack(plan) ? CREDIT_PACKS_USD[plan] : PLAN_PRICES_USD[plan];
   if (rail === "eps") return { amount: Math.round(usd * bdtPerUsd), currency: "BDT" as const };
-  // Contra Free adds a $15/payment fee: customer pays $34 / $64 total.
+  // Contra Free adds a $15/payment fee: plans $24/$34/$64, packs $20/$25 total.
   if (rail === "contra") return { amount: usd + 15, currency: "USD" as const };
   return { amount: usd, currency: "USD" as const };
 }
 
 export const paymentRequestSchema = z.object({
-  plan: z.enum(PAID_PLANS),
+  plan: z.enum(PURCHASABLE),
   rail: z.enum(PAYMENT_RAILS),
 });
 export type PaymentRequestInput = z.infer<typeof paymentRequestSchema>;
@@ -40,12 +45,12 @@ export const canPaymentTransition = (from: PaymentStatus, to: PaymentStatus) =>
 
 /** Env var holding the hosted checkout/invoice link per rail+plan.
  *  Unset = honest invoice-request fallback, never a fake checkout. */
-export function paymentLinkEnv(rail: PaymentRail, plan: PaidPlan): string {
+export function paymentLinkEnv(rail: PaymentRail, plan: Purchasable): string {
   return `REPLAY_${rail.toUpperCase()}_${plan.toUpperCase()}_URL`;
 }
 export function resolvePaymentLink(
   rail: PaymentRail,
-  plan: PaidPlan,
+  plan: Purchasable,
   env: Record<string, string | undefined>,
 ): string | null {
   const url = env[paymentLinkEnv(rail, plan)]?.trim();
@@ -56,7 +61,7 @@ export const paymentWebhookSchema = z.object({
   event_id: z.string().trim().min(1).max(200),
   request_id: z.string().uuid(),
   rail: z.enum(PAYMENT_RAILS),
-  plan: z.enum(PAID_PLANS),
+  plan: z.enum(PURCHASABLE),
   amount: z.number().positive(),
   currency: z.enum(["USD", "BDT"]),
   status: z.enum(["paid", "failed"]),
@@ -66,7 +71,7 @@ export type PaymentWebhookEvent = z.infer<typeof paymentWebhookSchema>;
 export type StoredPaymentRequest = {
   id: string;
   userId: string;
-  plan: PaidPlan;
+  plan: Purchasable;
   rail: PaymentRail;
   amount: number;
   currency: "USD" | "BDT";
@@ -101,7 +106,7 @@ export function evaluatePaymentActivation(
   return {
     ok: true,
     duplicate: false,
-    periodEnd: new Date(now.getTime() + 30 * 86_400_000).toISOString(),
+    periodEnd: new Date(now.getTime() + (isCreditPack(req.plan) ? 365 : 30) * 86_400_000).toISOString(),
   };
 }
 

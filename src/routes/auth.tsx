@@ -15,9 +15,9 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/auth")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { mode?: "signup"; plan?: "starter" | "growth" } => ({
+  ): { mode?: "signup"; plan?: "launch" | "starter" | "growth" } => ({
     ...(search["mode"] === "signup" ? { mode: "signup" as const } : {}),
-    ...(search["plan"] === "starter" || search["plan"] === "growth"
+    ...(search["plan"] === "launch" || search["plan"] === "starter" || search["plan"] === "growth"
       ? { plan: search["plan"] }
       : {}),
   }),
@@ -393,7 +393,7 @@ function AuthPage() {
         {plan ? (
           <p className="mt-3 rounded-lg border bg-muted px-3 py-2 text-sm">
             Selected plan:{" "}
-            <strong>{plan === "starter" ? "Starter $19/month" : "Growth $49/month"}</strong> — start
+            <strong>{plan === "launch" ? "Launch $9/month" : plan === "starter" ? "Starter $19/month" : "Growth $49/month"}</strong> — start
             free, we confirm activation by email before any payment.
           </p>
         ) : null}

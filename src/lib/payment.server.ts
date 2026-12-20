@@ -5,7 +5,8 @@ import {
   evaluatePaymentActivation,
   priceFor,
   resolvePaymentLink,
-  type PaidPlan,
+  isCreditPack,
+  type Purchasable,
   type PaymentRail,
   type PaymentWebhookEvent,
   type StoredPaymentRequest,
@@ -23,7 +24,7 @@ const db = supabaseAdmin as unknown as {
         maybeSingle: () => Promise<{ data: Row | null; error: { message: string } | null }>;
       };
     };
-    insert: (v: Row) => {
+    insert: (v: Row) => Promise<{ error: { message: string } | null }> & {
       select: (c: string) => {
         single: () => Promise<{ data: Row | null; error: { message: string } | null }>;
       };
@@ -41,8 +42,8 @@ const RAIL_LABEL: Record<PaymentRail, string> = {
   eps: "EPS via Pay Core (Bangladesh card / bKash / Nagad; monthly re-checkout, no auto-renew)",
 };
 
-export async function createPaymentRequestFor(userId: string, plan: PaidPlan, rail: PaymentRail) {
-  if (isPaidActive(await getAccountPlan(userId)))
+export async function createPaymentRequestFor(userId: string, plan: Purchasable, rail: PaymentRail) {
+  if (!isCreditPack(plan) && isPaidActive(await getAccountPlan(userId)))
     return { ok: false as const, error: "A paid plan is already active." };
   const { data: domains } = await supabaseAdmin
     .from("domains")
@@ -74,7 +75,7 @@ export async function createPaymentRequestFor(userId: string, plan: PaidPlan, ra
     currency,
     link,
     instructions: link
-      ? `Pay ${amount} ${currency} via ${RAIL_LABEL[rail]} using the checkout link. Your plan activates after verified payment — no charge happens on Replay itself.`
+      ? `Pay ${amount} ${currency} via ${RAIL_LABEL[rail]} using the checkout link. Your purchase activates after verified payment — no charge happens on Replay itself.`
       : `${RAIL_LABEL[rail]} checkout link is not configured yet. This request (${amount} ${currency}) is recorded — we will send the invoice/payment link, and activate only after verified payment. No charge now.`,
   };
 }
@@ -109,7 +110,7 @@ export async function applyPaymentWebhook(event: PaymentWebhookEvent) {
     ? {
         id: data['id'] as string,
         userId: data['user_id'] as string,
-        plan: data['plan'] as PaidPlan,
+        plan: data['plan'] as Purchasable,
         rail: data['rail'] as PaymentRail,
         amount: Number(data['amount']),
         currency: data['currency'] as "USD" | "BDT",
@@ -121,6 +122,23 @@ export async function applyPaymentWebhook(event: PaymentWebhookEvent) {
   if (!verdict.ok) return { ok: false, status: 422, error: verdict.message, name: verdict.name };
   if (verdict.duplicate) return { ok: true, status: 200, duplicate: true };
 
+  if (isCreditPack(req!.plan)) {
+    const credits = req!.plan === "pack5k" ? 5_000 : 15_000;
+    const { error: grantError } = await db.from("credit_grants").insert({
+      user_id: req!.userId,
+      pack: req!.plan,
+      credits,
+      remaining: credits,
+      expires_at: verdict.periodEnd,
+      payment_request_id: req!.id,
+    });
+    if (grantError) return { ok: false, status: 500, error: "Could not grant credits" };
+    await db.from("payment_requests").update({
+      status: "activated", provider_event_id: event.event_id,
+      updated_at: new Date().toISOString(),
+    }).eq("id", req!.id);
+    return { ok: true, status: 200, activated: true, plan: req!.plan, credits };
+  }
   const { error: planError } = await db.from("account_plans").upsert(
     {
       user_id: req!.userId,

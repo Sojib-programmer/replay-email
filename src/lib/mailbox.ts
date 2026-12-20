@@ -124,11 +124,11 @@ export function replySubject(subject: string): string {
 }
 
 /** Anti-abuse allowance: free/trial = 1 mailbox (own), paid = more. */
-export function mailboxAllowance(plan: "trial" | "starter" | "growth", paidActive: boolean) {
+export function mailboxAllowance(plan: "trial" | "launch" | "starter" | "growth", paidActive: boolean) {
   if (!paidActive || plan === "trial") return { mailboxes: 1, drafts: 20, storedMessages: 1000, sendsPerDay: 150 };
-  return plan === "growth"
-    ? { mailboxes: 10, drafts: 1000, storedMessages: 100_000, sendsPerDay: 5000 }
-    : { mailboxes: 3, drafts: 200, storedMessages: 20_000, sendsPerDay: 1000 };
+  if (plan === "growth") return { mailboxes: 10, drafts: 1000, storedMessages: 100_000, sendsPerDay: 5000 };
+  if (plan === "launch") return { mailboxes: 2, drafts: 100, storedMessages: 10_000, sendsPerDay: 500 };
+  return { mailboxes: 3, drafts: 200, storedMessages: 20_000, sendsPerDay: 1000 };
 }
 export function mailboxDomainAllowed(
   verifiedDomainsOldestFirst: readonly string[],

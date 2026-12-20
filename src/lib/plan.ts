@@ -22,6 +22,7 @@ export function classifyCouponDbError(
 
 export const PLANS = {
   trial: { monthlyQuota: 200, label: "Free trial" },
+  launch: { monthlyQuota: 10_000, label: "Launch" },
   starter: { monthlyQuota: 50_000, label: "Managed Starter" },
   growth: { monthlyQuota: 200_000, label: "Managed Growth" },
 } as const;
@@ -152,4 +153,27 @@ export function withinStartupCaps(usedToday: number, usedMonth: number, adding: 
 }
 export function startupCohortSesCeilingUsd(): number {
   return (STARTUP_PILOT.cohortCap * STARTUP_PILOT.monthlyQuota * STARTUP_PILOT.sesCostPer1000Usd) / 1000;
+}
+
+/** Pay-as-you-go credit packs (21 Dec 2026): one-time top-up, consumed only
+ * after the monthly/trial quota, valid 12 months from activation, hard cap
+ * at quota + remaining credits, no auto-renew, no overage beyond balance.
+ * Credits are consumed on accepted send (recipient count), oldest first,
+ * atomically inside replay_claim_send. Verified domain required to buy. */
+export const CREDIT_PACKS = {
+  pack5k: { usd: 5, credits: 5_000, label: "Credits 5,000", expiryDays: 365 },
+  pack15k: { usd: 10, credits: 15_000, label: "Credits 15,000", expiryDays: 365 },
+} as const;
+export type CreditPackId = keyof typeof CREDIT_PACKS;
+export function creditBalance(
+  grants: readonly { remaining: number; expiresAt: string }[],
+  now = new Date(),
+): number {
+  return grants
+    .filter((g) => g.remaining > 0 && new Date(g.expiresAt) > now)
+    .reduce((s, g) => s + g.remaining, 0);
+}
+/** Credits a send needs beyond quota; 0 when inside quota. */
+export function creditsNeeded(used: number, adding: number, quota: number): number {
+  return Math.max(0, used + adding - quota);
 }
