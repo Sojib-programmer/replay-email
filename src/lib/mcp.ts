@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { sendEmailSchema, type SendEmailInput } from "./email-api";
+import { MCP_SCOPES, MCP_TOOL_SCOPES, type McpScope } from "./mcp-oauth";
 
 export type McpEmail = {
   id: string;
@@ -11,7 +12,12 @@ export type McpEmail = {
   created_at: string;
 };
 
+export type McpDomain = { name: string; status: string; verified_at: string | null };
+export type McpSuppression = { address: string; reason: string; created_at: string };
+
 export type McpDeps = {
+  /** Scopes granted to this caller. API-key callers get every scope. */
+  scopes?: readonly string[];
   send: (
     input: SendEmailInput,
   ) => Promise<
@@ -19,6 +25,8 @@ export type McpDeps = {
   >;
   list: (limit: number) => Promise<McpEmail[]>;
   get: (id: string) => Promise<McpEmail | null>;
+  domains?: () => Promise<McpDomain[]>;
+  suppressions?: (limit: number) => Promise<McpSuppression[]>;
 };
 
 export const MCP_TOOLS = [
@@ -43,6 +51,13 @@ export const MCP_TOOLS = [
       },
       required: ["from", "to", "subject"],
     },
+    annotations: {
+      title: "Send email",
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: true,
+    },
   },
   {
     name: "list_emails",
@@ -53,6 +68,13 @@ export const MCP_TOOLS = [
         limit: { type: "integer", minimum: 1, maximum: 100, default: 20 },
       },
     },
+    annotations: {
+      title: "List emails",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
   },
   {
     name: "get_email",
@@ -62,8 +84,51 @@ export const MCP_TOOLS = [
       properties: { id: { type: "string", format: "uuid" } },
       required: ["id"],
     },
+    annotations: {
+      title: "Get email",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "list_domains",
+    description:
+      "List this account's sending domains and verification status. Send only from a verified domain.",
+    inputSchema: { type: "object", properties: {} },
+    annotations: {
+      title: "List domains",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "list_suppressions",
+    description:
+      "List suppressed addresses (permanent bounce, complaint or manual) that Replay will refuse to email.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        limit: { type: "integer", minimum: 1, maximum: 100, default: 20 },
+      },
+    },
+    annotations: {
+      title: "List suppressions",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
   },
 ] as const;
+
+export function toolsForScopes(scopes: readonly string[] | undefined) {
+  const granted = new Set(scopes ?? MCP_SCOPES);
+  return MCP_TOOLS.filter((tool) => granted.has(MCP_TOOL_SCOPES[tool.name] as McpScope));
+}
 
 type JsonRpcId = string | number | null;
 
@@ -97,18 +162,32 @@ export async function handleMcpRequest(body: unknown, deps: McpDeps): Promise<un
   switch (method) {
     case "initialize":
       return rpcResult(id, {
-        protocolVersion:
-          typeof params["protocolVersion"] === "string" ? params["protocolVersion"] : "2025-03-26",
-        capabilities: { tools: {} },
-        serverInfo: { name: "replay", version: "1.01.0" },
+        protocolVersion: ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"].includes(
+          String(params["protocolVersion"]),
+        )
+          ? String(params["protocolVersion"])
+          : "2025-03-26",
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: {
+          name: "replay",
+          title: "Replay",
+          version: "2.0.0",
+          icons: [{ src: "https://replay.email/logo.png", mimeType: "image/png" }],
+        },
+        instructions:
+          "Replay transactional email. Check list_domains first and send only from a verified domain. Ask the user before emailing real recipients; send one test to the user's own address first.",
       });
     case "ping":
       return rpcResult(id, {});
     case "tools/list":
-      return rpcResult(id, { tools: MCP_TOOLS });
+      return rpcResult(id, { tools: toolsForScopes(deps.scopes) });
     case "tools/call": {
       const name = params["name"];
       const args = (params["arguments"] ?? {}) as Record<string, unknown>;
+      const requiredScope = typeof name === "string" ? MCP_TOOL_SCOPES[name] : undefined;
+      if (requiredScope && deps.scopes && !deps.scopes.includes(requiredScope)) {
+        return rpcError(id, -32003, `insufficient_scope: ${requiredScope} is required for ${String(name)}`);
+      }
       if (name === "send_email") {
         const input = sendEmailSchema.safeParse(args);
         if (!input.success) {
@@ -151,6 +230,13 @@ export async function handleMcpRequest(body: unknown, deps: McpDeps): Promise<un
           id,
           email ? toolText(email) : toolText({ error: "Email not found" }, true),
         );
+      }
+      if (name === "list_domains") {
+        return rpcResult(id, toolText({ domains: (await deps.domains?.()) ?? [] }));
+      }
+      if (name === "list_suppressions") {
+        const limit = z.number().int().min(1).max(100).catch(20).parse(args["limit"] ?? 20);
+        return rpcResult(id, toolText({ suppressions: (await deps.suppressions?.(limit)) ?? [] }));
       }
       return rpcError(id, -32602, `Unknown tool: ${String(name)}`);
     }

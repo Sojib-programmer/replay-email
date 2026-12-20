@@ -523,3 +523,37 @@ export async function domainHasVerificationRecord(domain: string, token: string)
     (answer) => (answer.data ?? "").replaceAll('"', "").trim() === record.value,
   );
 }
+
+/** Sending domains for the account only (MCP list_domains). */
+export async function listDomains(caller: ApiCaller) {
+  const { data } = await supabaseAdmin
+    .from("domains")
+    .select("name, status, verified_at")
+    .eq("user_id", caller.userId)
+    .order("created_at", { ascending: true });
+  return data ?? [];
+}
+
+/** Suppressed addresses for the account only (MCP list_suppressions). */
+export async function listSuppressions(caller: ApiCaller, limit = 20) {
+  const db = supabaseAdmin as unknown as {
+    from: (t: string) => {
+      select: (c: string) => {
+        eq: (c: string, v: string) => {
+          order: (c: string, o: object) => {
+            limit: (n: number) => Promise<{
+              data: { address: string; reason: string; created_at: string }[] | null;
+            }>;
+          };
+        };
+      };
+    };
+  };
+  const { data } = await db
+    .from("suppressions")
+    .select("address, reason, created_at")
+    .eq("user_id", caller.userId)
+    .order("created_at", { ascending: false })
+    .limit(Math.min(Math.max(limit, 1), 100));
+  return data ?? [];
+}

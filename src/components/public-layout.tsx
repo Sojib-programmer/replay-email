@@ -294,7 +294,7 @@ export function AgentFlow() {
   const steps = [
     ["1 · Sign in", "Google, Microsoft or email. OAuth is sign-in only — sending uses your API key."],
     ["2 · Verify domain", "Prove your domain in the dashboard. Nothing sends before this."],
-    ["3 · Connect agent", "MCP live at /api/public/mcp: send_email, list_emails, get_email. SDK/CLI in repo, not npm yet."],
+    ["3 · Connect agent", "MCP live at /api/public/mcp — OAuth sign-in for ChatGPT, Claude, Gemini, Grok. SDK/CLI in repo, not npm yet."],
     ["4 · One test", "Agent sends one test to you, then shows the log status before real users."],
   ] as const;
   return (

@@ -294,7 +294,14 @@ function AuthPage() {
         "Sign-in failed. That provider may not be enabled yet — try Google or Microsoft.",
       );
     void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) void navigate({ to: "/emails", replace: true });
+      if (!data.session) return;
+      const back = sessionStorage.getItem("replay:return-to");
+      if (back && back.startsWith("/oauth/authorize")) {
+        sessionStorage.removeItem("replay:return-to");
+        window.location.assign(back);
+        return;
+      }
+      void navigate({ to: "/emails", replace: true });
     });
   }, [navigate]);
 
@@ -307,6 +314,12 @@ function AuthPage() {
       if (result.redirected) return;
       setBusy(null);
       if (result.error) return void toast.error("Sign-in failed. Please try again.");
+      const back = sessionStorage.getItem("replay:return-to");
+      if (back && back.startsWith("/oauth/authorize")) {
+        sessionStorage.removeItem("replay:return-to");
+        window.location.assign(back);
+        return;
+      }
       void navigate({ to: "/emails", replace: true });
     } catch {
       setBusy(null);
@@ -354,6 +367,12 @@ function AuthPage() {
     }
     if (mode === "signup" && country) {
       setWaitlist({ country, needsConfirmation: !data.session });
+      return;
+    }
+    const back = sessionStorage.getItem("replay:return-to");
+    if (back && back.startsWith("/oauth/authorize")) {
+      sessionStorage.removeItem("replay:return-to");
+      window.location.assign(back);
       return;
     }
     void navigate({ to: "/overview", replace: true });

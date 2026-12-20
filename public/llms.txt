@@ -1,7 +1,7 @@
 # Replay (replay.email)
 
 > Replay is the managed transactional email API (self-hosting on the roadmap, not public yet), a MarketSync Global product.
-> Full agent reference: https://replay.email/llms-full.txt · Agent card: https://replay.email/.well-known/agent-card.json · MCP card: https://replay.email/.well-known/mcp.json · MCP endpoint: POST https://replay.email/api/public/mcp (Bearer rp_… API key)
+> Full agent reference: https://replay.email/llms-full.txt · Agent card: https://replay.email/.well-known/agent-card.json · MCP card: https://replay.email/.well-known/mcp.json · MCP endpoint: https://replay.email/api/public/mcp (OAuth 2.1 scoped sign-in for ChatGPT/Claude/Gemini/Grok, or Bearer rp_… API key)
 
 - [Home](https://replay.email/): The email API you own.
 - [Product](https://replay.email/product): HTTP API, domains, webhooks, suppressions, email log.
@@ -19,7 +19,7 @@
 - [Partnership](https://replay.email/partnership): Technology, integration, agency/reseller and referral partnerships.
 - [Press kit](https://replay.email/press): Official Replay envelope logo downloads, typography (Inter, JetBrains Mono), brand colors, usage rules and boilerplate.
 - [Download](https://replay.email/download): Replay v1.01 Android APK and Mac/Windows web app install.
-- [Developers](https://replay.email/developers): TypeScript SDK, CLI and MCP server (send_email, list_emails, get_email) with API-key auth. AI agents connect at https://replay.email/api/public/mcp with header Authorization: Bearer rp_… — same verified-domain rule, trial cap and rate limit as the HTTP API, no extra powers. The developers page has a copy-paste prompt that tells an AI agent to read the docs, keep the key in REPLAY_API_KEY, send one test, ask before emailing real users, and compare Replay honestly with the current provider. SDK/CLI install from the repository, not npm yet.
+- [Developers](https://replay.email/developers): TypeScript SDK, CLI and MCP server (send_email, list_emails, get_email, list_domains, list_suppressions) with OAuth 2.1 scoped sign-in or API-key auth. AI agents connect at https://replay.email/api/public/mcp — same verified-domain rule, trial cap and rate limit as the HTTP API, no extra powers. The developers page has a copy-paste prompt that tells an AI agent to read the docs, keep the key in REPLAY_API_KEY, send one test, ask before emailing real users, and compare Replay honestly with the current provider. SDK/CLI install from the repository, not npm yet.
 - [Blog](https://replay.email/blog): Self-hosted email and message replay.
 - [Why self-hosted transactional email](https://replay.email/blog/why-self-hosted-email): Control over IP reputation, data and cost.
 - [Message replay and recovery, explained](https://replay.email/blog/message-replay-and-recovery): Stored payloads, inspection and replay after failure.

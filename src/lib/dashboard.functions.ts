@@ -171,3 +171,42 @@ export const sendMailboxEmail = createServerFn({ method: "POST" })
     const { sendMailboxFor } = await import("./mailbox.server");
     return sendMailboxFor(context.userId, data);
   });
+
+/** Remote-MCP OAuth consent: client display info for the consent page. */
+export const mcpOAuthClientInfo = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ clientId: z.string().min(1).max(200) }).parse(d))
+  .handler(async ({ data }) => {
+    const { publicClientInfo } = await import("./mcp-oauth.server");
+    return publicClientInfo(data.clientId);
+  });
+
+/** Approve/deny a remote-MCP OAuth request; returns the client redirect. */
+export const mcpOAuthDecision = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        query: z.string().min(1).max(4000),
+        approve: z.boolean(),
+        scopes: z.array(z.string().max(80)).max(10),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { validateAuthorize, createAuthorizationCode } = await import("./mcp-oauth.server");
+    const result = await validateAuthorize(new URLSearchParams(data.query));
+    if (!result.ok) {
+      if (result.redirect) return { redirect: result.redirect };
+      throw new Error(result.error.error_description);
+    }
+    if (!data.approve) {
+      const url = new URL(result.value.redirectUri);
+      url.searchParams.set("error", "access_denied");
+      url.searchParams.set("error_description", "The user denied the request.");
+      if (result.value.state) url.searchParams.set("state", result.value.state);
+      return { redirect: url.toString() };
+    }
+    const redirect = await createAuthorizationCode(context.userId, result.value, data.scopes);
+    return { redirect };
+  });

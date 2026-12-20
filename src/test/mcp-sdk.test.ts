@@ -31,7 +31,7 @@ const deps: McpDeps = {
 };
 
 describe("MCP handler", () => {
-  it("initializes and lists the three tools", async () => {
+  it("initializes and lists the five tools", async () => {
     const init = (await handleMcpRequest(
       { jsonrpc: "2.0", id: 1, method: "initialize", params: {} },
       deps,
@@ -46,6 +46,8 @@ describe("MCP handler", () => {
       "send_email",
       "list_emails",
       "get_email",
+      "list_domains",
+      "list_suppressions",
     ]);
   });
 

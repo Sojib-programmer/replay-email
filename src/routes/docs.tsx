@@ -36,7 +36,7 @@ const ENDPOINTS = [
   [
     "POST",
     "/api/public/mcp",
-    "MCP server (JSON-RPC): send_email, list_emails, get_email. Same API key, same rules.",
+    "MCP server (Streamable HTTP, OAuth 2.1 or API key): send_email, list_emails, get_email, list_domains, list_suppressions.",
   ],
 ] as const;
 
@@ -241,20 +241,23 @@ export function isFromReplay(rawBody, headers, secret) {
 
         <Section title="Connect with an AI agent (MCP)">
           <p className="text-sm text-muted-foreground">
-            Replay runs an MCP server at{" "}
-            <code className="font-mono text-foreground">POST /api/public/mcp</code> (JSON-RPC over
-            HTTP) with three tools: <code className="font-mono text-foreground">send_email</code>,{" "}
-            <code className="font-mono text-foreground">list_emails</code> and{" "}
-            <code className="font-mono text-foreground">get_email</code>. Same API key, same
-            verified-domain rule, same trial cap and rate limit as the HTTP API — an agent gets no
-            extra powers: it cannot verify domains, mint keys or email past your limits. Point your
-            MCP client at{" "}
+            Replay runs a remote MCP server at{" "}
             <code className="font-mono text-foreground">https://replay.email/api/public/mcp</code>{" "}
-            with header{" "}
-            <code className="font-mono text-foreground">Authorization: Bearer rp_…</code>, keep the
-            key in an environment variable, and use the copy-paste connect prompt on the developers
-            page — it tells the agent to read these docs first, send one test to your own address,
-            and ask before emailing real users.
+            (Streamable HTTP) with five tools: <code className="font-mono text-foreground">send_email</code>,{" "}
+            <code className="font-mono text-foreground">list_emails</code>,{" "}
+            <code className="font-mono text-foreground">get_email</code>,{" "}
+            <code className="font-mono text-foreground">list_domains</code> and{" "}
+            <code className="font-mono text-foreground">list_suppressions</code>. Add that one URL
+            as a custom connector/app in ChatGPT, Claude, Gemini or Grok — OAuth 2.1 sign-in asks
+            you to approve scoped permissions (email:send, email:read, domains:read,
+            suppressions:read), no API key to copy. API keys (Bearer rp_…) still work for
+            SDK/CLI. Same verified-domain rule, trial cap and rate limit as the HTTP API — an
+            agent gets no extra powers: it cannot verify domains, mint keys or email past your
+            limits. Discovery:{" "}
+            <code className="font-mono text-foreground">
+              /.well-known/oauth-protected-resource/api/public/mcp
+            </code>
+            .
           </p>
         </Section>
 

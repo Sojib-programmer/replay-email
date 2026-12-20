@@ -63,7 +63,7 @@ const AI_PROMPT = `Connect my app to Replay (replay.email) for transactional ema
 3. Add the Replay MCP server to your config:
    url https://replay.email/api/public/mcp
    header Authorization: Bearer $REPLAY_API_KEY
-   Tools available: send_email, list_emails, get_email.
+   Tools available: send_email, list_emails, get_email, list_domains, list_suppressions.
    The same key also works on POST /api/public/emails.
 4. My sending domain must already be verified in the Replay
    dashboard. If a send returns 403 domain_not_verified, stop and
@@ -128,7 +128,7 @@ function Page() {
         <Section
           icon={<Bot />}
           title="MCP server for AI agents"
-          body="Replay speaks the Model Context Protocol at /api/public/mcp (JSON-RPC over HTTP). Tools: send_email, list_emails, get_email — authenticated with the same API key and the same verified-domain rule as the HTTP API, no extra powers. Your AI agent can connect, send one test, and inspect the log — it cannot verify domains, mint keys, or bypass the trial cap."
+          body="Replay speaks the Model Context Protocol at /api/public/mcp (Streamable HTTP). Add that one URL in ChatGPT, Claude, Gemini or Grok: OAuth 2.1 sign-in with scoped permissions (email:send, email:read, domains:read, suppressions:read) — no API key to copy. Tools: send_email, list_emails, get_email, list_domains, list_suppressions. API keys still work for SDK/CLI. Same verified-domain rule, trial cap and rate limit; an agent cannot verify domains, mint keys, or bypass limits."
           code={MCP_CODE}
           codeTitle="MCP client config"
         />

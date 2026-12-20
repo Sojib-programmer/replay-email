@@ -40,6 +40,8 @@ import { Route as SelfHostingRouteImport } from './routes/self-hosting'
 import { Route as SubprocessorsRouteImport } from './routes/subprocessors'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as UseCasesRouteImport } from './routes/use-cases'
+import { Route as DotwellKnownOauthAuthorizationServerRouteImport } from './routes/[.]well-known.oauth-authorization-server'
+import { Route as DotwellKnownOauthProtectedResourceRouteImport } from './routes/[.]well-known.oauth-protected-resource'
 import { Route as AuthenticatedApiKeysRouteImport } from './routes/_authenticated/api-keys'
 import { Route as AuthenticatedBillingRouteImport } from './routes/_authenticated/billing'
 import { Route as AuthenticatedDomainsRouteImport } from './routes/_authenticated/domains'
@@ -62,6 +64,7 @@ import { Route as GuidesEmailAuthenticationRouteImport } from './routes/guides/e
 import { Route as GuidesEmailDeliverabilityRouteImport } from './routes/guides/email-deliverability'
 import { Route as GuidesSelfHostedEmailRouteImport } from './routes/guides/self-hosted-email'
 import { Route as GuidesTransactionalEmailApiRouteImport } from './routes/guides/transactional-email-api'
+import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
 import { Route as ToolsEmailAuthCheckerRouteImport } from './routes/tools/email-auth-checker'
 import { Route as ToolsEmailTemplatesRouteImport } from './routes/tools/email-templates'
 import { Route as AuthenticatedEmailsIndexRouteImport } from './routes/_authenticated/emails.index'
@@ -73,6 +76,10 @@ import { Route as ApiPublicSesEventsRouteImport } from './routes/api/public/ses-
 import { Route as ApiPublicSesInboundRouteImport } from './routes/api/public/ses-inbound'
 import { Route as ApiPublicEmailsIndexRouteImport } from './routes/api/public/emails/index'
 import { Route as ApiPublicEmailsIdRouteImport } from './routes/api/public/emails/$id'
+import { Route as ApiPublicOauthRegisterRouteImport } from './routes/api/public/oauth/register'
+import { Route as ApiPublicOauthRevokeRouteImport } from './routes/api/public/oauth/revoke'
+import { Route as ApiPublicOauthTokenRouteImport } from './routes/api/public/oauth/token'
+import { Route as DotwellKnownOauthProtectedResourceApiPublicMcpRouteImport } from './routes/[.]well-known.oauth-protected-resource.api.public.mcp'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -228,6 +235,18 @@ const UseCasesRoute = UseCasesRouteImport.update({
   path: '/use-cases',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DotwellKnownOauthAuthorizationServerRoute =
+  DotwellKnownOauthAuthorizationServerRouteImport.update({
+    id: '/.well-known/oauth-authorization-server',
+    path: '/.well-known/oauth-authorization-server',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DotwellKnownOauthProtectedResourceRoute =
+  DotwellKnownOauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedApiKeysRoute = AuthenticatedApiKeysRouteImport.update({
   id: '/api-keys',
   path: '/api-keys',
@@ -342,6 +361,11 @@ const GuidesTransactionalEmailApiRoute =
     path: '/guides/transactional-email-api',
     getParentRoute: () => rootRouteImport,
   } as any)
+const OauthAuthorizeRoute = OauthAuthorizeRouteImport.update({
+  id: '/oauth/authorize',
+  path: '/oauth/authorize',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ToolsEmailAuthCheckerRoute = ToolsEmailAuthCheckerRouteImport.update({
   id: '/tools/email-auth-checker',
   path: '/tools/email-auth-checker',
@@ -398,6 +422,27 @@ const ApiPublicEmailsIdRoute = ApiPublicEmailsIdRouteImport.update({
   path: '/api/public/emails/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicOauthRegisterRoute = ApiPublicOauthRegisterRouteImport.update({
+  id: '/api/public/oauth/register',
+  path: '/api/public/oauth/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOauthRevokeRoute = ApiPublicOauthRevokeRouteImport.update({
+  id: '/api/public/oauth/revoke',
+  path: '/api/public/oauth/revoke',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOauthTokenRoute = ApiPublicOauthTokenRouteImport.update({
+  id: '/api/public/oauth/token',
+  path: '/api/public/oauth/token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DotwellKnownOauthProtectedResourceApiPublicMcpRoute =
+  DotwellKnownOauthProtectedResourceApiPublicMcpRouteImport.update({
+    id: '/api/public/mcp',
+    path: '/api/public/mcp',
+    getParentRoute: () => DotwellKnownOauthProtectedResourceRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -430,6 +475,8 @@ export interface FileRoutesByFullPath {
   '/subprocessors': typeof SubprocessorsRoute
   '/terms': typeof TermsRoute
   '/use-cases': typeof UseCasesRoute
+  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
+  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRouteWithChildren
   '/api-keys': typeof AuthenticatedApiKeysRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/domains': typeof AuthenticatedDomainsRoute
@@ -450,6 +497,7 @@ export interface FileRoutesByFullPath {
   '/guides/email-deliverability': typeof GuidesEmailDeliverabilityRoute
   '/guides/self-hosted-email': typeof GuidesSelfHostedEmailRoute
   '/guides/transactional-email-api': typeof GuidesTransactionalEmailApiRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
   '/tools/email-auth-checker': typeof ToolsEmailAuthCheckerRoute
   '/tools/email-templates': typeof ToolsEmailTemplatesRoute
   '/blog/': typeof BlogIndexRoute
@@ -462,7 +510,11 @@ export interface FileRoutesByFullPath {
   '/api/public/ses-inbound': typeof ApiPublicSesInboundRoute
   '/emails/': typeof AuthenticatedEmailsIndexRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
+  '/api/public/oauth/register': typeof ApiPublicOauthRegisterRoute
+  '/api/public/oauth/revoke': typeof ApiPublicOauthRevokeRoute
+  '/api/public/oauth/token': typeof ApiPublicOauthTokenRoute
   '/api/public/emails/': typeof ApiPublicEmailsIndexRoute
+  '/.well-known/oauth-protected-resource/api/public/mcp': typeof DotwellKnownOauthProtectedResourceApiPublicMcpRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -495,6 +547,8 @@ export interface FileRoutesByTo {
   '/subprocessors': typeof SubprocessorsRoute
   '/terms': typeof TermsRoute
   '/use-cases': typeof UseCasesRoute
+  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
+  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRouteWithChildren
   '/api-keys': typeof AuthenticatedApiKeysRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/domains': typeof AuthenticatedDomainsRoute
@@ -515,6 +569,7 @@ export interface FileRoutesByTo {
   '/guides/email-deliverability': typeof GuidesEmailDeliverabilityRoute
   '/guides/self-hosted-email': typeof GuidesSelfHostedEmailRoute
   '/guides/transactional-email-api': typeof GuidesTransactionalEmailApiRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
   '/tools/email-auth-checker': typeof ToolsEmailAuthCheckerRoute
   '/tools/email-templates': typeof ToolsEmailTemplatesRoute
   '/blog': typeof BlogIndexRoute
@@ -527,7 +582,11 @@ export interface FileRoutesByTo {
   '/api/public/ses-inbound': typeof ApiPublicSesInboundRoute
   '/emails': typeof AuthenticatedEmailsIndexRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
+  '/api/public/oauth/register': typeof ApiPublicOauthRegisterRoute
+  '/api/public/oauth/revoke': typeof ApiPublicOauthRevokeRoute
+  '/api/public/oauth/token': typeof ApiPublicOauthTokenRoute
   '/api/public/emails': typeof ApiPublicEmailsIndexRoute
+  '/.well-known/oauth-protected-resource/api/public/mcp': typeof DotwellKnownOauthProtectedResourceApiPublicMcpRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -562,6 +621,8 @@ export interface FileRoutesById {
   '/subprocessors': typeof SubprocessorsRoute
   '/terms': typeof TermsRoute
   '/use-cases': typeof UseCasesRoute
+  '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
+  '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceRouteWithChildren
   '/_authenticated/api-keys': typeof AuthenticatedApiKeysRoute
   '/_authenticated/billing': typeof AuthenticatedBillingRoute
   '/_authenticated/domains': typeof AuthenticatedDomainsRoute
@@ -582,6 +643,7 @@ export interface FileRoutesById {
   '/guides/email-deliverability': typeof GuidesEmailDeliverabilityRoute
   '/guides/self-hosted-email': typeof GuidesSelfHostedEmailRoute
   '/guides/transactional-email-api': typeof GuidesTransactionalEmailApiRoute
+  '/oauth/authorize': typeof OauthAuthorizeRoute
   '/tools/email-auth-checker': typeof ToolsEmailAuthCheckerRoute
   '/tools/email-templates': typeof ToolsEmailTemplatesRoute
   '/blog/': typeof BlogIndexRoute
@@ -594,7 +656,11 @@ export interface FileRoutesById {
   '/api/public/ses-inbound': typeof ApiPublicSesInboundRoute
   '/_authenticated/emails/': typeof AuthenticatedEmailsIndexRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
+  '/api/public/oauth/register': typeof ApiPublicOauthRegisterRoute
+  '/api/public/oauth/revoke': typeof ApiPublicOauthRevokeRoute
+  '/api/public/oauth/token': typeof ApiPublicOauthTokenRoute
   '/api/public/emails/': typeof ApiPublicEmailsIndexRoute
+  '/.well-known/oauth-protected-resource/api/public/mcp': typeof DotwellKnownOauthProtectedResourceApiPublicMcpRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -629,6 +695,8 @@ export interface FileRouteTypes {
     | '/subprocessors'
     | '/terms'
     | '/use-cases'
+    | '/.well-known/oauth-authorization-server'
+    | '/.well-known/oauth-protected-resource'
     | '/api-keys'
     | '/billing'
     | '/domains'
@@ -649,6 +717,7 @@ export interface FileRouteTypes {
     | '/guides/email-deliverability'
     | '/guides/self-hosted-email'
     | '/guides/transactional-email-api'
+    | '/oauth/authorize'
     | '/tools/email-auth-checker'
     | '/tools/email-templates'
     | '/blog/'
@@ -661,7 +730,11 @@ export interface FileRouteTypes {
     | '/api/public/ses-inbound'
     | '/emails/'
     | '/api/public/emails/$id'
+    | '/api/public/oauth/register'
+    | '/api/public/oauth/revoke'
+    | '/api/public/oauth/token'
     | '/api/public/emails/'
+    | '/.well-known/oauth-protected-resource/api/public/mcp'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -694,6 +767,8 @@ export interface FileRouteTypes {
     | '/subprocessors'
     | '/terms'
     | '/use-cases'
+    | '/.well-known/oauth-authorization-server'
+    | '/.well-known/oauth-protected-resource'
     | '/api-keys'
     | '/billing'
     | '/domains'
@@ -714,6 +789,7 @@ export interface FileRouteTypes {
     | '/guides/email-deliverability'
     | '/guides/self-hosted-email'
     | '/guides/transactional-email-api'
+    | '/oauth/authorize'
     | '/tools/email-auth-checker'
     | '/tools/email-templates'
     | '/blog'
@@ -726,7 +802,11 @@ export interface FileRouteTypes {
     | '/api/public/ses-inbound'
     | '/emails'
     | '/api/public/emails/$id'
+    | '/api/public/oauth/register'
+    | '/api/public/oauth/revoke'
+    | '/api/public/oauth/token'
     | '/api/public/emails'
+    | '/.well-known/oauth-protected-resource/api/public/mcp'
   id:
     | '__root__'
     | '/'
@@ -760,6 +840,8 @@ export interface FileRouteTypes {
     | '/subprocessors'
     | '/terms'
     | '/use-cases'
+    | '/.well-known/oauth-authorization-server'
+    | '/.well-known/oauth-protected-resource'
     | '/_authenticated/api-keys'
     | '/_authenticated/billing'
     | '/_authenticated/domains'
@@ -780,6 +862,7 @@ export interface FileRouteTypes {
     | '/guides/email-deliverability'
     | '/guides/self-hosted-email'
     | '/guides/transactional-email-api'
+    | '/oauth/authorize'
     | '/tools/email-auth-checker'
     | '/tools/email-templates'
     | '/blog/'
@@ -792,7 +875,11 @@ export interface FileRouteTypes {
     | '/api/public/ses-inbound'
     | '/_authenticated/emails/'
     | '/api/public/emails/$id'
+    | '/api/public/oauth/register'
+    | '/api/public/oauth/revoke'
+    | '/api/public/oauth/token'
     | '/api/public/emails/'
+    | '/.well-known/oauth-protected-resource/api/public/mcp'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -827,6 +914,8 @@ export interface RootRouteChildren {
   SubprocessorsRoute: typeof SubprocessorsRoute
   TermsRoute: typeof TermsRoute
   UseCasesRoute: typeof UseCasesRoute
+  DotwellKnownOauthAuthorizationServerRoute: typeof DotwellKnownOauthAuthorizationServerRoute
+  DotwellKnownOauthProtectedResourceRoute: typeof DotwellKnownOauthProtectedResourceRouteWithChildren
   BlogSlugRoute: typeof BlogSlugRoute
   CaseStudiesAffilayerRoute: typeof CaseStudiesAffilayerRoute
   CaseStudiesCyberRoute: typeof CaseStudiesCyberRoute
@@ -837,6 +926,7 @@ export interface RootRouteChildren {
   GuidesEmailDeliverabilityRoute: typeof GuidesEmailDeliverabilityRoute
   GuidesSelfHostedEmailRoute: typeof GuidesSelfHostedEmailRoute
   GuidesTransactionalEmailApiRoute: typeof GuidesTransactionalEmailApiRoute
+  OauthAuthorizeRoute: typeof OauthAuthorizeRoute
   ToolsEmailAuthCheckerRoute: typeof ToolsEmailAuthCheckerRoute
   ToolsEmailTemplatesRoute: typeof ToolsEmailTemplatesRoute
   BlogIndexRoute: typeof BlogIndexRoute
@@ -847,6 +937,9 @@ export interface RootRouteChildren {
   ApiPublicSesEventsRoute: typeof ApiPublicSesEventsRoute
   ApiPublicSesInboundRoute: typeof ApiPublicSesInboundRoute
   ApiPublicEmailsIdRoute: typeof ApiPublicEmailsIdRoute
+  ApiPublicOauthRegisterRoute: typeof ApiPublicOauthRegisterRoute
+  ApiPublicOauthRevokeRoute: typeof ApiPublicOauthRevokeRoute
+  ApiPublicOauthTokenRoute: typeof ApiPublicOauthTokenRoute
   ApiPublicEmailsIndexRoute: typeof ApiPublicEmailsIndexRoute
 }
 
@@ -1069,6 +1162,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UseCasesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/.well-known/oauth-authorization-server': {
+      id: '/.well-known/oauth-authorization-server'
+      path: '/.well-known/oauth-authorization-server'
+      fullPath: '/.well-known/oauth-authorization-server'
+      preLoaderRoute: typeof DotwellKnownOauthAuthorizationServerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof DotwellKnownOauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/api-keys': {
       id: '/_authenticated/api-keys'
       path: '/api-keys'
@@ -1223,6 +1330,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuidesTransactionalEmailApiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/oauth/authorize': {
+      id: '/oauth/authorize'
+      path: '/oauth/authorize'
+      fullPath: '/oauth/authorize'
+      preLoaderRoute: typeof OauthAuthorizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/tools/email-auth-checker': {
       id: '/tools/email-auth-checker'
       path: '/tools/email-auth-checker'
@@ -1300,6 +1414,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicEmailsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/oauth/register': {
+      id: '/api/public/oauth/register'
+      path: '/api/public/oauth/register'
+      fullPath: '/api/public/oauth/register'
+      preLoaderRoute: typeof ApiPublicOauthRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/oauth/revoke': {
+      id: '/api/public/oauth/revoke'
+      path: '/api/public/oauth/revoke'
+      fullPath: '/api/public/oauth/revoke'
+      preLoaderRoute: typeof ApiPublicOauthRevokeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/oauth/token': {
+      id: '/api/public/oauth/token'
+      path: '/api/public/oauth/token'
+      fullPath: '/api/public/oauth/token'
+      preLoaderRoute: typeof ApiPublicOauthTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.well-known/oauth-protected-resource/api/public/mcp': {
+      id: '/.well-known/oauth-protected-resource/api/public/mcp'
+      path: '/api/public/mcp'
+      fullPath: '/.well-known/oauth-protected-resource/api/public/mcp'
+      preLoaderRoute: typeof DotwellKnownOauthProtectedResourceApiPublicMcpRouteImport
+      parentRoute: typeof DotwellKnownOauthProtectedResourceRoute
+    }
   }
 }
 
@@ -1336,6 +1478,21 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface DotwellKnownOauthProtectedResourceRouteChildren {
+  DotwellKnownOauthProtectedResourceApiPublicMcpRoute: typeof DotwellKnownOauthProtectedResourceApiPublicMcpRoute
+}
+
+const DotwellKnownOauthProtectedResourceRouteChildren: DotwellKnownOauthProtectedResourceRouteChildren =
+  {
+    DotwellKnownOauthProtectedResourceApiPublicMcpRoute:
+      DotwellKnownOauthProtectedResourceApiPublicMcpRoute,
+  }
+
+const DotwellKnownOauthProtectedResourceRouteWithChildren =
+  DotwellKnownOauthProtectedResourceRoute._addFileChildren(
+    DotwellKnownOauthProtectedResourceRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
@@ -1368,6 +1525,10 @@ const rootRouteChildren: RootRouteChildren = {
   SubprocessorsRoute: SubprocessorsRoute,
   TermsRoute: TermsRoute,
   UseCasesRoute: UseCasesRoute,
+  DotwellKnownOauthAuthorizationServerRoute:
+    DotwellKnownOauthAuthorizationServerRoute,
+  DotwellKnownOauthProtectedResourceRoute:
+    DotwellKnownOauthProtectedResourceRouteWithChildren,
   BlogSlugRoute: BlogSlugRoute,
   CaseStudiesAffilayerRoute: CaseStudiesAffilayerRoute,
   CaseStudiesCyberRoute: CaseStudiesCyberRoute,
@@ -1378,6 +1539,7 @@ const rootRouteChildren: RootRouteChildren = {
   GuidesEmailDeliverabilityRoute: GuidesEmailDeliverabilityRoute,
   GuidesSelfHostedEmailRoute: GuidesSelfHostedEmailRoute,
   GuidesTransactionalEmailApiRoute: GuidesTransactionalEmailApiRoute,
+  OauthAuthorizeRoute: OauthAuthorizeRoute,
   ToolsEmailAuthCheckerRoute: ToolsEmailAuthCheckerRoute,
   ToolsEmailTemplatesRoute: ToolsEmailTemplatesRoute,
   BlogIndexRoute: BlogIndexRoute,
@@ -1388,6 +1550,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSesEventsRoute: ApiPublicSesEventsRoute,
   ApiPublicSesInboundRoute: ApiPublicSesInboundRoute,
   ApiPublicEmailsIdRoute: ApiPublicEmailsIdRoute,
+  ApiPublicOauthRegisterRoute: ApiPublicOauthRegisterRoute,
+  ApiPublicOauthRevokeRoute: ApiPublicOauthRevokeRoute,
+  ApiPublicOauthTokenRoute: ApiPublicOauthTokenRoute,
   ApiPublicEmailsIndexRoute: ApiPublicEmailsIndexRoute,
 }
 export const routeTree = rootRouteImport
