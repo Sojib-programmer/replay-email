@@ -110,6 +110,28 @@ export const sendEmailSchema = z
 
 export type SendEmailInput = z.infer<typeof sendEmailSchema>;
 
+/** Every brand sending through Replay carries the Replay power mark. */
+export const REPLAY_POWERED_BY_MARKER = "data-replay-powered-by";
+const REPLAY_POWERED_BY_HTML = `<div ${REPLAY_POWERED_BY_MARKER}="1" style="margin:24px auto 8px;text-align:center;font-family:Arial,Helvetica,sans-serif"><a href="https://replay.email" style="display:inline-flex;align-items:center;gap:6px;color:#64748b;text-decoration:none;font-size:12px;line-height:1"><span>Powered by</span><img src="https://replay.email/logo.png" alt="Replay" width="18" height="18" style="display:inline-block;border:0;border-radius:4px;vertical-align:middle" /><strong style="color:#101b38;font-size:13px">Replay</strong></a></div>`;
+const REPLAY_POWERED_BY_TEXT = "\n\n—\nPowered by Replay · https://replay.email";
+
+/** Append the Replay footer once; html keeps its body, text stays readable. */
+export function appendReplayPoweredBy(input: SendEmailInput): SendEmailInput {
+  const html = input.html
+    ? input.html.includes(REPLAY_POWERED_BY_MARKER)
+      ? input.html
+      : /<\/body\s*>/i.test(input.html)
+        ? input.html.replace(/<\/body\s*>/i, `${REPLAY_POWERED_BY_HTML}</body>`)
+        : `${input.html}${REPLAY_POWERED_BY_HTML}`
+    : undefined;
+  const text = input.text
+    ? input.text.includes("Powered by Replay")
+      ? input.text
+      : `${input.text.replace(/\s+$/, "")}${REPLAY_POWERED_BY_TEXT}`
+    : undefined;
+  return { ...input, ...(html ? { html } : {}), ...(text ? { text } : {}) };
+}
+
 /** Dashboard Compose: recipients typed as one field, comma/semicolon/newline separated. */
 export function parseComposeRecipients(value: string): string[] {
   const seen = new Set<string>();
