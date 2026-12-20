@@ -1,23 +1,61 @@
-# Replay
+<p align="center">
+  <img src="public/press/replay-social-card-1200x630.png" alt="Replay — email infrastructure for apps and AI agents" width="720" />
+</p>
 
-Transactional email API for developers. Your email. Your infrastructure. Your control.
+<h1 align="center">Replay</h1>
 
-Live: https://replay.email · A MarketSync Global product. Launched 10 December 2026.
+<p align="center">
+  <strong>Email infrastructure for apps and AI agents.</strong><br />
+  Your email. Your infrastructure. Your control.
+</p>
 
-> **Status:** managed sending is live (Amazon SES, eu-north-1). Self-hosting
-> is an ownership path in progress — see [docs/self-hosting.md](docs/self-hosting.md)
-> for exactly what works today and what does not. This repository is private;
-> no public open-source release has been made yet.
+<p align="center">
+  <a href="https://replay.email"><img alt="Website" src="https://img.shields.io/badge/website-replay.email-111827" /></a>
+  <a href="https://replay.email/docs"><img alt="Docs" src="https://img.shields.io/badge/docs-replay.email%2Fdocs-2563eb" /></a>
+  <a href="https://x.com/replayemail"><img alt="X" src="https://img.shields.io/badge/X-%40replayemail-000000?logo=x" /></a>
+  <a href="https://www.linkedin.com/company/replay-email/"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-Replay-0a66c2?logo=linkedin" /></a>
+  <img alt="Node 22+" src="https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js" />
+</p>
+
+Replay is a transactional email platform: HTTP API, OAuth MCP for AI
+tools, mailbox, verified sending domains, delivery logs, suppressions and
+HMAC-signed webhooks. Managed sending is live at
+[replay.email](https://replay.email) (Amazon SES, eu-north-1). A MarketSync
+Global product, launched 10 December 2026.
+
+> **Status, honestly:** the managed service is live and used in production
+> across the MarketSync ecosystem. Self-hosting is an ownership path in
+> progress — there is no production Docker install pack yet, SMTP submission
+> is roadmap, and the SDK/CLI in `packages/` are not on npm yet. See
+> [docs/self-hosting.md](docs/self-hosting.md) and
+> [docs/public-release.md](docs/public-release.md) for exactly what works
+> today and what does not.
 
 ## What it does
 
 - Send transactional email via `POST /api/public/emails` (API-key auth,
-  verified-domain sender rule, 200-recipient free trial, no card).
-- Delivery via Amazon SES (managed) or Postal (self-hosted engine), selected
-  in `acceptEmail`; bounce/complaint/delivery events via SNS intake,
-  suppressions, and HMAC-signed webhooks.
-- Dashboard: domains, API keys, email log, webhooks, test send.
-- MCP endpoint, TypeScript SDK and CLI in `packages/`.
+  verified-domain sender rule, 200-email free trial, no card).
+- Connect AI tools via OAuth MCP: send email, check delivery logs, list
+  domains and suppressions — scoped per grant.
+- Delivery via Amazon SES (managed) or Postal (self-hosted engine),
+  selected in `acceptEmail`; bounce/complaint/delivery events via SNS
+  intake, suppressions, and HMAC-signed webhooks with durable retries.
+- Dashboard: mailbox, domains, API keys, email log, webhooks, billing.
+- Free tools: SPF/DKIM/DMARC checker and email templates at
+  [replay.email/tools](https://replay.email/tools).
+
+## Pricing (managed)
+
+| Plan | Price | Emails/month |
+| --- | --- | --- |
+| Free trial | $0 | 200 total, no card |
+| Launch | $9/mo | 10,000 |
+| Starter | $19/mo | 50,000 |
+| Growth | $49/mo | 200,000 |
+| Pay as you go | $5 / $10 | 5,000 / 15,000 credits |
+
+Monthly hard cap — no surprise overage charge. Paid plans have no daily
+plan limit.
 
 ## Develop
 
@@ -40,12 +78,16 @@ Never commit real values; `.env` is git-ignored.
 ## Docs
 
 - [Self-hosting readiness](docs/self-hosting.md)
+- [Public release checklist](docs/public-release.md)
 - [Postal delivery engine](docs/postal-self-host.md)
 - [AWS SES setup](docs/aws-ses.md)
 - [Brand](docs/brand.md)
+- [Contributing](CONTRIBUTING.md)
 - Security reports: see [SECURITY.md](SECURITY.md)
 
 ## License
 
 No license has been granted yet. All rights reserved by MarketSync Global
-until a license file is added by the owner.
+until a license file is added by the owner. See
+[docs/public-release.md](docs/public-release.md) for the license decision
+in progress.
