@@ -161,6 +161,23 @@ const FOOTER: { title: string; links: { label: string; to?: string; href?: strin
   ]},
 ];
 
+const footerLinkClass =
+  "group inline-flex min-h-9 items-center gap-1.5 text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:text-foreground focus-visible:outline-none motion-reduce:transition-none";
+
+function FooterLinkLabel({ label }: { label: string }) {
+  return (
+    <>
+      <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-300 ease-out group-hover:bg-[length:100%_1px] group-focus-visible:bg-[length:100%_1px] motion-reduce:transition-none">
+        {label}
+      </span>
+      <ArrowUpRight
+        aria-hidden="true"
+        className="size-3.5 shrink-0 -translate-x-0.5 translate-y-0.5 opacity-35 transition duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none"
+      />
+    </>
+  );
+}
+
 export function SiteFooter() {
   return (
     <footer className="relative border-t bg-card/60">
@@ -190,9 +207,9 @@ export function SiteFooter() {
                 {col.links.map((l) => (
                   <li key={l.label}>
                     {l.href ? (
-                      <a href={l.href} target="_blank" rel="noreferrer" className="inline-flex min-h-9 items-center text-muted-foreground transition-colors hover:text-foreground">{l.label}</a>
+                      <a href={l.href} target="_blank" rel="noreferrer" className={footerLinkClass}><FooterLinkLabel label={l.label} /></a>
                     ) : (
-                      <Link to={l.to!} className="inline-flex min-h-9 items-center text-muted-foreground transition-colors hover:text-foreground">{l.label}</Link>
+                      <Link to={l.to!} className={footerLinkClass}><FooterLinkLabel label={l.label} /></Link>
                     )}
                   </li>
                 ))}
