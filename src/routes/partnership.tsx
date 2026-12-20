@@ -96,8 +96,8 @@ function Page() {
 
       <div className="grid gap-5 sm:grid-cols-2">
         {TYPES.map((t) => (
-          <article key={t.title} className="feature-card glass-card rounded-3xl border p-7">
-            <IconChip className="icon-tile size-14 rounded-2xl [&_svg]:size-7 [&_svg]:stroke-[1.75]">
+          <article key={t.title} className="feature-card rounded-2xl border bg-card p-6">
+            <IconChip className="icon-tile size-11 rounded-xl [&_svg]:size-5">
               <t.icon />
             </IconChip>
             <h2 className="mt-5 text-2xl font-semibold tracking-tight">{t.title}</h2>
@@ -160,6 +160,43 @@ function Page() {
         </div>
       </section>
 
+      <section aria-label="Startup partnership" className="border-t border-border/60 py-14">
+        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Startup partnership</p>
+        <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Startups: setup help, honest credits</h2>
+        <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
+          Proposal, agreed in writing per startup — no invented logos, no guaranteed credits.
+          Eligible startups can apply for managed setup help and a Starter-period credit review
+          after a verified domain and one delivered test. Case-study eligibility only after real
+          sending proof, with your written approval and honest status.
+        </p>
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          {[
+            ["Eligibility", "Real product, verified sending domain, transactional use only. One workspace per startup."],
+            ["Abuse limits", "Trial cap, rate limits and suppressions apply. No cold outreach, purchased lists or duplicate trials."],
+            ["Terms", "Credits, setup scope and case-study use agreed in writing before anything is granted or published."],
+          ].map(([t,b]) => (
+            <article key={t} className="rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
+              <h3 className="font-semibold tracking-tight">{t}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{b}</p>
+            </article>
+          ))}
+        </div>
+        <form className="mt-8 grid gap-4 rounded-2xl border bg-card p-6 sm:grid-cols-2" action="/contact" method="get">
+          <label className="grid gap-1.5 text-sm font-medium">Startup name
+            <input name="startup" required className="min-h-11 rounded-lg border bg-background px-3" placeholder="Your startup" />
+          </label>
+          <label className="grid gap-1.5 text-sm font-medium">Work email
+            <input name="email" type="email" required className="min-h-11 rounded-lg border bg-background px-3" placeholder="you@startup.com" />
+          </label>
+          <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">What will you send?
+            <textarea name="use" required rows={3} className="rounded-lg border bg-background px-3 py-2" placeholder="Welcome, receipts, sign-in codes…" />
+          </label>
+          <div className="sm:col-span-2">
+            <Button type="submit" size="lg">Apply via contact</Button>
+            <p className="mt-2 text-xs text-muted-foreground">Opens the contact page with your details — nothing is granted until agreed in writing.</p>
+          </div>
+        </form>
+      </section>
       <CtaBand />
     </PublicPage>
   );
