@@ -3,7 +3,6 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import {
   API_KEY_PREFIX,
   TRIAL_EMAIL_LIMIT,
-  appendReplayPoweredBy,
   hashApiKey,
   isRateLimited,
   isSenderAllowed,
@@ -58,7 +57,6 @@ export async function acceptEmail(
   input: SendEmailInput,
   options: { idempotencyKey?: string | undefined } = {},
 ): Promise<AcceptResult> {
-  input = appendReplayPoweredBy(input);
   const now = Date.now();
   const idemKey = options.idempotencyKey ? `${caller.userId}:${options.idempotencyKey}` : null;
   if (idemKey) {

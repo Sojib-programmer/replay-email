@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   TRIAL_EMAIL_LIMIT,
-  appendReplayPoweredBy,
   buildComposeEmail,
   composeEmailSchema,
   domainNameSchema,
@@ -178,23 +177,15 @@ describe("dashboard compose", () => {
       false,
     );
   });
-});
-
-describe("powered by Replay", () => {
-  it("adds logo footer to html before body close and text line, once", () => {
-    const once = appendReplayPoweredBy({
+  it("adds no Replay footer to brand/customer email bodies", () => {
+    const parsed = sendEmailSchema.parse({
       from: "hello@tx.example.com",
-      to: ["a@x.co"],
+      to: "a@x.co",
       subject: "Hi",
       html: "<html><body><p>Hello</p></body></html>",
       text: "Hello",
     });
-    expect(once.html).toContain("https://replay.email/logo.png");
-    expect(once.html).toContain("Powered by");
-    expect(once.html?.indexOf("data-replay-powered-by")).toBeLessThan(
-      once.html?.indexOf("</body>") ?? 0,
-    );
-    expect(once.text).toContain("Powered by Replay · https://replay.email");
-    expect(appendReplayPoweredBy(once)).toEqual(once);
+    expect(parsed.html).toBe("<html><body><p>Hello</p></body></html>");
+    expect(parsed.text).toBe("Hello");
   });
 });

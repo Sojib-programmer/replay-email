@@ -55,7 +55,7 @@ const TYPES: { icon: LucideIcon; title: string; body: string; points: string[] }
   {
     icon: Network,
     title: "Agency & reseller partnership",
-    body: "Offer managed email infrastructure to your clients under your own service, powered by Replay.",
+    body: "Offer managed email infrastructure to your clients under your own service, with Replay as your email partner.",
     points: [
       "Managed workspace setup for clients",
       "Your brand, your client relationship",
