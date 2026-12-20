@@ -1,4 +1,5 @@
 import { signWebhook } from "./email-api";
+import { assertPublicWebhookUrl, createDohResolver, type HostResolver } from "./ssrf";
 import {
   buildWebhookPayload,
   classifyWebhookOutcome,
@@ -8,13 +9,15 @@ import {
 } from "./webhook";
 
 /**
- * In-process webhook delivery engine with backoff retries.
+ * Webhook delivery engine with backoff retries.
  *
- * Single-instance only, like the rate-limit/idempotency guards: pending
- * retries live in timers and are lost on restart. The durable upgrade is
- * the webhook_deliveries log table (docs/webhook-deliveries-migration.sql)
- * plus a poller that replays due rows. Until then this still removes the
- * common failure — a receiver briefly down or deploying — without schema.
+ * First attempts and short retries run in-process; every attempt is also
+ * logged to webhook_deliveries with its payload (21 Dec 2026 hardening),
+ * so the cron poller (/api/public/webhook-retry) can replay due retries
+ * after a restart. In-process timers remain the fast path only.
+ *
+ * SSRF: every attempt resolves the host (DoH) and refuses non-public
+ * addresses before fetching — see ssrf.ts for the residual TOCTOU note.
  */
 
 export type WebhookEndpoint = { id: string; url: string; secret: string };
@@ -32,6 +35,8 @@ export type WebhookAttemptLog = {
   latencyMs: number;
   /** Epoch ms of the next attempt when outcome is "retry", else null. */
   nextAttemptAt: number | null;
+  /** Exact signed body, stored only so due retries survive restarts. */
+  payload: string;
 };
 
 export type WebhookDispatcherDeps = {
@@ -43,6 +48,8 @@ export type WebhookDispatcherDeps = {
   onAttempt?: (log: WebhookAttemptLog) => void | Promise<void>;
   /** Hard cap on pending retries; beyond it new retries are dropped to dead. */
   maxPending?: number;
+  /** DNS resolver for the SSRF guard; defaults to DoH A/AAAA. */
+  resolveHost?: HostResolver;
 };
 
 const DEFAULT_MAX_PENDING = 1000;
@@ -50,6 +57,7 @@ const ATTEMPT_TIMEOUT_MS = 5000;
 
 export function createWebhookDispatcher(deps: WebhookDispatcherDeps = {}) {
   const fetchFn = deps.fetchFn ?? fetch;
+  const resolveHost = deps.resolveHost ?? createDohResolver(fetchFn);
   const now = deps.now ?? Date.now;
   const maxPending = deps.maxPending ?? DEFAULT_MAX_PENDING;
   const schedule =
@@ -73,7 +81,16 @@ export function createWebhookDispatcher(deps: WebhookDispatcherDeps = {}) {
   ): Promise<WebhookOutcome> {
     const startedAt = now();
     let status = 0; // 0 = endpoint unreachable
+    let blocked = false;
     try {
+      // SSRF guard first, on every attempt (DNS can change between retries).
+      await assertPublicWebhookUrl(hook.url, resolveHost);
+    } catch (error) {
+      blocked = true;
+      console.error(`Webhook ${hook.id} blocked by SSRF guard`, error);
+    }
+    try {
+      if (blocked) throw new Error("blocked");
       const timestamp = Math.floor(now() / 1000);
       const response = await fetchFn(hook.url, {
         method: "POST",
@@ -93,7 +110,8 @@ export function createWebhookDispatcher(deps: WebhookDispatcherDeps = {}) {
       console.error(`Webhook ${hook.id} attempt ${attemptNumber} failed`, error);
     }
 
-    let outcome = classifyWebhookOutcome(status, attemptNumber);
+    // SSRF-blocked is dead, never retried: the target must not be probed again.
+    let outcome = blocked ? ("dead" as const) : classifyWebhookOutcome(status, attemptNumber);
     let nextAttemptAt: number | null = null;
     if (outcome === "retry") {
       const delay = webhookRetryDelayMs(attemptNumber);
@@ -121,6 +139,7 @@ export function createWebhookDispatcher(deps: WebhookDispatcherDeps = {}) {
         outcome,
         latencyMs: now() - startedAt,
         nextAttemptAt,
+        payload: body,
       });
     } catch (error) {
       console.error(`Webhook ${hook.id} attempt log failed`, error);
@@ -147,6 +166,15 @@ export function createWebhookDispatcher(deps: WebhookDispatcherDeps = {}) {
       await Promise.allSettled(hooks.map((hook) => attempt(hook, eventId, type, body, 1, userId)));
       return eventId;
     },
+    /** One replayed attempt with the stored body/event_id (cron poller). */
+    replayAttempt: (
+      hook: WebhookEndpoint,
+      eventId: string,
+      type: string,
+      body: string,
+      attemptNumber: number,
+      userId = "",
+    ) => attempt(hook, eventId, type, body, attemptNumber, userId),
     /** Pending retry count (observability/tests). */
     pendingCount: () => pending,
   };

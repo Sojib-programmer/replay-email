@@ -10,6 +10,7 @@ import {
 import { createWebhookDispatcher, type WebhookAttemptLog } from "@/lib/webhook-dispatch";
 
 const hook = { id: "wh_1", url: "https://example.com/hooks", secret: "whsec_test" };
+const publicDns = async () => ["93.184.216.34"];
 
 describe("webhook retry schedule", () => {
   it("backs off 1m → 5m → 30m → 2h → 12h → 24h, then stops", () => {
@@ -72,6 +73,7 @@ describe("webhook dispatcher", () => {
     const calls: { url: string; init: RequestInit }[] = [];
     const logs: WebhookAttemptLog[] = [];
     const dispatcher = createWebhookDispatcher({
+      resolveHost: publicDns,
       fetchFn: async (url, init) => {
         calls.push({ url: String(url), init: init ?? {} });
         return new Response(null, { status: 200 });
@@ -103,6 +105,7 @@ describe("webhook dispatcher", () => {
     const logs: WebhookAttemptLog[] = [];
     const fake = fakeSchedule(logs);
     const dispatcher = createWebhookDispatcher({
+      resolveHost: publicDns,
       fetchFn: async (_url, init) => {
         bodies.push(String(init?.body));
         attempts.push((init?.headers as Record<string, string>)["replay-attempt"]!);
@@ -136,6 +139,7 @@ describe("webhook dispatcher", () => {
     const logs: WebhookAttemptLog[] = [];
     const fake = fakeSchedule(logs);
     const dispatcher = createWebhookDispatcher({
+      resolveHost: publicDns,
       fetchFn: async () => new Response(null, { status: 404 }),
       schedule: fake.schedule,
       onAttempt: (log) => {
@@ -151,6 +155,7 @@ describe("webhook dispatcher", () => {
     const logs: WebhookAttemptLog[] = [];
     const fake = fakeSchedule(logs);
     const dispatcher = createWebhookDispatcher({
+      resolveHost: publicDns,
       fetchFn: async () => {
         throw new Error("connection refused");
       },
@@ -171,6 +176,7 @@ describe("webhook dispatcher", () => {
     const logs: WebhookAttemptLog[] = [];
     const fake = fakeSchedule(logs);
     const dispatcher = createWebhookDispatcher({
+      resolveHost: publicDns,
       fetchFn: async () => new Response(null, { status: 500 }),
       schedule: fake.schedule,
       maxPending: 1,
@@ -185,7 +191,7 @@ describe("webhook dispatcher", () => {
 
   it("no endpoints still returns an event_id and sends nothing", async () => {
     const fetchFn = vi.fn(async () => new Response(null, { status: 200 }));
-    const dispatcher = createWebhookDispatcher({ fetchFn });
+    const dispatcher = createWebhookDispatcher({ fetchFn, resolveHost: publicDns });
     const eventId = await dispatcher.dispatch([], "email.sent", {});
     expect(eventId).toMatch(/^[0-9a-f-]{36}$/);
     expect(fetchFn).not.toHaveBeenCalled();

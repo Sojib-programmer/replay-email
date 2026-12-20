@@ -106,6 +106,12 @@ export const sendEmailSchema = z
   .refine((d) => Boolean(d.html) || Boolean(d.text), {
     message: "Provide html or text",
     path: ["html"],
+  })
+  // SES caps a message at 50 recipients across To+CC+BCC combined,
+  // not 50 per field (21 Dec 2026 audit P1).
+  .refine((d) => recipientCount(d) <= MAX_RECIPIENTS, {
+    message: `At most ${MAX_RECIPIENTS} recipients per email across to, cc and bcc combined`,
+    path: ["to"],
   });
 
 export type SendEmailInput = z.infer<typeof sendEmailSchema>;
@@ -178,10 +184,15 @@ export const webhookUrlSchema = z
       const literal = /^[\d.]+$/.test(host) || host.includes(":") || host.startsWith("[");
       return (
         url.protocol === "https:" &&
+        !url.username &&
+        !url.password &&
         host.includes(".") &&
         !literal &&
+        host !== "localhost" &&
+        !host.endsWith(".localhost") &&
         !host.endsWith(".local") &&
-        !host.endsWith(".internal")
+        !host.endsWith(".internal") &&
+        !host.endsWith(".home.arpa")
       );
     } catch {
       return false;
