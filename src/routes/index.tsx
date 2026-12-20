@@ -18,6 +18,7 @@ import { AgentFlow, FeatureGrid, FinalCta, PublicPage } from "@/components/publi
 import { UseCaseCards } from "@/components/use-cases";
 import { Reveal } from "@/components/reveal";
 import { AutomationShowcase } from "@/components/automation-showcase";
+import { BrandStack } from "@/components/brand-stack";
 import { VisionMission } from "@/components/vision-mission";
 import { Button } from "@/components/ui/button";
 import { useOrigin } from "@/hooks/use-origin";
@@ -353,6 +354,7 @@ function Index() {
           </Link>
         </p>
       </section>
+      <BrandStack />
       <AgentFlow />
       <FinalCta />
     </PublicPage>
