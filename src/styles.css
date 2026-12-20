@@ -767,3 +767,68 @@
     }
   }
 }
+
+/* Dashboard design system (20 Dec 2026): one surface, one type scale,
+   semantic status only. Public marketing glass/gradient stays public;
+   the signed-in product is quiet, dense and scannable. */
+@layer components {
+  .dash-card {
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--card);
+    box-shadow:
+      0 1px 2px color-mix(in oklab, var(--navy) 4%, transparent),
+      0 12px 28px -24px color-mix(in oklab, var(--navy) 28%, transparent);
+  }
+  .dash-card-hover {
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      transform 160ms ease;
+  }
+  .dash-card-hover:hover {
+    border-color: color-mix(in oklab, var(--primary) 30%, var(--border));
+    box-shadow:
+      0 1px 2px color-mix(in oklab, var(--navy) 4%, transparent),
+      0 16px 32px -24px color-mix(in oklab, var(--primary) 45%, transparent);
+  }
+  .dash-eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .dash-num {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+  .dash-code-row {
+    display: grid;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.625rem;
+    background: color-mix(in oklab, var(--muted) 55%, var(--card));
+    padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dash-card-hover {
+      transition: none;
+    }
+  }
+}
+@layer base {
+  body {
+    font-feature-settings:
+      "cv02" 1,
+      "cv03" 1,
+      "cv04" 1,
+      "ss01" 1;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+}

@@ -1,12 +1,23 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { formatDistanceToNow } from "date-fns";
-import { AlertTriangle, Clock, Inbox, Send } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  Globe,
+  Inbox,
+  KeyRound,
+  LayoutDashboard,
+  PenLine,
+  Send,
+} from "lucide-react";
 
-import { IconChip } from "@/components/icon-chip";
-
+import { DashIcon, SectionCard, StatusBadge } from "@/components/dashboard-ui";
 import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { deliveryStatus } from "@/lib/dashboard.functions";
 
@@ -39,88 +50,157 @@ function Page() {
     queryKey: ["delivery-status"],
     queryFn: () => deliveryStatus(),
   });
-  const by = (s: string) => emails.filter((e) => e.status === s).length;
+  const by = (...statuses: string[]) =>
+    emails.filter((e) => statuses.includes(e.status)).length;
   const stats = [
-    { label: "Accepted (latest 100)", value: emails.length, icon: <Inbox /> },
-    { label: "Queued", value: by("queued"), icon: <Clock /> },
-    { label: "Sent", value: by("sent"), icon: <Send /> },
-    { label: "Failed / bounced", value: by("failed") + by("bounced"), icon: <AlertTriangle /> },
+    { label: "Accepted", hint: "Latest 100", value: emails.length, icon: Inbox, tone: "primary" as const },
+    { label: "Delivered", hint: "Confirmed events", value: by("delivered"), icon: CheckCircle2, tone: "success" as const },
+    { label: "Sent / queued", hint: "In flight", value: by("sent", "queued"), icon: Send, tone: "primary" as const },
+    {
+      label: "Needs attention",
+      hint: "Failed, bounced, complained",
+      value: by("failed", "bounced", "complained"),
+      icon: AlertTriangle,
+      tone: "destructive" as const,
+    },
   ];
+  const steps = [
+    { to: "/domains", label: "Verify a sending domain", body: "Prove you control the From domain.", icon: Globe },
+    { to: "/api-keys", label: "Create an API key", body: "Authenticate requests from your app.", icon: KeyRound },
+    { to: "/emails", label: "Send a test or compose", body: "Check delivery from Email activity.", icon: PenLine },
+    { to: "/docs", label: "Read the quickstart", body: "Send with the API in a few lines.", icon: BookOpen },
+  ] as const;
+
   return (
     <>
-      <PageHeader title="Overview" description="Counts from your latest 100 accepted emails." />
+      <PageHeader
+        icon={LayoutDashboard}
+        eyebrow="Workspace"
+        title="Overview"
+        description="Counts from your latest 100 accepted emails — no estimates, only recorded states."
+      />
       {delivery && !delivery.configured ? (
-        <div className="mb-6 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
-          <span className="font-medium">Sending setup:</span>{" "}
-          <span className="text-muted-foreground">
-            No delivery engine is configured yet (Amazon SES or Postal). See the self-hosting guide.
-          </span>
+        <div
+          role="status"
+          className="mb-6 flex gap-3 rounded-2xl border border-warning/30 bg-warning/[0.07] px-4 py-3.5 text-sm"
+        >
+          <DashIcon icon={Clock} tone="warning" className="size-9 rounded-lg" />
+          <p className="leading-relaxed">
+            <span className="font-semibold">Sending setup:</span>{" "}
+            <span className="text-muted-foreground">
+              No delivery engine is configured yet (Amazon SES or Postal). See the self-hosting
+              guide.
+            </span>
+          </p>
         </div>
       ) : null}
       {isPending ? (
-        <LoadingSkeleton />
+        <LoadingSkeleton label="overview" />
       ) : isError ? (
         <QueryError label="overview" onRetry={() => void refetch()} />
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {stats.map((s) => (
-              <div
-                key={s.label}
-                className="rounded-xl border bg-card p-5 shadow-[0_1px_2px_rgba(16,27,56,0.04)]"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm text-muted-foreground">{s.label}</p>
-                  <IconChip className="size-9 rounded-lg [&_svg]:size-4">{s.icon}</IconChip>
+              <div key={s.label} className="dash-card dash-card-hover p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-medium text-muted-foreground">{s.label}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground/80">{s.hint}</p>
+                  </div>
+                  <DashIcon icon={s.icon} tone={s.tone} />
                 </div>
-                <p className="mt-1 text-3xl font-semibold">{s.value}</p>
+                <p className="dash-num mt-4 text-4xl font-semibold">{s.value}</p>
               </div>
             ))}
           </div>
-          <section className="mt-8 rounded-xl border bg-card p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-semibold">System health</h2>
-            </div>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Queue depth, delivery-engine health and bounce/complaint rates will appear here once
-              delivery events flow.
-            </p>
-          </section>
-          <section className="mt-8">
-            <h2 className="mb-3 font-semibold">Recent activity</h2>
-            {emails.length === 0 ? (
-              <EmptyState title="No emails yet">
-                Create an API key, verify a domain, then follow the{" "}
-                <Link to="/docs" className="text-primary underline-offset-4 hover:underline">
-                  quickstart
-                </Link>
-                .
-              </EmptyState>
-            ) : (
-              <ul className="divide-y rounded-xl border bg-card">
-                {emails.slice(0, 8).map((e) => (
-                  <li key={e.id}>
+
+          <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <SectionCard
+              title="Recent activity"
+              description="Your eight most recent accepted messages."
+              icon={Inbox}
+              action={
+                <Button asChild variant="ghost" size="sm">
+                  <Link to="/emails">
+                    View all
+                    <ArrowRight aria-hidden="true" />
+                  </Link>
+                </Button>
+              }
+              className="p-0 sm:p-0 [&>div:first-child]:px-5 [&>div:first-child]:pt-5 sm:[&>div:first-child]:px-6 sm:[&>div:first-child]:pt-6"
+            >
+              {emails.length === 0 ? (
+                <div className="px-5 pb-5 sm:px-6 sm:pb-6">
+                  <EmptyState title="No emails yet">
+                    Create an API key, verify a domain, then follow the{" "}
+                    <Link to="/docs" className="font-medium text-primary underline-offset-4 hover:underline">
+                      quickstart
+                    </Link>
+                    .
+                  </EmptyState>
+                </div>
+              ) : (
+                <ul className="divide-y divide-border border-t border-border">
+                  {emails.slice(0, 8).map((e) => (
+                    <li key={e.id}>
+                      <Link
+                        to="/emails/$id"
+                        params={{ id: e.id }}
+                        className="flex min-h-14 items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-primary/[0.035] focus-visible:bg-primary/[0.05] focus-visible:outline-none sm:px-6"
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-medium">{e.subject}</span>
+                          <span className="block truncate font-mono text-xs text-muted-foreground">
+                            {e.to_addresses[0]}
+                          </span>
+                        </span>
+                        <StatusBadge status={e.status} />
+                        <span className="hidden text-xs whitespace-nowrap text-muted-foreground sm:block">
+                          {formatDistanceToNow(new Date(e.created_at), { addSuffix: true })}
+                        </span>
+                        <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </SectionCard>
+
+            <SectionCard
+              title="Getting started"
+              description="The shortest path to a first delivered email."
+              icon={CheckCircle2}
+            >
+              <ol className="grid gap-1">
+                {steps.map((step, i) => (
+                  <li key={step.to}>
                     <Link
-                      to="/emails/$id"
-                      params={{ id: e.id }}
-                      className="flex items-center gap-3 px-4 py-3 text-sm hover:bg-accent/50"
+                      to={step.to}
+                      className="group flex items-start gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-primary/[0.05] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
-                      <span className="min-w-0 flex-1 truncate">{e.subject}</span>
-                      <span className="hidden max-w-48 truncate font-mono text-xs text-muted-foreground sm:block">
-                        {e.to_addresses[0]}
+                      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                        {i + 1}
                       </span>
-                      <Badge variant="secondary" className="capitalize">
-                        {e.status}
-                      </Badge>
-                      <span className="text-xs whitespace-nowrap text-muted-foreground">
-                        {formatDistanceToNow(new Date(e.created_at), { addSuffix: true })}
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold tracking-[-0.01em]">
+                          {step.label}
+                        </span>
+                        <span className="mt-0.5 block text-sm leading-relaxed text-muted-foreground">
+                          {step.body}
+                        </span>
                       </span>
+                      <step.icon
+                        aria-hidden="true"
+                        strokeWidth={1.8}
+                        className="mt-1 size-[18px] shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
+                      />
                     </Link>
                   </li>
                 ))}
-              </ul>
-            )}
-          </section>
+              </ol>
+            </SectionCard>
+          </div>
         </>
       )}
     </>

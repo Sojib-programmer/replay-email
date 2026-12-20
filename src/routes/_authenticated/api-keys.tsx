@@ -2,11 +2,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { format } from "date-fns";
-import { Plus, Trash2 } from "lucide-react";
+import { KeyRound, Plus, ShieldAlert, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { CopyButton } from "@/components/code-block";
+import { DashIcon } from "@/components/dashboard-ui";
 import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import {
@@ -96,11 +97,13 @@ function ApiKeysPage() {
   return (
     <>
       <PageHeader
+        icon={KeyRound}
+        eyebrow="Sending"
         title="API keys"
         description="Keys authenticate requests to the API. A deleted key stops working immediately."
         action={
           <Button onClick={() => setDialogOpen(true)}>
-            <Plus />
+            <Plus aria-hidden="true" />
             Create API key
           </Button>
         }
@@ -110,9 +113,9 @@ function ApiKeysPage() {
       ) : isError ? (
         <QueryError label="API keys" onRetry={() => void refetch()} />
       ) : keys.length === 0 ? (
-        <EmptyState title="No API keys yet">Create a key to start calling the API.</EmptyState>
+        <EmptyState title="No API keys yet" icon={KeyRound}>Create a key to start calling the API.</EmptyState>
       ) : (
-        <div className="rounded-lg border">
+        <div className="dash-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -120,13 +123,18 @@ function ApiKeysPage() {
                 <TableHead>Key</TableHead>
                 <TableHead>Created</TableHead>
                 <TableHead>Last used</TableHead>
-                <TableHead />
+                <TableHead><span className="sr-only">Actions</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {keys.map((key) => (
                 <TableRow key={key.id}>
-                  <TableCell className="font-medium">{key.name}</TableCell>
+                  <TableCell>
+                    <span className="flex items-center gap-3">
+                      <DashIcon icon={KeyRound} className="size-8 rounded-lg [&_svg]:size-4" />
+                      <span className="font-semibold tracking-[-0.01em]">{key.name}</span>
+                    </span>
+                  </TableCell>
                   <TableCell className="font-mono text-xs text-muted-foreground">
                     {key.key_prefix}…
                   </TableCell>
@@ -162,11 +170,13 @@ function ApiKeysPage() {
             <>
               <DialogHeader>
                 <DialogTitle>Copy your API key</DialogTitle>
-                <DialogDescription>
-                  This is the only time the full key is shown. Store it somewhere safe.
+                <DialogDescription className="flex gap-2">
+                  <ShieldAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
+                  This is the only time the full key is shown. Store it somewhere safe — never in
+                  chat or source code.
                 </DialogDescription>
               </DialogHeader>
-              <div className="flex items-center gap-2 rounded-md border bg-card px-3 py-2">
+              <div className="dash-code-row grid-cols-[minmax(0,1fr)_auto] pl-3">
                 <code
                   data-testid="new-api-key"
                   className="min-w-0 flex-1 font-mono text-xs break-all"

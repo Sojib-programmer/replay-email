@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { formatDistanceToNow } from "date-fns";
-import { PenLine, Send } from "lucide-react";
+import { ArrowRight, Mail, PenLine, Search, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { NativeSelect, StatusBadge } from "@/components/dashboard-ui";
 import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -134,16 +134,18 @@ function EmailsPage() {
   return (
     <>
       <PageHeader
+        icon={Mail}
+        eyebrow="Workspace"
         title="Email activity"
         description="The latest 100 emails accepted by the API. Select a message for detail."
         action={
           <div className="flex flex-wrap items-center gap-2">
-            <select
+            <NativeSelect
               value={selectedDomainId}
               onChange={(e) => setDomainId(e.target.value)}
               aria-label="Verified sending domain for test email"
               disabled={verifiedDomains.length === 0 || testSend.isPending}
-              className="min-h-11 max-w-56 rounded-md border bg-card px-2 text-sm"
+              className="max-w-64 font-mono text-xs"
             >
               {verifiedDomains.length === 0 ? (
                 <option value="">No verified domain</option>
@@ -154,16 +156,15 @@ function EmailsPage() {
                   </option>
                 ))
               )}
-            </select>
+            </NativeSelect>
             <Button
-              className="min-h-11"
               disabled={testSend.isPending}
               onClick={() => testSend.mutate()}
             >
               <Send aria-hidden />
               {testSend.isPending ? "Sending…" : "Send test"}
             </Button>
-            <Button className="min-h-11" variant="secondary" onClick={() => setComposeOpen(true)}>
+            <Button variant="secondary" onClick={() => setComposeOpen(true)}>
               <PenLine aria-hidden />
               Compose
             </Button>
@@ -171,8 +172,8 @@ function EmailsPage() {
         }
       />
       {delivery && !delivery.configured ? (
-        <div className="mb-6 rounded-lg border border-warning/30 bg-warning/10 px-4 py-3 text-sm">
-          <span className="font-medium text-warning">Sending setup:</span>{" "}
+        <div className="mb-6 rounded-2xl border border-warning/30 bg-warning/[0.07] px-4 py-3.5 text-sm leading-relaxed">
+          <span className="font-semibold">Sending setup:</span>{" "}
           <span className="text-muted-foreground">
             No delivery engine is configured yet (Amazon SES or Postal); messages queue safely until
             sending is configured.
@@ -184,7 +185,7 @@ function EmailsPage() {
       ) : isError ? (
         <QueryError label="emails" onRetry={() => void refetch()} />
       ) : emails.length === 0 ? (
-        <EmptyState title="No emails yet">
+        <EmptyState title="No emails yet" icon={Mail}>
           Create an API key, verify a domain, then follow the{" "}
           <Link to="/docs" className="text-primary underline-offset-4 hover:underline">
             quickstart
@@ -194,18 +195,21 @@ function EmailsPage() {
       ) : (
         <>
           <div className="mb-4 flex flex-wrap gap-2">
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search recipient, sender or subject"
-              aria-label="Search emails"
-              className="h-9 min-w-56 flex-1 rounded-md border bg-card px-3 text-sm"
-            />
-            <select
+            <span className="relative min-w-56 flex-1">
+              <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search recipient, sender or subject"
+                aria-label="Search emails"
+                className="pl-10"
+              />
+            </span>
+            <NativeSelect
               value={status}
               onChange={(e) => setStatus(e.target.value)}
               aria-label="Filter by status"
-              className="h-9 rounded-md border bg-card px-2 text-sm capitalize"
+              className="capitalize"
             >
               <option value="all">All statuses</option>
               {[...new Set(emails.map((e) => e.status))].map((s) => (
@@ -213,14 +217,14 @@ function EmailsPage() {
                   {s}
                 </option>
               ))}
-            </select>
+            </NativeSelect>
           </div>
           {visible.length === 0 ? (
-            <EmptyState title="No matching emails">
+            <EmptyState title="No matching emails" icon={Search}>
               Try a different search or status filter.
             </EmptyState>
           ) : (
-            <div className="rounded-lg border bg-card">
+            <div className="dash-card overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -241,14 +245,26 @@ function EmailsPage() {
                         {email.to_addresses[0]}
                         {email.to_addresses.length > 1 ? ` +${email.to_addresses.length - 1}` : ""}
                       </TableCell>
-                      <TableCell className="max-w-72 truncate">{email.subject}</TableCell>
+                      <TableCell className="max-w-72">
+                        <button
+                          type="button"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            setOpenId(email.id);
+                          }}
+                          className="block max-w-full truncate text-left font-medium hover:text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        >
+                          {email.subject}
+                        </button>
+                      </TableCell>
                       <TableCell>
-                        <Badge variant="secondary" className="capitalize">
-                          {email.status}
-                        </Badge>
+                        <StatusBadge status={email.status} />
                       </TableCell>
                       <TableCell className="text-right text-xs whitespace-nowrap text-muted-foreground">
-                        {formatDistanceToNow(new Date(email.created_at), { addSuffix: true })}
+                        <span className="inline-flex items-center gap-2">
+                          {formatDistanceToNow(new Date(email.created_at), { addSuffix: true })}
+                          <ArrowRight aria-hidden="true" className="size-4 text-muted-foreground" />
+                        </span>
                       </TableCell>
                     </TableRow>
                   ))}
@@ -270,12 +286,12 @@ function EmailsPage() {
           <div className="grid gap-4 px-4 pb-6">
             <div className="grid gap-2">
               <Label htmlFor="compose-from">From</Label>
-              <select
+              <NativeSelect
                 id="compose-from"
                 value={selectedDomainId}
                 onChange={(e) => setDomainId(e.target.value)}
                 disabled={verifiedDomains.length === 0 || composeSend.isPending}
-                className="min-h-11 rounded-md border bg-card px-2 text-sm"
+                wrapperClassName="flex w-full" className="font-mono text-xs"
               >
                 {verifiedDomains.length === 0 ? (
                   <option value="">No verified domain</option>
@@ -286,7 +302,7 @@ function EmailsPage() {
                     </option>
                   ))
                 )}
-              </select>
+              </NativeSelect>
               {verifiedDomains.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   Verify a domain under{" "}
@@ -337,7 +353,6 @@ function EmailsPage() {
               </p>
             ) : null}
             <Button
-              className="min-h-11"
               disabled={verifiedDomains.length === 0 || composeSend.isPending}
               onClick={submitCompose}
             >
@@ -379,10 +394,10 @@ function EmailsPage() {
                     title="Email preview"
                     sandbox=""
                     srcDoc={open.html}
-                    className="h-96 w-full rounded-md border bg-white"
+                    className="h-96 w-full rounded-xl border bg-white"
                   />
                 ) : (
-                  <pre className="rounded-md border bg-card p-4 font-mono text-xs whitespace-pre-wrap">
+                  <pre className="rounded-xl border bg-muted/50 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap">
                     {open.text_body}
                   </pre>
                 )}

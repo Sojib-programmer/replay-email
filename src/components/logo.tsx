@@ -6,7 +6,10 @@ export function Logo({ className }: { className?: string }) {
   const [loaded, setLoaded] = useState(false);
   return (
     <span
-      className={cn("inline-flex items-center gap-2 font-display text-lg font-semibold", className)}
+      className={cn(
+        "inline-flex items-center gap-2 font-display text-lg font-semibold tracking-[-0.02em]",
+        className,
+      )}
     >
       <img
         src="/logo.png"

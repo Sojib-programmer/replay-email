@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { Users } from "lucide-react";
+
+import { DashIcon } from "@/components/dashboard-ui";
 import { PageHeader } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/team")({
   head: () => ({
@@ -28,18 +30,15 @@ const CARDS = [
 function Page() {
   return (
     <>
-      <PageHeader title="Team members" description="Workspace members, roles and permissions." />
+      <PageHeader icon={Users} eyebrow="Roadmap" title="Team members" description="Workspace members, roles and permissions." />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {CARDS.map((c) => (
-          <article key={c.name} className="glass-card rounded-xl border p-5">
-            <h2 className="font-semibold tracking-tight">{c.name}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{c.body}</p>
+          <article key={c.name} className="dash-card p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3"><h2 className="font-semibold tracking-tight">{c.name}</h2><DashIcon icon={Users} /></div>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{c.body}</p>
           </article>
         ))}
       </div>
-      <Button disabled className="mt-6">
-        Invite member
-      </Button>
     </>
   );
 }

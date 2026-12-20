@@ -1,9 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate, useRouter } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+import { LogOut, Save, Settings as SettingsIcon, UserRound } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { SectionCard } from "@/components/dashboard-ui";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -60,11 +61,14 @@ function SettingsPage() {
 
   return (
     <div>
-      <PageHeader title="Settings" description="Customize how your account appears in Replay." />
-      <form
-        onSubmit={(event) => void handleSave(event)}
-        className="max-w-md rounded-xl border bg-card p-6"
-      >
+      <PageHeader
+        icon={SettingsIcon}
+        eyebrow="Account"
+        title="Settings"
+        description="Customize how your account appears in Replay."
+      />
+      <SectionCard title="Profile" description="Your display name across this workspace." icon={UserRound} className="max-w-xl">
+      <form onSubmit={(event) => void handleSave(event)}>
         <div className="grid gap-2">
           <Label htmlFor="display-name">Display name</Label>
           <Input
@@ -75,7 +79,7 @@ function SettingsPage() {
             autoComplete="name"
           />
         </div>
-        <dl className="mt-6 grid gap-3 text-sm">
+        <dl className="mt-6 grid gap-3 rounded-xl border border-border bg-muted/40 p-4 text-sm">
           <div className="flex items-center justify-between gap-4">
             <dt className="text-muted-foreground">Email</dt>
             <dd className="truncate font-medium">{email || "—"}</dd>
@@ -86,17 +90,22 @@ function SettingsPage() {
           </div>
         </dl>
         <Button type="submit" className="mt-6" loading={saving}>
+          <Save aria-hidden="true" />
           {saving ? "Saving…" : "Save changes"}
         </Button>
       </form>
-      <div className="mt-6 max-w-md rounded-xl border bg-card p-6">
-        <h2 className="text-base font-semibold">Sign out</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Sign out of Replay on this device.</p>
-        <Button variant="outline" className="mt-4" onClick={() => void handleSignOut()}>
-          <LogOut />
+      </SectionCard>
+      <SectionCard
+        title="Sign out"
+        description="Sign out of Replay on this device. Your domains, keys and email history stay in the workspace."
+        icon={LogOut}
+        className="mt-6 max-w-xl"
+      >
+        <Button variant="outline" onClick={() => void handleSignOut()}>
+          <LogOut aria-hidden="true" />
           Sign out
         </Button>
-      </div>
+      </SectionCard>
     </div>
   );
 }

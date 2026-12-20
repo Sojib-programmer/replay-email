@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
+import { ArrowUpRight, CreditCard, Receipt, Server, Sparkles, Ticket } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
+import { DashIcon, SectionCard, StatusBadge } from "@/components/dashboard-ui";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,15 +20,24 @@ export const Route = createFileRoute("/_authenticated/billing")({
 
 const PLANS = [
   {
-    name: "Community Self-hosted — $0 software",
+    name: "Community Self-hosted",
+    price: "$0",
+    period: "software",
+    icon: Server,
     body: "Run Replay on your own server, IP and DNS. You own the full sending stack.",
   },
   {
-    name: "Managed Starter — $19/month",
+    name: "Managed Starter",
+    price: "$19",
+    period: "/month",
+    icon: Sparkles,
     body: "50,000 emails/month included, overage $0.50 per 1,000. Hosted workspace with managed sending infrastructure and suppressions. 30-day free trial: 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.",
   },
   {
-    name: "Managed Growth — $49/month",
+    name: "Managed Growth",
+    price: "$49",
+    period: "/month",
+    icon: Receipt,
     body: "200,000 emails/month included, overage $0.50 per 1,000. Bounce handling at scale. 30-day free trial: 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.",
   },
 ] as const;
@@ -70,12 +81,18 @@ function Page() {
 
   return (
     <>
-      <PageHeader title="Billing" description="Your plan, sending limits and invoices." />
-      <section className="glass-card mb-4 rounded-xl border p-5" aria-label="Current plan">
-        <h2 className="font-semibold tracking-tight">
-          Current plan: {plan ? plan.label : "…"}
-          {plan?.paidActive ? " (active)" : ""}
-        </h2>
+      <PageHeader
+        icon={CreditCard}
+        eyebrow="Account"
+        title="Billing"
+        description="Your plan, sending limits and payment options."
+      />
+      <SectionCard
+        title={`Current plan: ${plan ? plan.label : "…"}`}
+        icon={CreditCard}
+        className="mb-4"
+        action={plan?.paidActive ? <StatusBadge status="active" /> : undefined}
+      >
         <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
           {plan?.paidActive
             ? `Paid sending is active${plan.currentPeriodEnd ? ` until ${new Date(plan.currentPeriodEnd).toLocaleDateString()}` : ""}. The 200-email trial cap no longer applies.`
@@ -94,7 +111,8 @@ function Page() {
               autoComplete="off"
               className="h-11"
             />
-            <Button type="submit" className="h-11" disabled={redeemMutation.isPending}>
+            <Button type="submit" disabled={redeemMutation.isPending} loading={redeemMutation.isPending}>
+              <Ticket aria-hidden="true" />
               {redeemMutation.isPending ? "Redeeming…" : "Redeem"}
             </Button>
           </form>
@@ -102,11 +120,14 @@ function Page() {
         <p className="mt-2 text-xs text-muted-foreground">
           One coupon per account and per verified domain. Verify a domain first.
         </p>
-      </section>
+      </SectionCard>
       {!plan?.paidActive && (
-        <section className="glass-card mb-4 rounded-xl border p-5" aria-label="Upgrade">
-          <h2 className="font-semibold tracking-tight">Upgrade — pay via Whop, Contra or EPS</h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+        <SectionCard
+          title="Upgrade — pay via Whop, Contra or EPS"
+          icon={ArrowUpRight}
+          className="mb-4"
+        >
+          <p className="text-sm leading-relaxed text-muted-foreground">
             Starter $19/month · Growth $49/month on Whop. Contra adds a $15 fee (customer pays
             $34 / $64). EPS charges ৳2,318 / ৳5,978 in BDT (rate assumption ৳122/$) for
             Bangladesh card, bKash and Nagad, monthly re-checkout with no auto-renew. No charge happens on Replay: you pay on the
@@ -119,8 +140,8 @@ function Page() {
                 ["growth", "Growth — $49/month"],
               ] as const
             ).map(([planId, label]) => (
-              <div key={planId} className="rounded-lg border p-4">
-                <p className="text-sm font-medium">{label}</p>
+              <div key={planId} className="rounded-2xl border border-border bg-muted/40 p-4 sm:p-5">
+                <p className="text-sm font-semibold tracking-[-0.01em]">{label}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {(
                     [
@@ -131,7 +152,6 @@ function Page() {
                   ).map(([rail, railLabel]) => (
                     <Button
                       key={rail}
-                      className="h-11"
                       variant="outline"
                       disabled={payMutation.isPending}
                       onClick={() => payMutation.mutate({ plan: planId, rail })}
@@ -153,13 +173,20 @@ function Page() {
               )}
             </p>
           )}
-        </section>
+        </SectionCard>
       )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {PLANS.map((p) => (
-          <article key={p.name} className="glass-card rounded-xl border p-5">
-            <h2 className="font-semibold tracking-tight">{p.name}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
+          <article key={p.name} className="dash-card dash-card-hover p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <h2 className="font-semibold tracking-tight">{p.name}</h2>
+              <DashIcon icon={p.icon} />
+            </div>
+            <p className="mt-4">
+              <span className="dash-num text-4xl font-semibold">{p.price}</span>
+              <span className="ml-1 text-sm text-muted-foreground">{p.period}</span>
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p.body}</p>
           </article>
         ))}
       </div>

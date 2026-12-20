@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Trash2 } from "lucide-react";
+import { Globe, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { CopyButton } from "@/components/code-block";
+import { CodeRow, DashIcon, SectionCard, StatusBadge } from "@/components/dashboard-ui";
 import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -104,27 +105,39 @@ function DomainsPage() {
   return (
     <>
       <PageHeader
+        icon={Globe}
+        eyebrow="Sending"
         title="Domains"
         description="You can only send from domains you have proven you control."
       />
-      <form onSubmit={handleSubmit} className="mb-6 flex flex-wrap gap-2">
-        <Input
-          aria-label="Domain name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder="mail.example.com"
-          className="max-w-xs font-mono"
-        />
-        <Button type="submit" disabled={!name.trim()} loading={addMutation.isPending}>
-          Add domain
-        </Button>
-      </form>
+      <SectionCard
+        title="Add a sending domain"
+        description="Use a subdomain such as tx.example.com so root mail stays untouched."
+        icon={Plus}
+        className="mb-6"
+      >
+        <form onSubmit={handleSubmit} className="flex flex-wrap gap-2">
+          <Input
+            aria-label="Domain name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="tx.example.com"
+            autoComplete="off"
+            spellCheck={false}
+            className="max-w-sm flex-1 font-mono"
+          />
+          <Button type="submit" disabled={!name.trim()} loading={addMutation.isPending}>
+            <Plus aria-hidden="true" />
+            Add domain
+          </Button>
+        </form>
+      </SectionCard>
       {isPending ? (
         <LoadingSkeleton />
       ) : isError ? (
         <QueryError label="domains" onRetry={() => void refetch()} />
       ) : domains.length === 0 ? (
-        <EmptyState title="No domains yet">
+        <EmptyState title="No domains yet" icon={Globe}>
           Add the domain you want in your From address, then publish the DNS record we give you.
         </EmptyState>
       ) : (
@@ -136,14 +149,15 @@ function DomainsPage() {
               <li
                 key={domain.id}
                 data-testid="domain-card"
-                className="rounded-lg border bg-card p-5"
+                className="dash-card dash-card-hover p-5 sm:p-6"
               >
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="truncate font-mono text-sm font-medium">{domain.name}</span>
-                    <Badge variant={verified ? "default" : "secondary"}>
-                      {verified ? "Verified" : "Pending"}
-                    </Badge>
+                    <DashIcon icon={verified ? ShieldCheck : Globe} tone={verified ? "success" : "warning"} className="size-9 rounded-lg" />
+                    <span className="min-w-0">
+                      <span className="block truncate font-mono text-sm font-semibold">{domain.name}</span>
+                      <span className="mt-1 block"><StatusBadge status={verified ? "verified" : "pending"} /></span>
+                    </span>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     {verified ? null : (
@@ -162,7 +176,7 @@ function DomainsPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="min-h-11"
+                      
                       disabled={setupMutation.isPending}
                       loading={setupMutation.isPending && setupMutation.variables === domain.id}
                       onClick={() => setupMutation.mutate(domain.id)}
@@ -189,14 +203,12 @@ function DomainsPage() {
                       { label: "Name", value: record.host },
                       { label: "Value", value: record.value },
                     ].map((row) => (
-                      <div
+                      <CodeRow
                         key={row.label}
-                        className="grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md border bg-background px-3 py-1.5"
-                      >
-                        <span className="text-xs text-muted-foreground">{row.label}</span>
-                        <code className="font-mono text-xs break-all">{row.value}</code>
-                        <CopyButton value={row.value} label={`Copy ${row.label.toLowerCase()}`} />
-                      </div>
+                        label={row.label}
+                        value={row.value}
+                        action={<CopyButton value={row.value} label={`Copy ${row.label.toLowerCase()}`} />}
+                      />
                     ))}
                   </div>
                 )}
@@ -210,11 +222,11 @@ function DomainsPage() {
                           ["MAIL FROM", setups[domain.id]!.mailFrom],
                         ] as const
                       ).map(([label, ok]) => (
-                        <Badge key={label} variant={ok ? "default" : "secondary"}>
+                        <Badge key={label} variant={ok ? "success" : "warning"}>
                           {label}: {ok ? "verified" : "pending"}
                         </Badge>
                       ))}
-                      <Badge variant={setups[domain.id]!.unlocked ? "default" : "secondary"}>
+                      <Badge variant={setups[domain.id]!.unlocked ? "success" : "warning"}>
                         {setups[domain.id]!.unlocked ? "Sending unlocked" : "Sending locked"}
                       </Badge>
                     </div>
@@ -236,19 +248,12 @@ function DomainsPage() {
                     ) : null}
                     <div className="grid gap-2">
                       {setups[domain.id]!.records.map((r) => (
-                        <div
+                        <CodeRow
                           key={`${r.type}-${r.name}-${r.purpose}`}
-                          className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-2 rounded-md border bg-background px-3 py-1.5"
-                        >
-                          <span className="text-xs text-muted-foreground">
-                            {r.type}
-                            {r.priority ? ` ${r.priority}` : ""}
-                          </span>
-                          <code className="font-mono text-xs break-all">
-                            {r.name} → {r.value}
-                          </code>
-                          <CopyButton value={r.value} label={`Copy ${r.purpose} value`} />
-                        </div>
+                          label={`${r.type}${r.priority ? ` ${r.priority}` : ""}`}
+                          value={`${r.name} → ${r.value}`}
+                          action={<CopyButton value={r.value} label={`Copy ${r.purpose} value`} />}
+                        />
                       ))}
                     </div>
                   </div>

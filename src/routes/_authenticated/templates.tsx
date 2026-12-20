@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { LayoutTemplate } from "lucide-react";
+
+import { DashIcon } from "@/components/dashboard-ui";
 import { PageHeader } from "@/components/page-header";
-import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/templates")({
   head: () => ({
@@ -29,20 +31,19 @@ function Page() {
   return (
     <>
       <PageHeader
+        icon={LayoutTemplate}
+        eyebrow="Roadmap"
         title="Templates"
         description="Roadmap: reusable templates are not live yet. Send HTML/text from your code today."
       />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {TEMPLATES.map((t) => (
-          <article key={t.name} className="glass-card rounded-xl border p-5">
-            <h2 className="font-semibold tracking-tight">{t.name}</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t.body}</p>
+          <article key={t.name} className="dash-card p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-3"><h2 className="font-semibold tracking-tight">{t.name}</h2><DashIcon icon={LayoutTemplate} /></div>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t.body}</p>
           </article>
         ))}
       </div>
-      <Button disabled className="mt-6">
-        New template
-      </Button>
     </>
   );
 }

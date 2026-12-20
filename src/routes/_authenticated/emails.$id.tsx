@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 
+import { ArrowLeft, CheckCircle2, CircleDashed, Mail } from "lucide-react";
+
+import { SectionCard, StatusBadge } from "@/components/dashboard-ui";
 import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -36,7 +38,7 @@ function Page() {
   if (isError) return <QueryError label="message" onRetry={() => void refetch()} />;
   if (!email)
     return (
-      <EmptyState title="Message not found">
+      <EmptyState title="Message not found" icon={Mail}>
         It may belong to another account.{" "}
         <Link to="/emails" className="text-primary underline-offset-4 hover:underline">
           Back to email activity
@@ -50,45 +52,47 @@ function Page() {
   ];
   return (
     <>
-      <PageHeader title={email.subject} description={`Message ${email.id}`} />
+      <Button asChild variant="ghost" size="sm" className="mb-4 -ml-2">
+        <Link to="/emails">
+          <ArrowLeft aria-hidden="true" />
+          Email activity
+        </Link>
+      </Button>
+      <PageHeader icon={Mail} eyebrow="Message" title={email.subject} description={`Message ${email.id}`} />
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="grid content-start gap-6">
-          <section className="rounded-xl border bg-card p-5">
-            <h2 className="font-semibold">Message</h2>
-            <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+          <SectionCard title="Message" icon={Mail}>
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
               <dt className="text-muted-foreground">From</dt>
               <dd className="break-words">{email.from_address}</dd>
               <dt className="text-muted-foreground">To</dt>
               <dd className="break-words">{email.to_addresses.join(", ")}</dd>
               <dt className="text-muted-foreground">Status</dt>
               <dd>
-                <Badge variant="secondary" className="capitalize">
-                  {email.status}
-                </Badge>
+                <StatusBadge status={email.status} />
               </dd>
               <dt className="text-muted-foreground">Accepted</dt>
               <dd>{new Date(email.created_at).toLocaleString()}</dd>
             </dl>
-          </section>
-          <section className="rounded-xl border bg-card p-5">
-            <h2 className="font-semibold">Payload preview</h2>
-            <div className="mt-3">
+          </SectionCard>
+          <SectionCard title="Payload preview" description="Customer HTML renders in an empty sandbox: no scripts, forms or navigation.">
+            <div>
               {email.html ? (
                 <iframe
                   title="Email preview"
                   sandbox=""
                   srcDoc={email.html}
-                  className="h-80 w-full rounded-md border bg-white"
+                  className="h-80 w-full rounded-xl border bg-white"
                 />
               ) : (
-                <pre className="rounded-md border bg-muted p-4 font-mono text-xs whitespace-pre-wrap">
+                <pre className="rounded-xl border bg-muted/50 p-4 font-mono text-xs leading-relaxed whitespace-pre-wrap">
                   {email.text_body}
                 </pre>
               )}
             </div>
             <details className="mt-4">
               <summary className="cursor-pointer text-sm font-medium">Raw payload</summary>
-              <pre className="mt-2 overflow-x-auto rounded-md border bg-muted p-4 font-mono text-xs">
+              <pre className="mt-2 overflow-x-auto rounded-xl border bg-muted/50 p-4 font-mono text-xs leading-relaxed">
                 {JSON.stringify(
                   {
                     from: email.from_address,
@@ -101,27 +105,18 @@ function Page() {
                 )}
               </pre>
             </details>
-          </section>
-          <section className="rounded-xl border bg-card p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-semibold">Headers & SMTP transcript</h2>
-            </div>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Full headers and the SMTP transcript will appear here once delivery events are
-              recorded.
-            </p>
-          </section>
+          </SectionCard>
         </div>
         <aside className="grid content-start gap-6">
-          <section className="rounded-xl border bg-card p-5">
-            <h2 className="font-semibold">Event timeline</h2>
-            <ol className="mt-3 grid gap-3 text-sm">
+          <SectionCard title="Event timeline" description="Only recorded events are shown.">
+            <ol className="grid gap-4 text-sm">
               {timeline.map((t) => (
                 <li key={t.label} className="flex gap-2.5">
-                  <span
-                    aria-hidden
-                    className={`mt-1.5 size-2 shrink-0 rounded-full ${t.done ? "bg-primary" : "bg-border"}`}
-                  />
+                  {t.done ? (
+                    <CheckCircle2 aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
+                  ) : (
+                    <CircleDashed aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                  )}
                   <span>
                     <span className="block">{t.label}</span>
                     <span className="text-xs text-muted-foreground">
@@ -131,18 +126,7 @@ function Page() {
                 </li>
               ))}
             </ol>
-          </section>
-          <section className="rounded-xl border bg-card p-5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-semibold">Retry / replay</h2>
-            </div>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Replay this stored message from your workspace. supports it safely.
-            </p>
-            <Button disabled className="mt-4 w-full">
-              Replay message
-            </Button>
-          </section>
+          </SectionCard>
         </aside>
       </div>
     </>

@@ -3,7 +3,6 @@ import { Link, Outlet, createFileRoute, redirect, useNavigate } from "@tanstack/
 import {
   Ban,
   BookOpen,
-  ChevronsUpDown,
   CreditCard,
   Globe,
   KeyRound,
@@ -40,20 +39,35 @@ export const Route = createFileRoute("/_authenticated")({
   component: DashboardLayout,
 });
 
-const NAV = [
-  { to: "/overview", label: "Overview", icon: LayoutDashboard },
-  { to: "/emails", label: "Email activity", icon: Mail },
-  { to: "/domains", label: "Domains", icon: Globe },
-  { to: "/api-keys", label: "API keys", icon: KeyRound },
-  { to: "/webhooks", label: "Webhooks", icon: Webhook },
-  { to: "/suppressions", label: "Suppressions", icon: Ban },
-  { to: "/settings", label: "General settings", icon: Settings },
-  { to: "/billing", label: "Billing", icon: CreditCard },
-  { to: "/docs", label: "Docs", icon: BookOpen },
+const NAV_GROUPS = [
+  {
+    label: "Workspace",
+    items: [
+      { to: "/overview", label: "Overview", icon: LayoutDashboard },
+      { to: "/emails", label: "Email activity", icon: Mail },
+    ],
+  },
+  {
+    label: "Sending",
+    items: [
+      { to: "/domains", label: "Domains", icon: Globe },
+      { to: "/api-keys", label: "API keys", icon: KeyRound },
+      { to: "/webhooks", label: "Webhooks", icon: Webhook },
+      { to: "/suppressions", label: "Suppressions", icon: Ban },
+    ],
+  },
+  {
+    label: "Account",
+    items: [
+      { to: "/billing", label: "Billing", icon: CreditCard },
+      { to: "/settings", label: "Settings", icon: Settings },
+      { to: "/docs", label: "Docs", icon: BookOpen },
+    ],
+  },
 ] as const;
 
 const navItem =
-  "flex shrink-0 items-center gap-2.5 rounded-md px-3 py-2 text-sm text-muted-foreground transition hover:bg-accent hover:text-foreground data-[status=active]:bg-gradient-corporate data-[status=active]:font-medium data-[status=active]:text-white data-[status=active]:shadow-md data-[status=active]:shadow-primary/25";
+  "group relative flex min-h-11 shrink-0 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-primary/[0.06] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none data-[status=active]:bg-primary/10 data-[status=active]:text-primary data-[status=active]:before:absolute data-[status=active]:before:top-2 data-[status=active]:before:bottom-2 data-[status=active]:before:left-0 data-[status=active]:before:w-0.5 data-[status=active]:before:rounded-full data-[status=active]:before:bg-primary [&_svg]:size-[18px] [&_svg]:shrink-0";
 
 function DashboardLayout() {
   const { userEmail, userName } = Route.useRouteContext();
@@ -69,77 +83,94 @@ function DashboardLayout() {
   }
 
   const userBlock = (
-    <div className="flex min-w-0 items-center gap-2.5 px-2">
+    <div className="flex min-w-0 items-center gap-3">
       <span
         aria-hidden="true"
-        className="icon-chip flex size-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
+        className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-corporate text-sm font-semibold text-white shadow-sm"
       >
         {initial}
       </span>
       <span className="min-w-0">
-        <span className="block truncate text-sm font-medium text-foreground">{userName}</span>
+        <span className="block truncate text-sm font-semibold tracking-[-0.01em]">{userName}</span>
         <span className="block truncate text-xs text-muted-foreground">{userEmail}</span>
       </span>
     </div>
   );
 
   return (
-    <div className="gradient-wash flex min-h-screen flex-col md:flex-row">
+    <div className="flex min-h-screen flex-col bg-[linear-gradient(180deg,color-mix(in_oklab,var(--primary)_5%,var(--background)),var(--background)_320px)] md:flex-row">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-card focus:px-4 focus:py-2"
       >
         Skip to content
       </a>
-      <aside className="glass-sidebar flex shrink-0 flex-col border-b md:sticky md:top-0 md:h-screen md:w-60 md:border-r md:border-b-0">
-        <div className="flex items-center justify-between gap-3 px-5 py-4">
-          <Link to="/" aria-label="Replay home">
+      <aside className="flex shrink-0 flex-col border-b border-border bg-card/90 backdrop-blur md:sticky md:top-0 md:h-screen md:w-64 md:border-r md:border-b-0">
+        <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-4">
+          <Link
+            to="/"
+            aria-label="Replay home"
+            className="rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          >
             <Logo />
           </Link>
-          <div className="md:hidden">{userBlock}</div>
+          <div className="min-w-0 md:hidden">{userBlock}</div>
         </div>
-        <div className="px-3 pb-3">
-          <button
-            type="button"
-            disabled
-            title="Your personal workspace"
-            className="glass-panel flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm opacity-90"
-          >
-            <span className="min-w-0">
-              <span className="block truncate font-medium">{userName} workspace</span>
-              <span className="block text-xs text-muted-foreground">Personal workspace</span>
-            </span>
-            <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground" />
-          </button>
+        <div className="hidden px-4 pb-2 md:block">
+          <div className="rounded-xl border border-border bg-muted/50 px-3.5 py-3">
+            <p className="truncate text-sm font-semibold tracking-[-0.01em]">{userName} workspace</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">Personal workspace</p>
+          </div>
         </div>
         <nav
           aria-label="Dashboard"
-          className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col md:overflow-visible"
+          className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-1 md:flex-col md:gap-5 md:overflow-y-auto md:px-3 md:py-3"
         >
-          {NAV.map(({ to, label, icon: Icon }) => (
-            <Link key={to} to={to} className={navItem} activeProps={{ "aria-current": "page" }}>
-              <span className="icon-chip flex size-7 shrink-0 items-center justify-center rounded-lg text-white [&_svg]:size-3.5">
-                <Icon />
-              </span>
-              {label}
-            </Link>
+          {NAV_GROUPS.map((group) => (
+            <div key={group.label} className="contents md:block">
+              <p className="dash-eyebrow hidden px-3 pb-1.5 md:block">{group.label}</p>
+              <div className="contents md:grid md:gap-0.5">
+                {group.items.map(({ to, label, icon: Icon }) => (
+                  <Link
+                    key={to}
+                    to={to}
+                    className={navItem}
+                    activeProps={{ "aria-current": "page" }}
+                  >
+                    <Icon aria-hidden="true" strokeWidth={1.8} />
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </div>
           ))}
         </nav>
-        <div className="border-t p-3">
-          <div className="hidden pb-2 md:block">{userBlock}</div>
+        <div className="hidden border-t border-border p-4 md:block">
+          {userBlock}
           <Button
             variant="ghost"
             size="sm"
-            className="w-full justify-start"
+            className="mt-3 w-full justify-start px-2"
             onClick={() => void handleSignOut()}
           >
-            <LogOut />
+            <LogOut aria-hidden="true" />
+            Sign out
+          </Button>
+        </div>
+        <div className="border-t border-border px-3 py-2 md:hidden">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="justify-start px-2"
+            onClick={() => void handleSignOut()}
+          >
+            <LogOut aria-hidden="true" />
             Sign out
           </Button>
         </div>
       </aside>
-      <main id="main-content" className="min-w-0 flex-1 px-5 py-8 md:px-10">
-        <div className="mx-auto max-w-5xl">
+      <main id="main-content" className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+        <div className="mx-auto w-full max-w-6xl">
           <Outlet />
         </div>
       </main>

@@ -2,11 +2,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { formatDistanceToNow } from "date-fns";
-import { Trash2 } from "lucide-react";
+import { Plus, Trash2, Webhook } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { CopyButton } from "@/components/code-block";
+import { CodeRow, DashIcon, SectionCard } from "@/components/dashboard-ui";
 import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -81,27 +82,31 @@ function WebhooksPage() {
   return (
     <>
       <PageHeader
+        icon={Webhook}
+        eyebrow="Sending"
         title="Webhooks"
         description="Replay posts signed events to your endpoint for the states you select."
       />
-      <form onSubmit={handleSubmit} className="mb-6 flex flex-wrap gap-2">
+      <SectionCard title="Add an endpoint" description="Choose the signed events Replay should post to your server." icon={Plus} className="mb-6">
+      <form onSubmit={handleSubmit} className="flex flex-wrap gap-2">
         <Input
           aria-label="Endpoint URL"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="https://example.com/webhooks/replay"
-          className="max-w-md font-mono"
+          className="max-w-xl flex-1 font-mono"
         />
         <Button type="submit" disabled={!url.trim()} loading={createMutation.isPending}>
+          <Plus aria-hidden="true" />
           Add webhook
         </Button>
         <fieldset className="flex w-full flex-wrap gap-x-4 gap-y-2">
           <legend className="mb-1 text-xs font-medium text-muted-foreground">Events</legend>
           {WEBHOOK_EVENTS.map((event) => (
-            <label key={event} className="flex min-h-11 items-center gap-2 font-mono text-xs">
+            <label key={event} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border bg-card px-3 font-mono text-xs transition-colors has-checked:border-primary/40 has-checked:bg-primary/[0.06]">
               <input
                 type="checkbox"
-                className="size-4"
+                className="size-4 accent-primary"
                 checked={events.includes(event)}
                 onChange={(e) =>
                   setEvents((prev) =>
@@ -114,18 +119,22 @@ function WebhooksPage() {
           ))}
         </fieldset>
       </form>
+      </SectionCard>
       {isPending ? (
         <LoadingSkeleton />
       ) : isError ? (
         <QueryError label="webhooks" onRetry={() => void refetch()} />
       ) : hooks.length === 0 ? (
-        <EmptyState title="No webhooks yet">Add an https endpoint to receive events.</EmptyState>
+        <EmptyState title="No webhooks yet" icon={Webhook}>Add an https endpoint to receive events.</EmptyState>
       ) : (
         <ul className="grid gap-4">
           {hooks.map((hook) => (
-            <li key={hook.id} data-testid="webhook-card" className="rounded-lg border bg-card p-5">
+            <li key={hook.id} data-testid="webhook-card" className="dash-card dash-card-hover p-5 sm:p-6">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-                <span className="truncate font-mono text-sm">{hook.url}</span>
+                <span className="flex min-w-0 items-center gap-3">
+                  <DashIcon icon={Webhook} className="size-9 rounded-lg" />
+                  <span className="truncate font-mono text-sm font-medium">{hook.url}</span>
+                </span>
                 <Button
                   variant="ghost"
                   size="icon"
@@ -149,11 +158,12 @@ function WebhooksPage() {
                     : ""}
                 </span>
               </div>
-              <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-md border bg-background px-3 py-1.5">
-                <span className="text-xs text-muted-foreground">Signing secret</span>
-                <code className="truncate font-mono text-xs">{hook.secret.slice(0, 12)}…</code>
-                <CopyButton value={hook.secret} label="Copy signing secret" />
-              </div>
+              <CodeRow
+                className="mt-4"
+                label="Secret"
+                value={`${hook.secret.slice(0, 12)}…`}
+                action={<CopyButton value={hook.secret} label="Copy signing secret" />}
+              />
             </li>
           ))}
         </ul>
