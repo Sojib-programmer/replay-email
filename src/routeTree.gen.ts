@@ -68,6 +68,7 @@ import { Route as AuthenticatedEmailsIndexRouteImport } from './routes/_authenti
 import { Route as AuthenticatedEmailsIdRouteImport } from './routes/_authenticated/emails.$id'
 import { Route as ApiPublicMcpRouteImport } from './routes/api/public/mcp'
 import { Route as ApiPublicPaymentWebhookRouteImport } from './routes/api/public/payment-webhook'
+import { Route as ApiPublicRetryWorkerRouteImport } from './routes/api/public/retry-worker'
 import { Route as ApiPublicSesEventsRouteImport } from './routes/api/public/ses-events'
 import { Route as ApiPublicSesInboundRouteImport } from './routes/api/public/ses-inbound'
 import { Route as ApiPublicEmailsIndexRouteImport } from './routes/api/public/emails/index'
@@ -372,6 +373,11 @@ const ApiPublicPaymentWebhookRoute = ApiPublicPaymentWebhookRouteImport.update({
   path: '/api/public/payment-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRetryWorkerRoute = ApiPublicRetryWorkerRouteImport.update({
+  id: '/api/public/retry-worker',
+  path: '/api/public/retry-worker',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSesEventsRoute = ApiPublicSesEventsRouteImport.update({
   id: '/api/public/ses-events',
   path: '/api/public/ses-events',
@@ -451,6 +457,7 @@ export interface FileRoutesByFullPath {
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/api/public/payment-webhook': typeof ApiPublicPaymentWebhookRoute
+  '/api/public/retry-worker': typeof ApiPublicRetryWorkerRoute
   '/api/public/ses-events': typeof ApiPublicSesEventsRoute
   '/api/public/ses-inbound': typeof ApiPublicSesInboundRoute
   '/emails/': typeof AuthenticatedEmailsIndexRoute
@@ -515,6 +522,7 @@ export interface FileRoutesByTo {
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/api/public/payment-webhook': typeof ApiPublicPaymentWebhookRoute
+  '/api/public/retry-worker': typeof ApiPublicRetryWorkerRoute
   '/api/public/ses-events': typeof ApiPublicSesEventsRoute
   '/api/public/ses-inbound': typeof ApiPublicSesInboundRoute
   '/emails': typeof AuthenticatedEmailsIndexRoute
@@ -581,6 +589,7 @@ export interface FileRoutesById {
   '/_authenticated/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/api/public/payment-webhook': typeof ApiPublicPaymentWebhookRoute
+  '/api/public/retry-worker': typeof ApiPublicRetryWorkerRoute
   '/api/public/ses-events': typeof ApiPublicSesEventsRoute
   '/api/public/ses-inbound': typeof ApiPublicSesInboundRoute
   '/_authenticated/emails/': typeof AuthenticatedEmailsIndexRoute
@@ -647,6 +656,7 @@ export interface FileRouteTypes {
     | '/emails/$id'
     | '/api/public/mcp'
     | '/api/public/payment-webhook'
+    | '/api/public/retry-worker'
     | '/api/public/ses-events'
     | '/api/public/ses-inbound'
     | '/emails/'
@@ -711,6 +721,7 @@ export interface FileRouteTypes {
     | '/emails/$id'
     | '/api/public/mcp'
     | '/api/public/payment-webhook'
+    | '/api/public/retry-worker'
     | '/api/public/ses-events'
     | '/api/public/ses-inbound'
     | '/emails'
@@ -776,6 +787,7 @@ export interface FileRouteTypes {
     | '/_authenticated/emails/$id'
     | '/api/public/mcp'
     | '/api/public/payment-webhook'
+    | '/api/public/retry-worker'
     | '/api/public/ses-events'
     | '/api/public/ses-inbound'
     | '/_authenticated/emails/'
@@ -831,6 +843,7 @@ export interface RootRouteChildren {
   CaseStudiesIndexRoute: typeof CaseStudiesIndexRoute
   ApiPublicMcpRoute: typeof ApiPublicMcpRoute
   ApiPublicPaymentWebhookRoute: typeof ApiPublicPaymentWebhookRoute
+  ApiPublicRetryWorkerRoute: typeof ApiPublicRetryWorkerRoute
   ApiPublicSesEventsRoute: typeof ApiPublicSesEventsRoute
   ApiPublicSesInboundRoute: typeof ApiPublicSesInboundRoute
   ApiPublicEmailsIdRoute: typeof ApiPublicEmailsIdRoute
@@ -1252,6 +1265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/retry-worker': {
+      id: '/api/public/retry-worker'
+      path: '/api/public/retry-worker'
+      fullPath: '/api/public/retry-worker'
+      preLoaderRoute: typeof ApiPublicRetryWorkerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/ses-events': {
       id: '/api/public/ses-events'
       path: '/api/public/ses-events'
@@ -1364,6 +1384,7 @@ const rootRouteChildren: RootRouteChildren = {
   CaseStudiesIndexRoute: CaseStudiesIndexRoute,
   ApiPublicMcpRoute: ApiPublicMcpRoute,
   ApiPublicPaymentWebhookRoute: ApiPublicPaymentWebhookRoute,
+  ApiPublicRetryWorkerRoute: ApiPublicRetryWorkerRoute,
   ApiPublicSesEventsRoute: ApiPublicSesEventsRoute,
   ApiPublicSesInboundRoute: ApiPublicSesInboundRoute,
   ApiPublicEmailsIdRoute: ApiPublicEmailsIdRoute,
