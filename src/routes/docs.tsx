@@ -71,7 +71,7 @@ const DOC_FAQS = [
   ],
   [
     "What support do I get?",
-    "Reach us through the contact page. We do not publish an SLA we cannot prove; Business plans include custom support terms agreed in writing.",
+    "Reach us through the contact page. We do not publish an SLA we cannot prove;",
   ],
   [
     "How do I migrate from Resend?",

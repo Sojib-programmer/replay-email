@@ -5,6 +5,8 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { AgentFlow, CtaBand, FeatureGrid, PageHero, PublicPage } from "@/components/public-layout";
+import { Reveal } from "@/components/reveal";
+import { AutomationShowcase } from "@/components/automation-showcase";
 import { seo } from "@/lib/seo";
 
 const d = "Replay features: HTTP email API, mailbox, verified domains, signed webhooks, suppressions and a full message log — managed today, self-host path yours.";
@@ -18,12 +20,12 @@ function Section({ eyebrow, title, lead, items }: {
   items: { icon: ReactNode; title: string; body: string }[];
 }) {
   return (
-    <section className="border-t border-border/60 py-12 first:border-0 sm:py-14">
+    <Reveal as="section" className="border-t border-border/60 py-12 first:border-0 sm:py-14">
       <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">{eyebrow}</p>
       <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance">{title}</h2>
       <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">{lead}</p>
       <div className="mt-8"><FeatureGrid items={items} /></div>
-    </section>
+    </Reveal>
   );
 }
 
@@ -58,6 +60,7 @@ function Page() {
           { icon: <LayoutTemplate />, title: "Templates (roadmap)", body: "Reusable HTML templates with preview are on the roadmap — send HTML/text from your code today." },
           { icon: <Server />, title: "Public self-host pack (roadmap)", body: "Managed Replay is live today. The public self-host install pack is on the roadmap; the repository is not public yet." },
         ]} />
+      <AutomationShowcase />
       <AgentFlow />
       <CtaBand />
     </PublicPage>

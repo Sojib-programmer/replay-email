@@ -15,6 +15,7 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Logo } from "@/components/logo";
+import { Reveal } from "@/components/reveal";
 import { IconChip } from "@/components/icon-chip";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -140,10 +141,14 @@ export function SiteHeader() {
   );
 }
 
-const FOOTER: { title: string; links: { label: string; to?: string; href?: string }[] }[] = [
+const FOOTER: { title: string; links: { label: string; to: string }[] }[] = [
   { title: "Product", links: [
-    { label: "Product", to: "/product" }, { label: "Pricing", to: "/pricing" },
-    { label: "Docs", to: "/docs" }, { label: "Blog", to: "/blog" },
+    { label: "Features", to: "/features" }, { label: "Pricing", to: "/pricing" },
+    { label: "Use cases", to: "/use-cases" }, { label: "Case studies", to: "/case-studies" },
+  ]},
+  { title: "Developers", links: [
+    { label: "Docs", to: "/docs" }, { label: "Developers", to: "/developers" },
+    { label: "Self-hosting", to: "/self-hosting" }, { label: "Changelog", to: "/changelog" },
   ]},
   { title: "Company", links: [
     { label: "About", to: "/about" }, { label: "Contact", to: "/contact" },
@@ -158,31 +163,33 @@ const FOOTER: { title: string; links: { label: string; to?: string; href?: strin
 export function SiteFooter() {
   return (
     <footer className="relative border-t bg-card/60">
-      <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_repeat(3,1fr)]">
+      <div className="mx-auto grid w-full max-w-7xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.5fr_repeat(4,1fr)] lg:gap-10">
         <div>
           <Logo />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
             Transactional email and mailbox infrastructure you control — managed today, self-host path yours.
           </p>
-          <p className="mt-4 text-sm text-muted-foreground">
+          <p className="mt-5 text-sm text-muted-foreground">
             A <a href="https://marketsyncglobal.com" target="_blank" rel="noreferrer" className="font-semibold text-foreground underline-offset-4 hover:underline">MarketSync Global</a> product
           </p>
         </div>
-        {FOOTER.map((col) => (
-          <nav key={col.title} aria-label={col.title}>
-            <h2 className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">{col.title}</h2>
-            <ul className="mt-4 grid gap-1 text-[15px]">
-              {col.links.map((l) => (
-                <li key={l.label}>
-                  <Link to={l.to!} className="inline-flex min-h-9 items-center text-muted-foreground transition hover:text-foreground">{l.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
+        <div className="grid grid-cols-2 gap-10 sm:grid-cols-4 lg:contents">
+          {FOOTER.map((col) => (
+            <nav key={col.title} aria-label={col.title}>
+              <h2 className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">{col.title}</h2>
+              <ul className="mt-5 grid gap-1.5 text-[15px]">
+                {col.links.map((l) => (
+                  <li key={l.label}>
+                    <Link to={l.to} className="inline-flex min-h-9 items-center text-muted-foreground transition-colors hover:text-foreground">{l.label}</Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
       </div>
       <div className="border-t">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-5 text-sm text-muted-foreground">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-5 py-6 text-sm text-muted-foreground sm:px-8">
           <p><span className="font-semibold text-foreground">Replay</span> — Your email. Your infrastructure. Your control.</p>
           <p className="text-xs tracking-wide">Launched 10 December 2026</p>
         </div>
@@ -237,8 +244,8 @@ export function FeatureGrid({
 }) {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((f) => (
-        <article key={f.title} className="feature-card rounded-2xl border bg-card p-6 shadow-[0_1px_2px_rgba(16,27,56,0.05),0_16px_36px_-28px_rgba(16,27,56,0.45)]">
+      {items.map((f, i) => (
+        <Reveal key={f.title} as="article" delay={(i % 3) * 70} className="feature-card premium-card rounded-2xl border bg-card p-6 shadow-[0_1px_2px_rgba(16,27,56,0.05),0_16px_36px_-28px_rgba(16,27,56,0.45)]">
           <div className="flex items-start justify-between gap-3">
             <IconChip className="icon-tile size-11 rounded-xl [&_svg]:size-5 [&_svg]:stroke-[1.8]">
               {f.icon}
@@ -248,101 +255,34 @@ export function FeatureGrid({
             {f.title}
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
-        </article>
+        </Reveal>
       ))}
     </div>
   );
 }
 
-const FINAL_CTA_POINTS = [
-  "Verified domain before anything sends",
-  "Signed webhooks + full message log",
-  "Managed SES today, self-host path yours",
-] as const;
-
 export function FinalCta() {
   return (
-    <section className="bg-gradient-corporate glass-cta relative my-16 overflow-hidden rounded-3xl px-6 py-12 text-white shadow-2xl shadow-primary/25 sm:px-10">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-20 -right-10 size-64 rounded-full bg-white/15 blur-3xl"
-      />
-      <div className="relative grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
-        <div>
-          <p className="font-mono text-xs font-bold tracking-[0.22em] text-white/80 uppercase">
-            Join Replay
-          </p>
-          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">
-            Stop renting your email. Start owning it.
-          </h2>
-          <p className="mt-3 max-w-xl leading-relaxed text-white/85">
-            Create your account, verify your domain, and send through infrastructure you control —
-            not a shared pool you pray over.
-          </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Button
-              asChild
-              size="lg"
-              className="bg-none bg-white px-7 text-base font-extrabold text-navy shadow-xl hover:bg-white/90"
-            >
-              <Link to="/auth" search={{ mode: "signup" }}>
-                Create free account
-              </Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="border-white/40 bg-white/10 px-7 text-base font-bold text-white backdrop-blur hover:bg-white/20 hover:text-white"
-            >
-              <Link to="/docs">Read documentation</Link>
-            </Button>
-          </div>
-        </div>
-        <ul className="grid gap-3">
-          {FINAL_CTA_POINTS.map((point) => (
-            <li
-              key={point}
-              className="flex items-start gap-3 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 backdrop-blur transition hover:bg-white/15"
-            >
-              <span className="mt-0.5 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-primary shadow-md">
-                <Check className="size-4 stroke-[3]" />
-              </span>
-              <span className="text-sm leading-relaxed font-semibold">{point}</span>
-            </li>
-          ))}
-        </ul>
+    <Reveal as="section" className="my-16 rounded-3xl border bg-card px-6 py-12 text-center shadow-[0_24px_50px_-32px_rgba(16,27,56,0.45)] sm:px-10">
+      <h2 className="text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">Join Replay</h2>
+      <p className="mx-auto mt-3 max-w-md leading-relaxed text-muted-foreground">
+        Your domain. Your log. Email you own.
+      </p>
+      <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
+        <Button asChild size="lg">
+          <Link to="/auth" search={{ mode: "signup" }}>Create free account</Link>
+        </Button>
+        <Link to="/docs" className="text-sm font-semibold text-primary underline-offset-4 hover:underline">
+          Read docs
+        </Link>
       </div>
-    </section>
+      <p className="mt-4 text-xs text-muted-foreground">Free trial · No card · Verified domain required</p>
+    </Reveal>
   );
 }
 
 export function CtaBand() {
-  return (
-    <section className="bg-gradient-corporate glass-cta my-16 rounded-2xl px-6 py-10 text-center text-white">
-      <h2 className="text-2xl font-semibold">Your email. Your infrastructure. Your control.</h2>
-      <p className="mx-auto mt-2 max-w-xl text-sm text-white/85">
-        Start sending with the email API you own — self-hosted or managed.
-      </p>
-      <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <Button
-          asChild
-          size="lg"
-          className="bg-none bg-white text-navy shadow-lg hover:bg-white/90"
-        >
-          <Link to="/early-access">Get started</Link>
-        </Button>
-        <Button
-          asChild
-          size="lg"
-          variant="outline"
-          className="border-white/40 bg-white/10 text-white backdrop-blur hover:bg-white/20 hover:text-white"
-        >
-          <Link to="/docs">Explore documentation</Link>
-        </Button>
-      </div>
-    </section>
-  );
+  return <FinalCta />;
 }
 
 export function AgentFlow() {
@@ -357,11 +297,11 @@ export function AgentFlow() {
       <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">AI-era connect</p>
       <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Your agent connects in four plain steps</h2>
       <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {steps.map(([label, body]) => (
-          <li key={label} className="rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
+        {steps.map(([label, body], i) => (
+          <Reveal key={label} as="li" delay={i * 70} className="premium-card rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
             <p className="text-sm font-semibold text-primary">{label}</p>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
-          </li>
+          </Reveal>
         ))}
       </ol>
     </section>

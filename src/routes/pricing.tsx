@@ -1,6 +1,8 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { AgentFlow, CtaBand, PageHero, PublicPage } from "@/components/public-layout";
+import { Reveal } from "@/components/reveal";
+import { AutomationShowcase } from "@/components/automation-showcase";
 import { Button } from "@/components/ui/button";
 import { seo } from "@/lib/seo";
 import { FAQS, PLANS } from "@/lib/site-content";
@@ -32,14 +34,16 @@ function Page() {
   return (
     <PublicPage wide>
       <PageHero eyebrow="Pricing" title="Pay for infrastructure, not permission" lead={d} />
-      <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {PLANS.map((p, i) => (
-          <article
+          <Reveal
+            as="article"
+            delay={i * 80}
             key={p.name}
             className={
               i === 1
-                ? "gradient-border relative flex flex-col rounded-2xl bg-card p-6 shadow-[0_24px_50px_-30px_rgba(99,91,255,0.6)] lg:-my-3 lg:py-9"
-                : "flex flex-col rounded-2xl border bg-card p-6 shadow-[0_1px_2px_rgba(16,27,56,0.05),0_18px_40px_-30px_rgba(16,27,56,0.45)] transition hover:-translate-y-0.5 hover:border-primary/30"
+                ? "gradient-border premium-card relative flex flex-col rounded-2xl bg-card p-6 shadow-[0_24px_50px_-30px_rgba(99,91,255,0.6)] lg:-my-3 lg:py-9"
+                : "premium-card flex flex-col rounded-2xl border bg-card p-6 shadow-[0_1px_2px_rgba(16,27,56,0.05),0_18px_40px_-30px_rgba(16,27,56,0.45)]"
             }
           >
             {i === 1 ? (
@@ -65,14 +69,14 @@ function Page() {
                 {p.cta}
               </Link>
             </Button>
-          </article>
+          </Reveal>
         ))}
       </div>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Free trial: 200 emails total, no card, verified domain required. One trial per workspace and domain.
       </p>
 
-      <section aria-label="Compare plans" className="py-14 sm:py-16">
+      <Reveal as="section" aria-label="Compare plans" className="py-14 sm:py-16">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Compare</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Plans side by side</h2>
         <div className="mt-8 overflow-x-auto rounded-2xl border bg-card shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
@@ -97,9 +101,9 @@ function Page() {
             </tbody>
           </table>
         </div>
-      </section>
+      </Reveal>
 
-      <section aria-label="Payment" className="border-t border-border/60 py-14 sm:py-16">
+      <Reveal as="section" aria-label="Payment" className="border-t border-border/60 py-14 sm:py-16">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Payment</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Three honest ways to pay</h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
@@ -107,16 +111,16 @@ function Page() {
           prices exclude taxes; any VAT or sales tax is shown before payment.
         </p>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
-          {RAILS.map((r) => (
-            <article key={r.name} className="rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
+          {RAILS.map((r, i) => (
+            <Reveal key={r.name} as="article" delay={i * 70} className="premium-card rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
               <h3 className="text-lg font-semibold tracking-tight">{r.name}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{r.body}</p>
-            </article>
+            </Reveal>
           ))}
         </div>
-      </section>
+      </Reveal>
 
-      <section aria-label="Pricing questions" className="border-t border-border/60 py-14 sm:py-16">
+      <Reveal as="section" aria-label="Pricing questions" className="border-t border-border/60 py-14 sm:py-16">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">FAQ</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Pricing questions</h2>
         <div className="mt-8 divide-y rounded-2xl border bg-card">
@@ -132,7 +136,8 @@ function Page() {
           providers, not Replay. Inbound forwarding is paid-only, managed onboarding, destination
           verification required.
         </p>
-      </section>
+      </Reveal>
+      <AutomationShowcase />
       <AgentFlow />
       <CtaBand />
     </PublicPage>

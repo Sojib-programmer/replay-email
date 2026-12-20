@@ -91,19 +91,6 @@ export const PLANS = [
     ],
     cta: "Start 30-day free trial",
   },
-  {
-    name: "Business",
-    price: "Custom",
-    period: "custom pricing",
-
-    points: [
-      "Dedicated infrastructure options",
-      "Custom limits and support",
-      "Security review support",
-      "Volume-based pricing",
-    ],
-    cta: "Get started",
-  },
 ] as const;
 
 export const POSTS = [

@@ -85,7 +85,7 @@ function Page() {
           >
             hello@replay.email
           </a>{" "}
-          naming your Replay account email and the plan (Starter $19, Growth $49, or Business) — we
+          naming your Replay account email and the plan (Starter $19 or Growth $49) — we
           confirm price, taxes and activation in writing before any payment. The trial cap applies
           until a paid plan is active.
         </p>

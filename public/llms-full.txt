@@ -42,7 +42,7 @@
 
 - Community Self-hosted: $0 software; you provide server, IP and DNS.
 - Managed Starter: $19/month, 50,000 emails/month. Managed Growth: $49/month,
-  200,000 emails/month. Overage $0.50 per 1,000. Business: custom.
+  200,000 emails/month. Overage $0.50 per 1,000.
 - Free trial: 30 days, 200 recipients total maximum per customer (to+cc+bcc
   count), no card, verified domain required, one per workspace/domain. After
   the cap: 429 trial_limit_reached until a paid plan is active.
@@ -73,7 +73,7 @@ Idempotency-Key, handle 422/429 errors, verify webhook signatures.
   install pack on the roadmap (repository is not public yet).
 - Forwarding is managed onboarding, not a self-serve toggle.
 - No inbox-placement guarantee — authentication, consent and list hygiene
-  decide deliverability. No published support SLA; Business terms in writing.
+  decide deliverability. No published support SLA;
 
 ## Key pages
 

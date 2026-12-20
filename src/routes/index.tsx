@@ -16,6 +16,8 @@ import { ArchitectureFlow } from "@/components/architecture-flow";
 import { DashboardMock, Showcase } from "@/components/showcase";
 import { AgentFlow, FeatureGrid, FinalCta, PublicPage } from "@/components/public-layout";
 import { UseCaseCards } from "@/components/use-cases";
+import { Reveal } from "@/components/reveal";
+import { AutomationShowcase } from "@/components/automation-showcase";
 import { VisionMission } from "@/components/vision-mission";
 import { Button } from "@/components/ui/button";
 import { useOrigin } from "@/hooks/use-origin";
@@ -143,7 +145,7 @@ function Index() {
   }'`;
   return (
     <PublicPage wide>
-      <section className="grid items-center gap-12 py-16 [&>*]:min-w-0 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
+      <Reveal as="section" className="grid items-center gap-12 py-16 [&>*]:min-w-0 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-semibold tracking-wide text-muted-foreground">
             <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
@@ -168,23 +170,23 @@ function Index() {
           </p>
         </div>
         <DashboardMock />
-      </section>
+      </Reveal>
 
       <section aria-label="Before and after" className="grid gap-5 pb-4 md:grid-cols-3">
         {[
           ["Before", "Rented black box", "Shared IPs, provider logs, per-message bills, no mailbox for your team."],
           ["With Replay", "Your domain, your log", "Verified domain, mailbox + API, signed webhooks, every message stored."],
           ["Next click", "Create free account", "Verify your domain, send one test, see it delivered in your log."],
-        ].map(([label, title, body]) => (
-          <article key={label} className="rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
+        ].map(([label, title, body], i) => (
+          <Reveal key={label} as="article" delay={i * 80} className="premium-card rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
             <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">{label}</p>
             <h2 className="mt-2 text-xl font-semibold tracking-tight">{title}</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
-          </article>
+          </Reveal>
         ))}
       </section>
       <Showcase snippet={snippet} />
-      <section aria-label="Capabilities" className="reveal py-14 sm:py-20">
+      <Reveal as="section" aria-label="Capabilities" className="py-14 sm:py-20">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Capabilities</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
           Built for developers who run their own stack
@@ -196,9 +198,9 @@ function Index() {
         <div className="mt-10">
           <FeatureGrid items={FEATURES} />
         </div>
-      </section>
+      </Reveal>
 
-      <section aria-label="Use cases" className="reveal border-t border-border/60 py-14 sm:py-20">
+      <Reveal as="section" aria-label="Use cases" className="border-t border-border/60 py-14 sm:py-20">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Use cases</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
           Email your product already needs to send
@@ -215,9 +217,10 @@ function Index() {
             All use cases with flows and examples
           </Link>
         </p>
-      </section>
+      </Reveal>
 
-      <section id="architecture" className="scroll-mt-24 border-t border-border/60 py-14 sm:py-20">
+      <AutomationShowcase />
+      <Reveal as="section" id="architecture" className="scroll-mt-24 border-t border-border/60 py-14 sm:py-20">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Architecture</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
           Technical architecture
@@ -236,9 +239,9 @@ function Index() {
             How self-hosting works
           </Link>
         </p>
-      </section>
+      </Reveal>
 
-      <section aria-label="Comparison" className="border-t border-border/60 py-14 sm:py-16">
+      <Reveal as="section" aria-label="Comparison" className="border-t border-border/60 py-14 sm:py-16">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Compare</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
           Hosted API vs Replay
@@ -283,8 +286,8 @@ function Index() {
             </tbody>
           </table>
         </div>
-      </section>
-      <section className="py-14 sm:py-16">
+      </Reveal>
+      <Reveal as="section" className="py-14 sm:py-16">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Pricing</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
           Pricing
@@ -293,14 +296,16 @@ function Index() {
           Community Self-hosted is $0 software; you provide infrastructure. Managed plans start at
           $19/month.
         </p>
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {PLANS.map((p, i) => (
-            <article
+            <Reveal
+              as="article"
+              delay={i * 80}
               key={p.name}
               className={
                 i === 1
-                  ? "gradient-border rounded-2xl bg-card p-6 shadow-[0_20px_44px_-28px_rgba(99,91,255,0.55)]"
-                  : "rounded-2xl border bg-card p-6 shadow-[0_1px_2px_rgba(16,27,56,0.05),0_16px_36px_-28px_rgba(16,27,56,0.4)] transition hover:-translate-y-0.5 hover:border-primary/30"
+                  ? "gradient-border premium-card rounded-2xl bg-card p-6 shadow-[0_20px_44px_-28px_rgba(99,91,255,0.55)]"
+                  : "premium-card rounded-2xl border bg-card p-6 shadow-[0_1px_2px_rgba(16,27,56,0.05),0_16px_36px_-28px_rgba(16,27,56,0.4)]"
               }
             >
               <h3 className="font-semibold">{p.name}</h3>
@@ -316,7 +321,7 @@ function Index() {
               <Button asChild variant={i === 1 ? "default" : "outline"} className="mt-5 w-full">
                 <Link to="/auth" search={{ mode: "signup", ...("plan" in p ? { plan: p.plan } : {}) }}>{p.cta}</Link>
               </Button>
-            </article>
+            </Reveal>
           ))}
         </div>
         <p className="mt-4 text-sm">
@@ -324,14 +329,11 @@ function Index() {
             Full pricing details
           </Link>
         </p>
-      </section>
+      </Reveal>
 
-      <section
-        aria-label="Vision and mission"
-        className="reveal border-t border-border/60 py-14 sm:py-16"
-      >
+      <Reveal as="section" aria-label="Vision and mission" className="border-t border-border/60 py-14 sm:py-16">
         <VisionMission />
-      </section>
+      </Reveal>
 
       <section className="py-14 sm:py-16">
         <h2 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">

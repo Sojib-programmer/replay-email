@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
+import { Reveal } from "@/components/reveal";
 import { CASE_STUDIES } from "@/lib/case-studies";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 
@@ -26,7 +27,7 @@ function Page() {
   return (
     <PublicPage wide>
       <PageHero eyebrow="Case studies" title="Real products, honest status" lead={d} />
-      <section aria-label="Disclosure" className="pb-10">
+      <Reveal as="section" aria-label="Disclosure" className="pb-10">
         <div className="flex gap-4 rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
           <ShieldCheck aria-hidden="true" className="mt-1 size-6 shrink-0 text-primary" />
           <p className="leading-relaxed text-muted-foreground">
@@ -35,10 +36,10 @@ function Page() {
             exactly what is proven and what is not.
           </p>
         </div>
-      </section>
+      </Reveal>
       <section aria-label="All case studies" className="grid gap-5 pb-14 md:grid-cols-2">
-        {CASE_STUDIES.map((study) => (
-          <article key={study.slug} className="feature-card rounded-2xl border bg-card p-6 transition hover:-translate-y-0.5">
+        {CASE_STUDIES.map((study, i) => (
+          <Reveal key={study.slug} as="article" delay={(i % 2) * 80} className="feature-card premium-card rounded-2xl border bg-card p-6">
             <p className="inline-flex rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-primary">
               {study.statusLabel}
             </p>
@@ -52,7 +53,7 @@ function Page() {
             >
               Read case study <ArrowRight aria-hidden="true" className="size-4" />
             </Link>
-          </article>
+          </Reveal>
         ))}
       </section>
       <CtaBand />

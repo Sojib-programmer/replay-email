@@ -832,3 +832,47 @@
     background: color-mix(in oklab, var(--primary) 22%, transparent);
   }
 }
+
+/* Premium motion (21 Dec 2026): subtle scroll reveal + card lift.
+   Transform/opacity only (compositor-friendly), once, reduced-motion off. */
+@layer utilities {
+  .premium-reveal-armed {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+      transform 640ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+    will-change: opacity, transform;
+  }
+  .premium-reveal-armed.is-in {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+  .premium-card {
+    transition:
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 240ms ease,
+      box-shadow 240ms ease;
+  }
+  .premium-card:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in oklab, var(--primary) 32%, var(--border));
+    box-shadow:
+      0 2px 4px color-mix(in oklab, var(--navy) 5%, transparent),
+      0 24px 44px -26px color-mix(in oklab, var(--primary) 42%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .premium-reveal-armed {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+    .premium-card {
+      transition: none;
+    }
+    .premium-card:hover {
+      transform: none;
+    }
+  }
+}
