@@ -152,7 +152,7 @@ function WebhooksPage() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Remove webhook"
+                  aria-label={`Remove webhook ${hook.url}`}
                   loading={deleteMutation.isPending && deleteMutation.variables === hook.id}
                   onClick={() => deleteMutation.mutate(hook.id)}
                 >

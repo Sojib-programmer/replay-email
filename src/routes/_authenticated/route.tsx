@@ -171,7 +171,7 @@ function DashboardLayout() {
           </Button>
         </div>
       </aside>
-      <main id="main-content" className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+      <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
         <div className="mx-auto w-full max-w-6xl">
           <Outlet />
         </div>

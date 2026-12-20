@@ -12,7 +12,7 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Logo } from "@/components/logo";
 import { Reveal } from "@/components/reveal";
@@ -34,6 +34,7 @@ const mobileLinkClass =
 export function SiteHeader() {
   const [signedIn, setSignedIn] = useState(false);
   const [open, setOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
     const { data } = supabase.auth.onAuthStateChange((_e, session) =>
@@ -44,7 +45,10 @@ export function SiteHeader() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        menuButtonRef.current?.focus();
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -84,6 +88,7 @@ export function SiteHeader() {
             </Button>
           ) : null}
           <button
+            ref={menuButtonRef}
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
@@ -91,7 +96,11 @@ export function SiteHeader() {
             className="grid size-11 place-items-center rounded-md hover:bg-accent lg:hidden"
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+            {open ? (
+              <X aria-hidden="true" className="size-5" />
+            ) : (
+              <Menu aria-hidden="true" className="size-5" />
+            )}
           </button>
         </div>
       </div>
@@ -162,7 +171,7 @@ const FOOTER: { title: string; links: { label: string; to?: string; href?: strin
 ];
 
 const footerLinkClass =
-  "group inline-flex min-h-9 items-center gap-1.5 text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:text-foreground focus-visible:outline-none motion-reduce:transition-none";
+  "group inline-flex min-h-9 items-center gap-1.5 text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none motion-reduce:transition-none";
 
 function FooterLinkLabel({ label }: { label: string }) {
   return (
@@ -243,6 +252,7 @@ export function PublicPage({ children, wide }: { children: ReactNode; wide?: boo
       <SiteHeader />
       <main
         id="main-content"
+        tabIndex={-1}
         className={cn("mx-auto w-full flex-1 px-5", wide ? "max-w-6xl" : "max-w-3xl")}
       >
         {children}

@@ -46,7 +46,7 @@ function CopyButton({ label, value }: { label: string; value: string }) {
       }}
       className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium hover:border-primary"
     >
-      {done ? <Check className="size-4 text-emerald-400" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+      {done ? <Check className="size-4 text-success" aria-hidden /> : <Copy className="size-4" aria-hidden />}
       {done ? "Copied" : label}
     </button>
   );

@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode, SelectHTMLAttributes } from "react";
+import { useId, type ComponentType, type ReactNode, type SelectHTMLAttributes } from "react";
 import {
   AlertTriangle,
   Ban,
@@ -65,14 +65,16 @@ export function SectionCard({
   className?: string;
   labelledBy?: string;
 }) {
+  const autoId = useId();
+  const headingId = labelledBy ?? (title ? autoId : undefined);
   return (
-    <section aria-labelledby={labelledBy} className={cn("dash-card p-5 sm:p-6", className)}>
+    <section aria-labelledby={headingId} className={cn("dash-card p-5 sm:p-6", className)}>
       {title ? (
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
             {icon ? <DashIcon icon={icon} /> : null}
             <div className="min-w-0">
-              <h2 id={labelledBy} className="text-base font-semibold tracking-tight">
+              <h2 id={headingId} className="text-base font-semibold tracking-tight">
                 {title}
               </h2>
               {description ? (

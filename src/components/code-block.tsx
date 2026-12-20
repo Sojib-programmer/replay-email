@@ -8,7 +8,7 @@ export function CopyButton({ value, label = "Copy" }: { value: string; label?: s
   return (
     <button
       type="button"
-      aria-label={label}
+      aria-label={copied ? "Copied" : label}
       onClick={() => {
         void navigator.clipboard.writeText(value).then(() => {
           setCopied(true);
@@ -17,7 +17,14 @@ export function CopyButton({ value, label = "Copy" }: { value: string; label?: s
       }}
       className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
     >
-      {copied ? <Check className="size-3.5 text-success" /> : <Copy className="size-3.5" />}
+      {copied ? (
+        <Check aria-hidden="true" className="size-3.5 text-success" />
+      ) : (
+        <Copy aria-hidden="true" className="size-3.5" />
+      )}
+      <span aria-live="polite" className="sr-only">
+        {copied ? "Copied to clipboard" : ""}
+      </span>
     </button>
   );
 }
@@ -37,7 +44,11 @@ export function CodeBlock({
         <span className="font-mono text-xs text-muted-foreground">{title ?? "shell"}</span>
         <CopyButton value={code} label="Copy code" />
       </div>
-      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-foreground/90">
+      <pre
+        tabIndex={0}
+        aria-label={title ?? "Code"}
+        className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-foreground/90"
+      >
         <code>{code}</code>
       </pre>
     </div>

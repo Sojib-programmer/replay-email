@@ -399,7 +399,7 @@ export function UseCaseCards() {
         >
           <UseCaseScene id={u.id} />
           <div className="flex flex-1 flex-col p-6 sm:p-7">
-            <p className="text-[11px] leading-relaxed font-semibold tracking-[0.08em] text-primary/85 uppercase lg:min-h-[2.125rem]">
+            <p className="text-[11px] leading-relaxed font-semibold tracking-[0.08em] text-primary uppercase lg:min-h-[2.125rem]">
               {u.forWhom}
             </p>
             <h3 className="mt-2.5 text-[1.1875rem] leading-[1.35] font-semibold tracking-[-0.015em] text-balance text-foreground">
@@ -442,7 +442,7 @@ export function UseCaseDetails() {
           className="uc-shell scroll-mt-28 rounded-3xl border border-border/80 bg-card p-6 sm:p-9"
         >
           <div className="flex flex-wrap items-center gap-3">
-            <p className="text-[11px] font-semibold tracking-[0.08em] text-primary/85 uppercase">
+            <p className="text-[11px] font-semibold tracking-[0.08em] text-primary uppercase">
               {u.forWhom}
             </p>
             <ProofBadge status={u.proofStatus} />

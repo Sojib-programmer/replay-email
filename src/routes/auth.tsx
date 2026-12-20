@@ -4,12 +4,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Logo } from "@/components/logo";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { lovable } from "@/integrations/lovable";
 import { allCountries, searchCountries, type Country } from "@/lib/countries";
 import { tablistKeyDown } from "@/lib/tablist-keys";
+import { turnstileActiveOn, turnstileSiteKey } from "@/lib/turnstile";
+import { verifySignupTurnstile } from "@/lib/turnstile.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/auth")({
@@ -284,6 +287,16 @@ function AuthPage() {
   const [waitlist, setWaitlist] = useState<{ country: Country; needsConfirmation: boolean } | null>(
     null,
   );
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileReset, setTurnstileReset] = useState(0);
+  // Widget only solves on the hostnames registered in Cloudflare; preview
+  // and localhost signup stay exactly as before.
+  const turnstileSitekey = turnstileSiteKey();
+  // Mount-only: SSR and first client render must match (no hydration break).
+  const [turnstileActive, setTurnstileActive] = useState(false);
+  useEffect(() => {
+    setTurnstileActive(turnstileActiveOn(window.location.hostname, turnstileSitekey));
+  }, [turnstileSitekey]);
 
   // Returning from a provider redirect, or already signed in: go straight to the dashboard.
   useEffect(() => {
@@ -344,7 +357,32 @@ function AuthPage() {
     }
     setFieldErrors(errors);
     if (Object.keys(errors).length) return;
-    setBusy("email");
+    if (mode === "signup" && turnstileActive) {
+      setBusy("email");
+      // The server decides: until TURNSTILE_SECRET_KEY is ferried into
+      // Lovable Secrets verification is unconfigured and signup proceeds;
+      // after that a missing/invalid token fails here. Tokens are
+      // single-use, so mint a fresh one whatever happens next.
+      const token = turnstileToken ?? undefined;
+      setTurnstileToken(null);
+      setTurnstileReset((n) => n + 1);
+      let verified = false;
+      try {
+        verified = (await verifySignupTurnstile({ data: { token } })).ok;
+      } catch {
+        // Verification endpoint unreachable: do not break signup for an
+        // abuse gate. A configured secret still fails closed server-side
+        // on missing/invalid tokens whenever the endpoint answers.
+        verified = true;
+      }
+      if (!verified) {
+        setBusy(null);
+        setFormError("Complete the verification below, then create your account.");
+        return;
+      }
+    } else {
+      setBusy("email");
+    }
     const { data, error } =
       mode === "signup"
         ? await supabase.auth.signUp({
@@ -494,6 +532,13 @@ function AuthPage() {
                 <p className="mt-2 text-muted-foreground">Free trial: 200 emails total, no card. Verified domain required.</p>
               </div>
             <CountrySelect value={country} onChange={setCountry} error={fieldErrors.country} />
+            {turnstileActive ? (
+              <TurnstileWidget
+                siteKey={turnstileSitekey}
+                resetKey={turnstileReset}
+                onToken={setTurnstileToken}
+              />
+            ) : null}
             </div>
           ) : null}
           {formError ? (

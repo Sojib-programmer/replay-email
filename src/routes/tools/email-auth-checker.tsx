@@ -54,9 +54,9 @@ async function doh(name: string, type: "TXT" | "MX" | "CNAME"): Promise<string[]
 }
 
 const ICON = {
-  pass: <CheckCircle2 className="size-5 text-emerald-400" aria-hidden />,
-  warn: <TriangleAlert className="size-5 text-amber-400" aria-hidden />,
-  fail: <ShieldAlert className="size-5 text-red-400" aria-hidden />,
+  pass: <CheckCircle2 className="size-5 text-success" aria-hidden />,
+  warn: <TriangleAlert className="size-5 text-warning" aria-hidden />,
+  fail: <ShieldAlert className="size-5 text-destructive" aria-hidden />,
   unknown: <HelpCircle className="size-5 text-muted-foreground" aria-hidden />,
 } as const;
 
@@ -118,7 +118,7 @@ function Page() {
           placeholder="example.com"
           inputMode="url"
           autoComplete="off"
-          className="h-12 flex-1 rounded-xl border border-border bg-card px-4 text-base outline-none focus:border-primary"
+          className="h-12 flex-1 rounded-xl border border-input bg-card px-4 text-base outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring"
         />
         <button
           type="submit"
@@ -128,7 +128,7 @@ function Page() {
           {busy ? "Checking…" : "Check domain"}
         </button>
       </form>
-      {error && <p role="alert" className="mt-3 text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
       {results && checked && (
         <section aria-label={`Results for ${checked}`} className="mt-10 grid max-w-3xl gap-4">
           <h2 className="text-2xl font-semibold">Results for {checked}</h2>

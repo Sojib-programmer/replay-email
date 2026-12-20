@@ -86,8 +86,11 @@ export function Showcase({ snippet }: { snippet: string }) {
             {TABS.map((t) => (
               <button
                 key={t.id}
+                type="button"
+                id={`showcase-tab-${t.id}`}
                 role="tab"
                 aria-selected={tab === t.id}
+                aria-controls="showcase-panel"
                 tabIndex={tab === t.id ? 0 : -1}
                 onClick={() => setTab(t.id)}
                 className={cn(
@@ -102,7 +105,13 @@ export function Showcase({ snippet }: { snippet: string }) {
               </button>
             ))}
           </div>
-          <pre className="glass-dark mt-4 overflow-x-auto rounded-xl border p-5 font-mono text-[13px] leading-relaxed text-white">
+          <pre
+            id="showcase-panel"
+            role="tabpanel"
+            aria-labelledby={`showcase-tab-${tab}`}
+            tabIndex={0}
+            className="glass-dark mt-4 overflow-x-auto rounded-xl border p-5 font-mono text-[13px] leading-relaxed text-white"
+          >
             {active.code}
           </pre>
           <p className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">

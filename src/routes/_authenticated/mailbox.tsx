@@ -12,7 +12,7 @@ import {
   Star,
   Trash2,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
@@ -124,6 +124,10 @@ function MailboxPage() {
     [messages, folder, query],
   );
   const open = threads.find((t) => t.key === openKey) ?? null;
+  const openHeadingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (openKey) openHeadingRef.current?.focus();
+  }, [openKey]);
   const count = (f: MailboxFolder) =>
     f === "drafts" ? drafts.length : messages.filter((m) => inFolder(m, f)).length;
 
@@ -210,6 +214,7 @@ function MailboxPage() {
             <button
               key={id}
               type="button"
+              aria-current={folder === id ? "true" : undefined}
               onClick={() => {
                 setFolder(id);
                 setOpenKey(null);
@@ -221,7 +226,10 @@ function MailboxPage() {
             >
               <Icon aria-hidden="true" className="size-[18px]" strokeWidth={1.8} />
               {label}
-              <span className="ml-auto text-xs tabular-nums">{count(id)}</span>
+              <span className="ml-auto text-xs tabular-nums">
+                <span aria-hidden="true">{count(id)}</span>
+                <span className="sr-only">({count(id)} messages)</span>
+              </span>
             </button>
           ))}
         </nav>
@@ -232,6 +240,7 @@ function MailboxPage() {
               className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
             />
             <Input
+              type="search"
               aria-label="Search mail"
               placeholder="Search subject, sender, body…"
               className="pl-9"
@@ -258,7 +267,7 @@ function MailboxPage() {
                   <li key={d.id} className="flex items-center gap-3 py-3">
                     <button
                       type="button"
-                      className="min-w-0 flex-1 text-left"
+                      className="min-h-11 min-w-0 flex-1 text-left"
                       onClick={() => {
                         setCompose({
                           draftId: d.id,
@@ -281,7 +290,7 @@ function MailboxPage() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      aria-label="Delete draft"
+                      aria-label={`Delete draft ${d.subject || "(no subject)"}`}
                       onClick={() => removeDraft.mutate(d.id)}
                     >
                       <Trash2 aria-hidden="true" />
@@ -295,7 +304,9 @@ function MailboxPage() {
               <Button variant="ghost" size="sm" className="mb-3" onClick={() => setOpenKey(null)}>
                 ← Back to {folder}
               </Button>
-              <h2 className="text-lg font-semibold">{open.subject}</h2>
+              <h2 ref={openHeadingRef} tabIndex={-1} className="text-lg font-semibold outline-none">
+                {open.subject}
+              </h2>
               <div className="mt-4 grid gap-4">
                 {open.messages.map((m) => (
                   <div key={m.id} className="rounded-xl border border-border p-4">
@@ -309,7 +320,8 @@ function MailboxPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          aria-label={m.is_starred ? "Unstar" : "Star"}
+                          aria-label={`${m.is_starred ? "Unstar" : "Star"} message from ${m.from_address}`}
+                          aria-pressed={m.is_starred}
                           onClick={() => update.mutate({ id: m.id, isStarred: !m.is_starred })}
                         >
                           <Star
@@ -320,7 +332,7 @@ function MailboxPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          aria-label="Move to trash"
+                          aria-label={`Move message from ${m.from_address} to trash`}
                           onClick={() => update.mutate({ id: m.id, folder: "trash" })}
                         >
                           <Trash2 aria-hidden="true" />
@@ -357,7 +369,7 @@ function MailboxPage() {
                   <li key={t.key}>
                     <button
                       type="button"
-                      className="flex w-full items-center gap-3 py-3 text-left"
+                      className="flex min-h-11 w-full items-center gap-3 py-3 text-left"
                       onClick={() => {
                         setOpenKey(t.key);
                         t.messages
@@ -366,11 +378,13 @@ function MailboxPage() {
                       }}
                     >
                       <span
+                        aria-hidden="true"
                         className={cn(
                           "size-2 shrink-0 rounded-full",
                           t.unread ? "bg-primary" : "bg-transparent",
                         )}
                       />
+                      {t.unread ? <span className="sr-only">Unread:</span> : null}
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold">
                           {t.subject}
@@ -402,6 +416,9 @@ function MailboxPage() {
               <Label htmlFor="mb-to">To</Label>
               <Input
                 id="mb-to"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
                 value={compose.to}
                 onChange={(e) => setCompose({ ...compose, to: e.target.value })}
                 placeholder="name@example.com"

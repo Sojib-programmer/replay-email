@@ -106,7 +106,7 @@ function Page() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-sm font-medium text-muted-foreground">{s.label}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground/80">{s.hint}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">{s.hint}</p>
                   </div>
                   <DashIcon icon={s.icon} tone={s.tone} />
                 </div>
@@ -147,7 +147,7 @@ function Page() {
                       <Link
                         to="/emails/$id"
                         params={{ id: e.id }}
-                        className="flex min-h-14 items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-primary/[0.035] focus-visible:bg-primary/[0.05] focus-visible:outline-none sm:px-6"
+                        className="flex min-h-14 items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-primary/[0.035] focus-visible:bg-primary/[0.05] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset focus-visible:outline-none sm:px-6"
                       >
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-medium">{e.subject}</span>

@@ -169,7 +169,9 @@ const X = [100, 300, 500, 700, 900];
 export function ArchitectureFlow() {
   const [modeIndex, setModeIndex] = useState(0);
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hoverPaused, setHoverPaused] = useState(false);
+  const [manualPaused, setManualPaused] = useState(false);
+  const paused = hoverPaused || manualPaused;
   const mode = MODES[modeIndex] ?? MODES[0]!;
   const steps = mode.steps;
 
@@ -183,10 +185,12 @@ export function ArchitectureFlow() {
   return (
     <div
       className="glass-panel relative overflow-hidden rounded-3xl border p-5 shadow-xl shadow-primary/5 sm:p-7"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      onMouseEnter={() => setHoverPaused(true)}
+      onMouseLeave={() => setHoverPaused(false)}
+      onFocus={() => setHoverPaused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHoverPaused(false);
+      }}
     >
       <div
         aria-hidden="true"
@@ -212,8 +216,10 @@ export function ArchitectureFlow() {
             <button
               key={m.id}
               type="button"
+              id={`arch-tab-${m.id}`}
               role="tab"
               aria-selected={modeIndex === i}
+              aria-controls="arch-panel"
               tabIndex={modeIndex === i ? 0 : -1}
               onClick={() => {
                 setModeIndex(i);
@@ -229,15 +235,22 @@ export function ArchitectureFlow() {
             </button>
           ))}
         </div>
-        <p
-          aria-live="polite"
-          className="max-w-sm text-sm leading-relaxed font-medium text-muted-foreground"
-        >
-          {mode.tagline}
-        </p>
+        <div className="flex max-w-sm items-start gap-3">
+          <p className="text-sm leading-relaxed font-medium text-muted-foreground">
+            {mode.tagline}
+          </p>
+          <button
+            type="button"
+            aria-pressed={manualPaused}
+            onClick={() => setManualPaused((v) => !v)}
+            className="min-h-11 shrink-0 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap hover:bg-accent"
+          >
+            {manualPaused ? "Play" : "Pause"}
+          </button>
+        </div>
       </div>
 
-      <div key={mode.id} className="relative">
+      <div key={mode.id} id="arch-panel" role="tabpanel" aria-labelledby={`arch-tab-${mode.id}`} className="relative">
         <svg
           viewBox="0 0 1000 270"
           role="img"
@@ -361,7 +374,7 @@ export function ArchitectureFlow() {
             </li>
           ))}
         </ol>
-        <div aria-live="polite" className="glass-card mt-4 rounded-2xl border p-4 sm:p-5">
+        <div aria-live={paused ? "polite" : "off"} className="glass-card mt-4 rounded-2xl border p-4 sm:p-5">
           <p className="flex items-center gap-2 font-bold tracking-tight">
             {active + 1}. {step.label}
             {step.id === "inbox" ? (
