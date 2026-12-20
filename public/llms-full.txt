@@ -46,9 +46,9 @@
 - Free trial: 30 days, 200 recipients total maximum per customer (to+cc+bcc
   count), no card, verified domain required, one per workspace/domain. After
   the cap: 429 trial_limit_reached until a paid plan is active.
-- No self-serve checkout yet: no card is charged on the site. Paid plans are
-  activated manually via https://replay.email/contact and confirmed in
-  writing before payment. Prices USD, excluding taxes.
+- Payment via Whop/Contra (USD) or EPS (BDT, Bangladesh card/bKash/Nagad)
+  from Billing; no card is charged on Replay itself; activation after
+  verified payment. Prices exclude taxes.
 - Inbound forwarding to Gmail (paid plans only): Starter 5 aliases, Growth 25
   aliases, +10 aliases $5/month — hello@/support@ on your domain delivered to
   a verified Gmail inbox, set up through managed onboarding. Aliases, not
@@ -69,7 +69,7 @@ Idempotency-Key, handle 422/429 errors, verify webhook signatures.
 ## What Replay does NOT do yet (do not claim otherwise)
 
 - No marketing campaigns, no attachments, no SMTP submission for customers.
-- No self-serve checkout; SDK/CLI not on npm; public open-source release and
+- SDK/CLI not on npm; public open-source release and
   install pack on the roadmap (repository is not public yet).
 - Forwarding is managed onboarding, not a self-serve toggle.
 - No inbox-placement guarantee — authentication, consent and list hygiene

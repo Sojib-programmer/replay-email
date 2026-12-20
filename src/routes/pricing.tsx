@@ -41,12 +41,7 @@ function Page() {
             <Button asChild className="mt-6 w-full">
               <Link
                 to="/auth"
-                search={{
-                  mode: "signup",
-                  ...("plan" in p && (p.plan === "starter" || p.plan === "growth")
-                    ? { plan: p.plan }
-                    : {}),
-                }}
+                search={{ mode: "signup", ...("plan" in p ? { plan: p.plan } : {}) }}
               >
                 {p.cta}
               </Link>
@@ -74,12 +69,12 @@ function Page() {
         <div className="glass-card rounded-xl border p-6">
           <h2 className="font-semibold text-foreground">Payment and taxes</h2>
           <p className="mt-2">
-            There is no self-serve checkout yet, so no card is charged on this site today — the free
-            trial needs no card. To buy Starter, Growth or Business, contact us via the contact page
-            and we activate the plan manually; do this before reaching the 200-recipient trial cap,
-            which applies to every account until a paid plan is active. Managed prices are in USD
-            and exclude taxes; VAT or sales tax may apply depending on your country and will be
-            shown before any payment is taken.
+            Pay via Whop or Contra in USD, or EPS in BDT (Bangladesh card, bKash, Nagad) from
+            Billing after sign-in. No charge happens on Replay itself, and your plan activates
+            after verified payment. The free trial needs no card; upgrade before reaching the
+            200-recipient trial cap, which applies until a paid plan is active. Managed prices
+            exclude taxes; VAT or sales tax may apply depending on your country and will be shown
+            before any payment is taken.
           </p>
         </div>
         <div className="glass-card rounded-xl border p-6">

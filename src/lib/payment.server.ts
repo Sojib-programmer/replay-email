@@ -1,0 +1,145 @@
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+import {
+  DEFAULT_BDT_PER_USD,
+  evaluatePaymentActivation,
+  priceFor,
+  resolvePaymentLink,
+  type PaidPlan,
+  type PaymentRail,
+  type PaymentWebhookEvent,
+  type StoredPaymentRequest,
+} from "./payment";
+import { getAccountPlan } from "./plan.server";
+import { isPaidActive } from "./plan";
+
+/* payment_requests ships via docs/payment-requests-migration.sql.
+ * Until applied + rail links configured, requests fail honest, no charge. */
+type Row = Record<string, unknown>;
+const db = supabaseAdmin as unknown as {
+  from: (t: string) => {
+    select: (c: string) => {
+      eq: (c: string, v: string) => {
+        maybeSingle: () => Promise<{ data: Row | null; error: { message: string } | null }>;
+      };
+    };
+    insert: (v: Row) => {
+      select: (c: string) => {
+        single: () => Promise<{ data: Row | null; error: { message: string } | null }>;
+      };
+    };
+    update: (v: Row) => {
+      eq: (c: string, v: string) => Promise<{ error: { message: string } | null }>;
+    };
+    upsert: (v: Row, o: { onConflict: string }) => Promise<{ error: { message: string } | null }>;
+  };
+};
+
+const RAIL_LABEL: Record<PaymentRail, string> = {
+  whop: "Whop (international card; REPLAY product/payout setup pending)",
+  contra: "Contra (international invoice; includes $15 Contra fee)",
+  eps: "EPS via Pay Core (Bangladesh card / bKash / Nagad; monthly re-checkout, no auto-renew)",
+};
+
+export async function createPaymentRequestFor(userId: string, plan: PaidPlan, rail: PaymentRail) {
+  if (isPaidActive(await getAccountPlan(userId)))
+    return { ok: false as const, error: "A paid plan is already active." };
+  const { data: domains } = await supabaseAdmin
+    .from("domains")
+    .select("name")
+    .eq("user_id", userId)
+    .eq("status", "verified");
+  if (!domains?.length)
+    return { ok: false as const, error: "Verify a sending domain first, then upgrade." };
+
+  const rate = Number(process.env["REPLAY_BDT_PER_USD"]) || DEFAULT_BDT_PER_USD;
+  const { amount, currency } = priceFor(plan, rail, rate);
+  const { data, error } = await db
+    .from("payment_requests")
+    .insert({ user_id: userId, plan, rail, amount, currency, status: "requested" })
+    .select("id")
+    .single();
+  if (error || !data)
+    return {
+      ok: false as const,
+      error: "Payment requests are not available yet. Contact us to activate manually.",
+    };
+  const link = resolvePaymentLink(rail, plan, process.env);
+  return {
+    ok: true as const,
+    requestId: data['id'] as string,
+    plan,
+    rail,
+    amount,
+    currency,
+    link,
+    instructions: link
+      ? `Pay ${amount} ${currency} via ${RAIL_LABEL[rail]} using the checkout link. Your plan activates after verified payment — no charge happens on Replay itself.`
+      : `${RAIL_LABEL[rail]} checkout link is not configured yet. This request (${amount} ${currency}) is recorded — we will send the invoice/payment link, and activate only after verified payment. No charge now.`,
+  };
+}
+
+/** Customer records manual proof (transaction reference) for review.
+ *  Proof alone never activates; verified event/manual approval does. */
+export async function recordPaymentProofFor(userId: string, requestId: string, note: string) {
+  const { data } = await db
+    .from("payment_requests")
+    .select("id, user_id, status")
+    .eq("id", requestId)
+    .maybeSingle();
+  if (!data || data['user_id'] !== userId)
+    return { ok: false as const, error: "Payment request not found." };
+  const { error } = await db
+    .from("payment_requests")
+    .update({ proof_note: note.slice(0, 500), updated_at: new Date().toISOString() })
+    .eq("id", requestId);
+  return error
+    ? { ok: false as const, error: "Could not record proof." }
+    : { ok: true as const, message: "Proof recorded. Activation follows verified payment." };
+}
+
+export async function applyPaymentWebhook(event: PaymentWebhookEvent) {
+  const { data, error } = await db
+    .from("payment_requests")
+    .select("id, user_id, plan, rail, amount, currency, status, provider_event_id")
+    .eq("id", event.request_id)
+    .maybeSingle();
+  if (error) return { ok: false, status: 500, error: "Could not load payment request" };
+  const req: StoredPaymentRequest | null = data
+    ? {
+        id: data['id'] as string,
+        userId: data['user_id'] as string,
+        plan: data['plan'] as PaidPlan,
+        rail: data['rail'] as PaymentRail,
+        amount: Number(data['amount']),
+        currency: data['currency'] as "USD" | "BDT",
+        status: data['status'] as StoredPaymentRequest["status"],
+        providerEventId: (data['provider_event_id'] as string | null) ?? null,
+      }
+    : null;
+  const verdict = evaluatePaymentActivation(req, event);
+  if (!verdict.ok) return { ok: false, status: 422, error: verdict.message, name: verdict.name };
+  if (verdict.duplicate) return { ok: true, status: 200, duplicate: true };
+
+  const { error: planError } = await db.from("account_plans").upsert(
+    {
+      user_id: req!.userId,
+      plan: req!.plan,
+      status: "active",
+      source: "payment",
+      current_period_end: verdict.periodEnd,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "user_id" },
+  );
+  if (planError) return { ok: false, status: 500, error: "Could not activate plan" };
+  await db
+    .from("payment_requests")
+    .update({
+      status: "activated",
+      provider_event_id: event.event_id,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", req!.id);
+  return { ok: true, status: 200, activated: true, plan: req!.plan };
+}

@@ -187,11 +187,9 @@ export function isFromReplay(rawBody, headers, secret) {
             ]}
           />
           <p className="text-sm text-muted-foreground">
-            Honest state: the dashboard verifies ownership (the _replay TXT) today. DKIM and custom
-            MAIL FROM records for your domain are issued during managed onboarding — automated SES
-            domain setup is on the roadmap — and sending from a domain without completed DKIM/MAIL
-            FROM setup can fail or land unauthenticated, so complete onboarding before production
-            traffic. One SPF record per host only; merge includes instead of adding a second record.
+            Add your domain in the dashboard and press Check sending setup: Replay provisions
+            the SES identity and shows the exact ownership, DKIM, SPF, DMARC and MAIL FROM
+            records to publish. Sending unlocks only when ownership, DKIM and MAIL FROM verify. One SPF record per host only; merge includes instead of adding a second record.
           </p>
         </Section>
 

@@ -8,11 +8,9 @@ import {
   Globe,
   KeyRound,
   LayoutDashboard,
-  LayoutTemplate,
   LogOut,
   Mail,
   Settings,
-  Users,
   Webhook,
 } from "lucide-react";
 
@@ -45,13 +43,11 @@ export const Route = createFileRoute("/_authenticated")({
 const NAV = [
   { to: "/overview", label: "Overview", icon: LayoutDashboard },
   { to: "/emails", label: "Email activity", icon: Mail },
-  { to: "/templates", label: "Templates", icon: LayoutTemplate },
   { to: "/domains", label: "Domains", icon: Globe },
   { to: "/api-keys", label: "API keys", icon: KeyRound },
   { to: "/webhooks", label: "Webhooks", icon: Webhook },
   { to: "/suppressions", label: "Suppressions", icon: Ban },
   { to: "/settings", label: "General settings", icon: Settings },
-  { to: "/team", label: "Team members", icon: Users },
   { to: "/billing", label: "Billing", icon: CreditCard },
   { to: "/docs", label: "Docs", icon: BookOpen },
 ] as const;

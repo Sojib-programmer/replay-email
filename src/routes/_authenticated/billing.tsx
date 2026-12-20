@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { getPlanStatus, redeemCoupon } from "@/lib/dashboard.functions";
+import { createPaymentRequest, getPlanStatus, redeemCoupon } from "@/lib/dashboard.functions";
 
 export const Route = createFileRoute("/_authenticated/billing")({
   head: () => ({
@@ -23,11 +23,11 @@ const PLANS = [
   },
   {
     name: "Managed Starter — $19/month",
-    body: "50,000 emails/month included, overage $0.50 per 1,000. Hosted workspace with managed sending infrastructure, suppressions (templates roadmap). 30-day free trial: 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.",
+    body: "50,000 emails/month included, overage $0.50 per 1,000. Hosted workspace with managed sending infrastructure and suppressions. 30-day free trial: 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.",
   },
   {
     name: "Managed Growth — $49/month",
-    body: "200,000 emails/month included, overage $0.50 per 1,000. Team members and roles and bounce handling at scale. 30-day free trial: 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.",
+    body: "200,000 emails/month included, overage $0.50 per 1,000. Bounce handling at scale. 30-day free trial: 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.",
   },
 ] as const;
 
@@ -53,6 +53,20 @@ function Page() {
     e.preventDefault();
     if (code.trim()) redeemMutation.mutate(code.trim());
   };
+
+  const pay = useServerFn(createPaymentRequest);
+  const [payResult, setPayResult] = useState<string | null>(null);
+  const [payLink, setPayLink] = useState<string | null>(null);
+  const payMutation = useMutation({
+    mutationFn: (v: { plan: "starter" | "growth"; rail: "whop" | "contra" | "eps" }) =>
+      pay({ data: v }),
+    onSuccess: (r) => {
+      if (!r.ok) return void toast.error(r.error);
+      setPayResult(r.instructions);
+      setPayLink(r.link);
+    },
+    onError: () => toast.error("Could not start payment request"),
+  });
 
   return (
     <>
@@ -89,6 +103,58 @@ function Page() {
           One coupon per account and per verified domain. Verify a domain first.
         </p>
       </section>
+      {!plan?.paidActive && (
+        <section className="glass-card mb-4 rounded-xl border p-5" aria-label="Upgrade">
+          <h2 className="font-semibold tracking-tight">Upgrade — pay via Whop, Contra or EPS</h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+            Starter $19/month · Growth $49/month on Whop. Contra adds a $15 fee (customer pays
+            $34 / $64). EPS charges ৳2,318 / ৳5,978 in BDT (rate assumption ৳122/$) for
+            Bangladesh card, bKash and Nagad, monthly re-checkout with no auto-renew. No charge happens on Replay: you pay on the
+            rail, and your plan activates after verified payment.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {(
+              [
+                ["starter", "Starter — $19/month"],
+                ["growth", "Growth — $49/month"],
+              ] as const
+            ).map(([planId, label]) => (
+              <div key={planId} className="rounded-lg border p-4">
+                <p className="text-sm font-medium">{label}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {(
+                    [
+                      ["whop", "Whop"],
+                      ["contra", "Contra"],
+                      ["eps", "EPS"],
+                    ] as const
+                  ).map(([rail, railLabel]) => (
+                    <Button
+                      key={rail}
+                      className="h-11"
+                      variant="outline"
+                      disabled={payMutation.isPending}
+                      onClick={() => payMutation.mutate({ plan: planId, rail })}
+                    >
+                      Pay with {railLabel}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          {payResult && (
+            <p className="mt-4 text-sm leading-relaxed" role="status">
+              {payResult}{" "}
+              {payLink && (
+                <a className="font-medium underline" href={payLink} target="_blank" rel="noreferrer">
+                  Open checkout
+                </a>
+              )}
+            </p>
+          )}
+        </section>
+      )}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {PLANS.map((p) => (
           <article key={p.name} className="glass-card rounded-xl border p-5">
@@ -97,9 +163,6 @@ function Page() {
           </article>
         ))}
       </div>
-      <Button disabled className="mt-6">
-        Manage plan
-      </Button>
     </>
   );
 }

@@ -67,7 +67,7 @@ const PROVIDERS = [
     weaknesses: [
       "You operate the server and IP reputation (self-hosted)",
       "Smaller ecosystem than hosted incumbents",
-      "No self-serve checkout yet; forwarding is managed, not a toggle",
+      "Forwarding is managed onboarding, not a toggle",
     ],
   },
   {
@@ -186,7 +186,7 @@ const TRADITIONAL: { label: string; traditional: string; replay: string }[] = [
     label: "Trying it",
     traditional: "Card up front, sales call, or a sandbox that never touches your real domain.",
     replay:
-      "30-day free trial, 200 recipients total, no card, on your verified domain. Paid activation is manual via contact today — no self-serve checkout yet, and we say so before you pay.",
+      "30-day free trial, 200 recipients total, no card, on your verified domain. Pay via Whop, Contra or EPS; activation follows verified payment, with the exact total shown before you pay.",
   },
   {
     label: "Day-to-day work",

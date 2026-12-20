@@ -18,6 +18,7 @@ import {
   webhookEventsSchema,
   webhookUrlSchema,
 } from "./email-api";
+import { paymentRequestSchema } from "./payment";
 import { couponCodeSchema } from "./plan";
 
 export const createApiKey = createServerFn({ method: "POST" })
@@ -98,4 +99,24 @@ export const redeemCoupon = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { redeemCouponFor } = await import("./plan.server");
     return redeemCouponFor(context.userId, data.code);
+  });
+
+/** Start a Whop/Contra/EPS upgrade. Returns hosted link if configured,
+ *  else honest invoice-request state. Never charges on Replay. */
+export const createPaymentRequest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => paymentRequestSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { createPaymentRequestFor } = await import("./payment.server");
+    return createPaymentRequestFor(context.userId, data.plan, data.rail);
+  });
+
+export const recordPaymentProof = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({ requestId: z.string().uuid(), note: z.string().trim().min(1).max(500) }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { recordPaymentProofFor } = await import("./payment.server");
+    return recordPaymentProofFor(context.userId, data.requestId, data.note);
   });

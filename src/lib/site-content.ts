@@ -17,7 +17,7 @@ export const FAQS = [
   },
   {
     q: "Can I buy a managed plan?",
-    a: "Managed Starter is $19/month with 50,000 emails/month included and Managed Growth is $49/month with 200,000 emails/month included. Overage is $0.50 per 1,000 emails on both plans. There is no self-serve checkout yet: start the free trial, then contact us to activate a paid plan manually before you reach the trial cap.",
+    a: "Managed Starter is $19/month with 50,000 emails/month included and Managed Growth is $49/month with 200,000 emails/month included. Overage is $0.50 per 1,000 emails on both plans. Pay via Whop or Contra in USD, or EPS in BDT (Bangladesh card, bKash, Nagad) from Billing; your plan activates after verified payment.",
   },
   {
     q: "Is there a free trial?",
@@ -29,7 +29,7 @@ export const FAQS = [
   },
   {
     q: "How do I pay, and are taxes included?",
-    a: "There is no self-serve checkout yet, so no card is charged on this site today. Managed plan prices are in USD and exclude taxes; VAT or sales tax may apply depending on your country and will be shown before any payment is taken. The free trial needs no card.",
+    a: "No card is charged on Replay itself: payment happens on Whop, Contra or EPS, and activation follows verified payment. Managed plan prices are in USD and exclude taxes; VAT or sales tax may apply depending on your country and will be shown before any payment is taken. The free trial needs no card.",
   },
   {
     q: "Can I cancel anytime?",

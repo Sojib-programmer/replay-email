@@ -195,7 +195,7 @@ const USE_CASES: UseCase[] = [
     proof:
       "Signed webhooks, suppression writes from SNS bounce/complaint events and idempotency are implemented and tested.",
     notYet:
-      "Webhook retry with backoff and a delivery log are on the roadmap, not live — your billing system should also poll message status for critical invoices. PDF attachments are not supported yet.",
+      "Webhook retry with backoff and a delivery log are live; poll message status too for critical invoices. PDF attachments are not supported yet.",
     snippetTitle: "Webhook event",
     snippet: `{
   "type": "email.delivered",

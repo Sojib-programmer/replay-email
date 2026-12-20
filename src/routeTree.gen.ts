@@ -63,6 +63,7 @@ import { Route as GuidesTransactionalEmailApiRouteImport } from './routes/guides
 import { Route as AuthenticatedEmailsIndexRouteImport } from './routes/_authenticated/emails.index'
 import { Route as AuthenticatedEmailsIdRouteImport } from './routes/_authenticated/emails.$id'
 import { Route as ApiPublicMcpRouteImport } from './routes/api/public/mcp'
+import { Route as ApiPublicPaymentWebhookRouteImport } from './routes/api/public/payment-webhook'
 import { Route as ApiPublicSesEventsRouteImport } from './routes/api/public/ses-events'
 import { Route as ApiPublicEmailsIndexRouteImport } from './routes/api/public/emails/index'
 import { Route as ApiPublicEmailsIdRouteImport } from './routes/api/public/emails/$id'
@@ -341,6 +342,11 @@ const ApiPublicMcpRoute = ApiPublicMcpRouteImport.update({
   path: '/api/public/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPaymentWebhookRoute = ApiPublicPaymentWebhookRouteImport.update({
+  id: '/api/public/payment-webhook',
+  path: '/api/public/payment-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicSesEventsRoute = ApiPublicSesEventsRouteImport.update({
   id: '/api/public/ses-events',
   path: '/api/public/ses-events',
@@ -410,6 +416,7 @@ export interface FileRoutesByFullPath {
   '/case-studies/': typeof CaseStudiesIndexRoute
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
+  '/api/public/payment-webhook': typeof ApiPublicPaymentWebhookRoute
   '/api/public/ses-events': typeof ApiPublicSesEventsRoute
   '/emails/': typeof AuthenticatedEmailsIndexRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
@@ -468,6 +475,7 @@ export interface FileRoutesByTo {
   '/case-studies': typeof CaseStudiesIndexRoute
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
+  '/api/public/payment-webhook': typeof ApiPublicPaymentWebhookRoute
   '/api/public/ses-events': typeof ApiPublicSesEventsRoute
   '/emails': typeof AuthenticatedEmailsIndexRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
@@ -528,6 +536,7 @@ export interface FileRoutesById {
   '/case-studies/': typeof CaseStudiesIndexRoute
   '/_authenticated/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
+  '/api/public/payment-webhook': typeof ApiPublicPaymentWebhookRoute
   '/api/public/ses-events': typeof ApiPublicSesEventsRoute
   '/_authenticated/emails/': typeof AuthenticatedEmailsIndexRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
@@ -588,6 +597,7 @@ export interface FileRouteTypes {
     | '/case-studies/'
     | '/emails/$id'
     | '/api/public/mcp'
+    | '/api/public/payment-webhook'
     | '/api/public/ses-events'
     | '/emails/'
     | '/api/public/emails/$id'
@@ -646,6 +656,7 @@ export interface FileRouteTypes {
     | '/case-studies'
     | '/emails/$id'
     | '/api/public/mcp'
+    | '/api/public/payment-webhook'
     | '/api/public/ses-events'
     | '/emails'
     | '/api/public/emails/$id'
@@ -705,6 +716,7 @@ export interface FileRouteTypes {
     | '/case-studies/'
     | '/_authenticated/emails/$id'
     | '/api/public/mcp'
+    | '/api/public/payment-webhook'
     | '/api/public/ses-events'
     | '/_authenticated/emails/'
     | '/api/public/emails/$id'
@@ -755,6 +767,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   CaseStudiesIndexRoute: typeof CaseStudiesIndexRoute
   ApiPublicMcpRoute: typeof ApiPublicMcpRoute
+  ApiPublicPaymentWebhookRoute: typeof ApiPublicPaymentWebhookRoute
   ApiPublicSesEventsRoute: typeof ApiPublicSesEventsRoute
   ApiPublicEmailsIdRoute: typeof ApiPublicEmailsIdRoute
   ApiPublicEmailsIndexRoute: typeof ApiPublicEmailsIndexRoute
@@ -1140,6 +1153,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMcpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payment-webhook': {
+      id: '/api/public/payment-webhook'
+      path: '/api/public/payment-webhook'
+      fullPath: '/api/public/payment-webhook'
+      preLoaderRoute: typeof ApiPublicPaymentWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/ses-events': {
       id: '/api/public/ses-events'
       path: '/api/public/ses-events'
@@ -1239,6 +1259,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   CaseStudiesIndexRoute: CaseStudiesIndexRoute,
   ApiPublicMcpRoute: ApiPublicMcpRoute,
+  ApiPublicPaymentWebhookRoute: ApiPublicPaymentWebhookRoute,
   ApiPublicSesEventsRoute: ApiPublicSesEventsRoute,
   ApiPublicEmailsIdRoute: ApiPublicEmailsIdRoute,
   ApiPublicEmailsIndexRoute: ApiPublicEmailsIndexRoute,

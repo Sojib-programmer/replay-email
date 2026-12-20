@@ -78,7 +78,7 @@ const AI_PROMPT = `Connect my app to Replay (replay.email) for transactional ema
 7. Compare honestly with our current provider (e.g. Resend):
    same from/to/subject/html/text fields, so migration is key +
    base URL + sender domain. Report what Replay does NOT do yet:
-   no attachments, no self-serve checkout, SDK/CLI install from
+   no attachments, SDK/CLI install from
    the repository (not npm yet).`;
 
 function Section({

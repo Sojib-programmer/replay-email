@@ -1,0 +1,77 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  canPaymentTransition,
+  evaluatePaymentActivation,
+  isValidWebhookSecret,
+  priceFor,
+  resolvePaymentLink,
+  type StoredPaymentRequest,
+} from "@/lib/payment";
+
+const req: StoredPaymentRequest = {
+  id: "11111111-1111-4111-8111-111111111111",
+  userId: "u1",
+  plan: "starter",
+  rail: "whop",
+  amount: 19,
+  currency: "USD",
+  status: "requested",
+  providerEventId: null,
+};
+const event = {
+  event_id: "evt_1",
+  request_id: req.id,
+  rail: "whop" as const,
+  plan: "starter" as const,
+  amount: 19,
+  currency: "USD" as const,
+  status: "paid" as const,
+};
+
+describe("payment prices", () => {
+  it("Whop USD, Contra +$15 fee, EPS BDT at labelled 122 rate", () => {
+    expect(priceFor("starter", "whop")).toEqual({ amount: 19, currency: "USD" });
+    expect(priceFor("growth", "whop")).toEqual({ amount: 49, currency: "USD" });
+    expect(priceFor("starter", "contra")).toEqual({ amount: 34, currency: "USD" });
+    expect(priceFor("growth", "contra")).toEqual({ amount: 64, currency: "USD" });
+    expect(priceFor("starter", "eps")).toEqual({ amount: 2318, currency: "BDT" });
+    expect(priceFor("growth", "eps")).toEqual({ amount: 5978, currency: "BDT" });
+  });
+  it("link only from https env, else null fallback", () => {
+    expect(resolvePaymentLink("whop", "starter", {})).toBeNull();
+    expect(
+      resolvePaymentLink("whop", "starter", { REPLAY_WHOP_STARTER_URL: "https://whop.com/x" }),
+    ).toBe("https://whop.com/x");
+    expect(
+      resolvePaymentLink("whop", "starter", { REPLAY_WHOP_STARTER_URL: "http://x" }),
+    ).toBeNull();
+  });
+});
+
+describe("payment activation", () => {
+  it("activates only exact paid match, duplicate no-op", () => {
+    const v = evaluatePaymentActivation(req, event, new Date("2026-12-20T00:00:00Z"));
+    expect(v.ok && !v.duplicate && v.periodEnd).toBe("2027-01-19T00:00:00.000Z");
+    expect(
+      evaluatePaymentActivation(
+        { ...req, status: "activated", providerEventId: "evt_1" },
+        event,
+      ),
+    ).toEqual({ ok: true, duplicate: true });
+  });
+  it("rejects amount/plan mismatch and unpaid", () => {
+    expect(evaluatePaymentActivation(req, { ...event, amount: 18 }).ok).toBe(false);
+    expect(evaluatePaymentActivation(req, { ...event, plan: "growth" }).ok).toBe(false);
+    expect(evaluatePaymentActivation(req, { ...event, status: "failed" }).ok).toBe(false);
+    expect(evaluatePaymentActivation(null, event).ok).toBe(false);
+  });
+  it("state machine + secret", () => {
+    expect(canPaymentTransition("requested", "paid")).toBe(true);
+    expect(canPaymentTransition("activated", "requested")).toBe(false);
+    expect(isValidWebhookSecret("abc", "abc")).toBe(true);
+    expect(isValidWebhookSecret("abd", "abc")).toBe(false);
+    expect(isValidWebhookSecret(null, "abc")).toBe(false);
+    expect(isValidWebhookSecret("abc", undefined)).toBe(false);
+  });
+});
