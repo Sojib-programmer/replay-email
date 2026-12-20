@@ -160,6 +160,48 @@ export type Database = {
         }
         Relationships: []
       }
+      credit_grants: {
+        Row: {
+          created_at: string
+          credits: number
+          expires_at: string
+          id: string
+          pack: string
+          payment_request_id: string | null
+          remaining: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          credits: number
+          expires_at: string
+          id?: string
+          pack: string
+          payment_request_id?: string | null
+          remaining: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          credits?: number
+          expires_at?: string
+          id?: string
+          pack?: string
+          payment_request_id?: string | null
+          remaining?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "credit_grants_payment_request_id_fkey"
+            columns: ["payment_request_id"]
+            isOneToOne: true
+            referencedRelation: "payment_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       domains: {
         Row: {
           created_at: string
@@ -194,12 +236,18 @@ export type Database = {
       emails: {
         Row: {
           api_key_id: string | null
+          bcc_addresses: string[]
+          cc_addresses: string[]
           created_at: string
+          delivery_attempts: number
           error: string | null
           from_address: string
           html: string | null
           id: string
+          idempotency_key: string | null
+          next_attempt_at: string | null
           provider_id: string | null
+          recipient_count: number
           status: string
           subject: string
           text_body: string | null
@@ -209,12 +257,18 @@ export type Database = {
         ComputedFields: never
         Insert: {
           api_key_id?: string | null
+          bcc_addresses?: string[]
+          cc_addresses?: string[]
           created_at?: string
+          delivery_attempts?: number
           error?: string | null
           from_address: string
           html?: string | null
           id?: string
+          idempotency_key?: string | null
+          next_attempt_at?: string | null
           provider_id?: string | null
+          recipient_count?: number
           status?: string
           subject: string
           text_body?: string | null
@@ -223,12 +277,18 @@ export type Database = {
         }
         Update: {
           api_key_id?: string | null
+          bcc_addresses?: string[]
+          cc_addresses?: string[]
           created_at?: string
+          delivery_attempts?: number
           error?: string | null
           from_address?: string
           html?: string | null
           id?: string
+          idempotency_key?: string | null
+          next_attempt_at?: string | null
           provider_id?: string | null
+          recipient_count?: number
           status?: string
           subject?: string
           text_body?: string | null
@@ -244,6 +304,299 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      mailbox_drafts: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          in_reply_to: string | null
+          subject: string
+          to_address: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          in_reply_to?: string | null
+          subject?: string
+          to_address?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          in_reply_to?: string | null
+          subject?: string
+          to_address?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      mailbox_messages: {
+        Row: {
+          body_html: string | null
+          body_text: string
+          created_at: string
+          folder: string
+          from_address: string
+          id: string
+          in_reply_to: string | null
+          is_read: boolean
+          is_starred: boolean
+          message_id: string | null
+          snippet: string
+          spam_verdict: string | null
+          subject: string
+          thread_key: string
+          to_addresses: string[]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body_html?: string | null
+          body_text?: string
+          created_at?: string
+          folder?: string
+          from_address: string
+          id?: string
+          in_reply_to?: string | null
+          is_read?: boolean
+          is_starred?: boolean
+          message_id?: string | null
+          snippet?: string
+          spam_verdict?: string | null
+          subject?: string
+          thread_key: string
+          to_addresses?: string[]
+          user_id: string
+        }
+        Update: {
+          body_html?: string | null
+          body_text?: string
+          created_at?: string
+          folder?: string
+          from_address?: string
+          id?: string
+          in_reply_to?: string | null
+          is_read?: boolean
+          is_starred?: boolean
+          message_id?: string | null
+          snippet?: string
+          spam_verdict?: string | null
+          subject?: string
+          thread_key?: string
+          to_addresses?: string[]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      mailbox_threads: {
+        Row: {
+          id: string
+          last_at: string
+          subject: string
+          thread_key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          last_at?: string
+          subject?: string
+          thread_key: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          last_at?: string
+          subject?: string
+          thread_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      mcp_oauth_clients: {
+        Row: {
+          client_id: string
+          client_name: string
+          client_secret_hash: string | null
+          created_at: string
+          grant_types: string[]
+          redirect_uris: string[]
+          registration_ip_hash: string | null
+          token_endpoint_auth_method: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          client_name?: string
+          client_secret_hash?: string | null
+          created_at?: string
+          grant_types?: string[]
+          redirect_uris: string[]
+          registration_ip_hash?: string | null
+          token_endpoint_auth_method?: string
+        }
+        Update: {
+          client_id?: string
+          client_name?: string
+          client_secret_hash?: string | null
+          created_at?: string
+          grant_types?: string[]
+          redirect_uris?: string[]
+          registration_ip_hash?: string | null
+          token_endpoint_auth_method?: string
+        }
+        Relationships: []
+      }
+      mcp_oauth_codes: {
+        Row: {
+          client_id: string
+          code_challenge: string
+          code_hash: string
+          created_at: string
+          expires_at: string
+          redirect_uri: string
+          resource: string
+          scopes: string[]
+          used_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          code_challenge: string
+          code_hash: string
+          created_at?: string
+          expires_at: string
+          redirect_uri: string
+          resource: string
+          scopes?: string[]
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          client_id?: string
+          code_challenge?: string
+          code_hash?: string
+          created_at?: string
+          expires_at?: string
+          redirect_uri?: string
+          resource?: string
+          scopes?: string[]
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mcp_oauth_codes_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "mcp_oauth_clients"
+            referencedColumns: ["client_id"]
+          },
+        ]
+      }
+      mcp_oauth_tokens: {
+        Row: {
+          client_id: string
+          created_at: string
+          expires_at: string
+          family_id: string
+          kind: string
+          last_used_at: string | null
+          resource: string
+          revoked_at: string | null
+          scopes: string[]
+          token_hash: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          created_at?: string
+          expires_at: string
+          family_id: string
+          kind: string
+          last_used_at?: string | null
+          resource: string
+          revoked_at?: string | null
+          scopes?: string[]
+          token_hash: string
+          user_id: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          expires_at?: string
+          family_id?: string
+          kind?: string
+          last_used_at?: string | null
+          resource?: string
+          revoked_at?: string | null
+          scopes?: string[]
+          token_hash?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mcp_oauth_tokens_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "mcp_oauth_clients"
+            referencedColumns: ["client_id"]
+          },
+        ]
+      }
+      payment_requests: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          plan: string
+          proof_note: string | null
+          provider_event_id: string | null
+          rail: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          currency: string
+          id?: string
+          plan: string
+          proof_note?: string | null
+          provider_event_id?: string | null
+          rail: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          plan?: string
+          proof_note?: string | null
+          provider_event_id?: string | null
+          rail?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       suppressions: {
         Row: {
@@ -294,6 +647,7 @@ export type Database = {
           latency_ms: number | null
           next_attempt_at: string | null
           outcome: string
+          payload: string | null
           status_code: number
           user_id: string
           webhook_id: string
@@ -308,6 +662,7 @@ export type Database = {
           latency_ms?: number | null
           next_attempt_at?: string | null
           outcome: string
+          payload?: string | null
           status_code: number
           user_id: string
           webhook_id: string
@@ -321,6 +676,7 @@ export type Database = {
           latency_ms?: number | null
           next_attempt_at?: string | null
           outcome?: string
+          payload?: string | null
           status_code?: number
           user_id?: string
           webhook_id?: string
@@ -380,7 +736,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      replay_claim_send: {
+        Args: {
+          p_api_key: string
+          p_bcc: string[]
+          p_cc: string[]
+          p_from: string
+          p_html: string
+          p_idempotency_key: string
+          p_quota: number
+          p_quota_end: string
+          p_quota_start: string
+          p_rate_max: number
+          p_recipient_count: number
+          p_subject: string
+          p_text: string
+          p_to: string[]
+          p_user: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       [_ in never]: never
