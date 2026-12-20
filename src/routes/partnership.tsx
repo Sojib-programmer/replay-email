@@ -164,8 +164,8 @@ function Page() {
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Startup partnership</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Startups: setup help, honest credits</h2>
         <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
-          Proposal, agreed in writing per startup — no invented logos, no guaranteed credits.
-          Recommended pilot: 5,000 emails/month free for a capped first cohort of 50 startups (SES cost about $0.50 per startup/month at $0.10/1,000; cohort ceiling about $25/month), 150/day cap, verified domain + KYC review. Eligible startups can apply for managed setup help and a Starter-period credit review
+          Agreed in writing per startup — no invented logos. Credits only after verified domain, KYC review and one delivered test.
+          Live pilot: 5,000 emails/month free for a capped first cohort of 50 startups (SES cost about $0.50 per startup/month at $0.10/1,000; cohort ceiling about $25/month), 150/day cap, verified domain + KYC review. Eligible startups can apply for managed setup help and a Starter-period credit review
           after a verified domain and one delivered test. Case-study eligibility only after real
           sending proof, with your written approval and honest status.
         </p>

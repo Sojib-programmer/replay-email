@@ -128,3 +128,18 @@ describe("coupon redemption", () => {
     expect(couponCodeSchema.safeParse("a b c d").success).toBe(false);
   });
 });
+
+import { STARTUP_PILOT, startupCohortSesCeilingUsd, startupPilotEligible, withinStartupCaps } from "@/lib/plan";
+describe("startup pilot guard", () => {
+  it("caps cohort, KYC, domain, daily and monthly", () => {
+    expect(STARTUP_PILOT).toMatchObject({ monthlyQuota: 5000, dailyCap: 150, cohortCap: 50 });
+    expect(startupCohortSesCeilingUsd()).toBe(25);
+    expect(startupPilotEligible({ cohortUsed: 49, verifiedDomains: 1, kycApproved: true }).ok).toBe(true);
+    expect(startupPilotEligible({ cohortUsed: 50, verifiedDomains: 1, kycApproved: true }).name).toBe("cohort_full");
+    expect(startupPilotEligible({ cohortUsed: 0, verifiedDomains: 0, kycApproved: true }).name).toBe("domain_required");
+    expect(startupPilotEligible({ cohortUsed: 0, verifiedDomains: 1, kycApproved: false }).name).toBe("kyc_required");
+    expect(withinStartupCaps(149, 4999, 1)).toBe(true);
+    expect(withinStartupCaps(150, 100, 1)).toBe(false);
+    expect(withinStartupCaps(0, 5000, 1)).toBe(false);
+  });
+});

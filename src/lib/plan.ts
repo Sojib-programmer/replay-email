@@ -122,3 +122,34 @@ export function evaluateRedemption(
   const periodEnd = new Date(now.getTime() + coupon.durationDays * 86_400_000).toISOString();
   return { ok: true, plan: coupon.plan, periodEnd };
 }
+
+/** Startup free-mail pilot (Sojib go 21 Dec 2026): 5,000/month, 150/day,
+ * first cohort capped at 50, verified domain + KYC review required.
+ * SES guard: 5,000 x $0.10/1,000 = ~$0.50/startup/month; cohort ceiling
+ * 250,000/month = ~$25/month. Hard caps, no overage on free pilot. */
+export const STARTUP_PILOT = {
+  monthlyQuota: 5_000,
+  dailyCap: 150,
+  cohortCap: 50,
+  sesCostPer1000Usd: 0.1,
+} as const;
+export function startupPilotEligible(p: {
+  cohortUsed: number;
+  verifiedDomains: number;
+  kycApproved: boolean;
+}): { ok: boolean; name: string } {
+  if (!p.verifiedDomains) return { ok: false, name: "domain_required" };
+  if (!p.kycApproved) return { ok: false, name: "kyc_required" };
+  if (p.cohortUsed >= STARTUP_PILOT.cohortCap) return { ok: false, name: "cohort_full" };
+  return { ok: true, name: "eligible" };
+}
+export function withinStartupCaps(usedToday: number, usedMonth: number, adding: number): boolean {
+  return (
+    adding > 0 &&
+    usedToday + adding <= STARTUP_PILOT.dailyCap &&
+    usedMonth + adding <= STARTUP_PILOT.monthlyQuota
+  );
+}
+export function startupCohortSesCeilingUsd(): number {
+  return (STARTUP_PILOT.cohortCap * STARTUP_PILOT.monthlyQuota * STARTUP_PILOT.sesCostPer1000Usd) / 1000;
+}
