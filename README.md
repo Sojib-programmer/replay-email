@@ -21,7 +21,8 @@ Live: https://replay.email · A MarketSync Global product. Launched 10 December 
 
 ## Develop
 
-Requires Node.js 20+ (or Bun).
+Requires Node.js 22+ (24 LTS recommended; Node 20 reached end of life
+30 April 2026) or Bun.
 
 ```sh
 cp .env.example .env   # fill in your own Supabase project values
