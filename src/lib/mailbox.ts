@@ -1,0 +1,124 @@
+import { z } from "zod";
+
+/** Replay Mailbox pure rules. I/O in mailbox.server.ts.
+ * Inbound is NOT live until SES receiving (receipt rule + S3/SNS relay
+ * + MX) is set up; the ingest endpoint only stores verified relays. */
+
+export const MAILBOX_FOLDERS = ["inbox", "sent", "drafts", "trash", "spam", "starred"] as const;
+export type MailboxFolder = (typeof MAILBOX_FOLDERS)[number];
+export type StoredFolder = Exclude<MailboxFolder, "drafts" | "starred">;
+
+export const draftSchema = z.object({
+  id: z.string().uuid().optional(),
+  to: z.string().trim().max(500).default(""),
+  subject: z.string().trim().max(500).default(""),
+  body: z.string().max(100_000).default(""),
+  inReplyTo: z.string().trim().max(500).optional(),
+});
+export type DraftInput = z.infer<typeof draftSchema>;
+
+export const mailboxSendSchema = z.object({
+  domainId: z.string().uuid().optional(),
+  draftId: z.string().uuid().optional(),
+  to: z.string().trim().min(3).max(500),
+  subject: z.string().trim().min(1).max(500),
+  body: z.string().trim().min(1).max(100_000),
+  inReplyTo: z.string().trim().max(500).optional(),
+});
+
+export const inboundMailSchema = z.object({
+  from: z.string().trim().min(3).max(500),
+  to: z.array(z.string().trim().min(3).max(500)).min(1).max(50),
+  subject: z.string().max(500).default(""),
+  text: z.string().max(500_000).default(""),
+  html: z.string().max(1_000_000).optional(),
+  messageId: z.string().trim().max(500).optional(),
+  inReplyTo: z.string().trim().max(500).optional(),
+  spamVerdict: z.enum(["PASS", "FAIL", "GRAY", "PROCESSING_FAILED"]).optional(),
+  virusVerdict: z.enum(["PASS", "FAIL", "GRAY", "PROCESSING_FAILED"]).optional(),
+});
+export type InboundMail = z.infer<typeof inboundMailSchema>;
+
+/** Constant-shape secret check (length + xor), no early exit on content. */
+export function isValidInboundSecret(given: string | null, expected: string | undefined): boolean {
+  if (!given || !expected) return false;
+  let diff = given.length ^ expected.length;
+  for (let i = 0; i < Math.max(given.length, expected.length); i++)
+    diff |= (given.charCodeAt(i) || 0) ^ (expected.charCodeAt(i) || 0);
+  return diff === 0;
+}
+
+export function normalizeSubject(subject: string): string {
+  return subject.replace(/^(\s*(re|fwd?|aw)\s*:\s*)+/i, "").trim().toLowerCase() || "(no subject)";
+}
+
+/** Thread key: reply chain first, else normalized subject. */
+export function threadKeyFor(subject: string, inReplyTo?: string | null): string {
+  const ref = inReplyTo?.trim().replace(/^<|>$/g, "");
+  return ref ? `ref:${ref}` : `subj:${normalizeSubject(subject)}`;
+}
+
+export function snippetOf(text: string, max = 140): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
+}
+
+/** SES verdicts decide folder; virus FAIL is quarantined to spam, never inbox. */
+export function inboundFolder(mail: Pick<InboundMail, "spamVerdict" | "virusVerdict">): StoredFolder {
+  return mail.spamVerdict === "FAIL" || mail.virusVerdict === "FAIL" ? "spam" : "inbox";
+}
+
+export type MailboxMessage = {
+  id: string;
+  folder: StoredFolder;
+  thread_key: string;
+  message_id: string | null;
+  from_address: string;
+  to_addresses: string[];
+  subject: string;
+  body_text: string;
+  snippet: string;
+  is_read: boolean;
+  is_starred: boolean;
+  created_at: string;
+};
+
+export function inFolder(m: MailboxMessage, folder: MailboxFolder): boolean {
+  if (folder === "starred") return m.is_starred && m.folder !== "trash";
+  if (folder === "drafts") return false;
+  return m.folder === folder;
+}
+
+export function matchesSearch(m: MailboxMessage, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return [m.subject, m.from_address, m.to_addresses.join(" "), m.snippet, m.body_text]
+    .join(" ")
+    .toLowerCase()
+    .includes(q);
+}
+
+export type ThreadGroup = { key: string; subject: string; messages: MailboxMessage[]; unread: number; latest: string };
+
+/** Group newest-first messages into threads, threads sorted by latest. */
+export function groupThreads(messages: readonly MailboxMessage[]): ThreadGroup[] {
+  const map = new Map<string, MailboxMessage[]>();
+  for (const m of messages) map.set(m.thread_key, [...(map.get(m.thread_key) ?? []), m]);
+  return [...map.entries()]
+    .map(([key, msgs]) => {
+      const sorted = [...msgs].sort((a, b) => a.created_at.localeCompare(b.created_at));
+      const last = sorted[sorted.length - 1]!;
+      return {
+        key,
+        subject: last.subject || "(no subject)",
+        messages: sorted,
+        unread: sorted.filter((m) => !m.is_read && m.folder === "inbox").length,
+        latest: last.created_at,
+      };
+    })
+    .sort((a, b) => b.latest.localeCompare(a.latest));
+}
+
+export function replySubject(subject: string): string {
+  return /^re\s*:/i.test(subject.trim()) ? subject : `Re: ${subject || "(no subject)"}`;
+}

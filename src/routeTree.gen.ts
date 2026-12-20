@@ -27,6 +27,7 @@ import { Route as EarlyAccessRouteImport } from './routes/early-access'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as InboxRouteImport } from './routes/inbox'
 import { Route as PartnershipRouteImport } from './routes/partnership'
 import { Route as PressRouteImport } from './routes/press'
 import { Route as PricingRouteImport } from './routes/pricing'
@@ -42,6 +43,7 @@ import { Route as UseCasesRouteImport } from './routes/use-cases'
 import { Route as AuthenticatedApiKeysRouteImport } from './routes/_authenticated/api-keys'
 import { Route as AuthenticatedBillingRouteImport } from './routes/_authenticated/billing'
 import { Route as AuthenticatedDomainsRouteImport } from './routes/_authenticated/domains'
+import { Route as AuthenticatedMailboxRouteImport } from './routes/_authenticated/mailbox'
 import { Route as AuthenticatedOverviewRouteImport } from './routes/_authenticated/overview'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedSuppressionsRouteImport } from './routes/_authenticated/suppressions'
@@ -65,6 +67,7 @@ import { Route as AuthenticatedEmailsIdRouteImport } from './routes/_authenticat
 import { Route as ApiPublicMcpRouteImport } from './routes/api/public/mcp'
 import { Route as ApiPublicPaymentWebhookRouteImport } from './routes/api/public/payment-webhook'
 import { Route as ApiPublicSesEventsRouteImport } from './routes/api/public/ses-events'
+import { Route as ApiPublicSesInboundRouteImport } from './routes/api/public/ses-inbound'
 import { Route as ApiPublicEmailsIndexRouteImport } from './routes/api/public/emails/index'
 import { Route as ApiPublicEmailsIdRouteImport } from './routes/api/public/emails/$id'
 
@@ -157,6 +160,11 @@ const HowItWorksRoute = HowItWorksRouteImport.update({
   path: '/how-it-works',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InboxRoute = InboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PartnershipRoute = PartnershipRouteImport.update({
   id: '/partnership',
   path: '/partnership',
@@ -230,6 +238,11 @@ const AuthenticatedBillingRoute = AuthenticatedBillingRouteImport.update({
 const AuthenticatedDomainsRoute = AuthenticatedDomainsRouteImport.update({
   id: '/domains',
   path: '/domains',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMailboxRoute = AuthenticatedMailboxRouteImport.update({
+  id: '/mailbox',
+  path: '/mailbox',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedOverviewRoute = AuthenticatedOverviewRouteImport.update({
@@ -352,6 +365,11 @@ const ApiPublicSesEventsRoute = ApiPublicSesEventsRouteImport.update({
   path: '/api/public/ses-events',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicSesInboundRoute = ApiPublicSesInboundRouteImport.update({
+  id: '/api/public/ses-inbound',
+  path: '/api/public/ses-inbound',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicEmailsIndexRoute = ApiPublicEmailsIndexRouteImport.update({
   id: '/api/public/emails/',
   path: '/api/public/emails/',
@@ -381,6 +399,7 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/inbox': typeof InboxRoute
   '/partnership': typeof PartnershipRoute
   '/press': typeof PressRoute
   '/pricing': typeof PricingRoute
@@ -396,6 +415,7 @@ export interface FileRoutesByFullPath {
   '/api-keys': typeof AuthenticatedApiKeysRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/domains': typeof AuthenticatedDomainsRoute
+  '/mailbox': typeof AuthenticatedMailboxRoute
   '/overview': typeof AuthenticatedOverviewRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/suppressions': typeof AuthenticatedSuppressionsRoute
@@ -418,6 +438,7 @@ export interface FileRoutesByFullPath {
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/api/public/payment-webhook': typeof ApiPublicPaymentWebhookRoute
   '/api/public/ses-events': typeof ApiPublicSesEventsRoute
+  '/api/public/ses-inbound': typeof ApiPublicSesInboundRoute
   '/emails/': typeof AuthenticatedEmailsIndexRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
   '/api/public/emails/': typeof ApiPublicEmailsIndexRoute
@@ -440,6 +461,7 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/inbox': typeof InboxRoute
   '/partnership': typeof PartnershipRoute
   '/press': typeof PressRoute
   '/pricing': typeof PricingRoute
@@ -455,6 +477,7 @@ export interface FileRoutesByTo {
   '/api-keys': typeof AuthenticatedApiKeysRoute
   '/billing': typeof AuthenticatedBillingRoute
   '/domains': typeof AuthenticatedDomainsRoute
+  '/mailbox': typeof AuthenticatedMailboxRoute
   '/overview': typeof AuthenticatedOverviewRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/suppressions': typeof AuthenticatedSuppressionsRoute
@@ -477,6 +500,7 @@ export interface FileRoutesByTo {
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/api/public/payment-webhook': typeof ApiPublicPaymentWebhookRoute
   '/api/public/ses-events': typeof ApiPublicSesEventsRoute
+  '/api/public/ses-inbound': typeof ApiPublicSesInboundRoute
   '/emails': typeof AuthenticatedEmailsIndexRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
   '/api/public/emails': typeof ApiPublicEmailsIndexRoute
@@ -501,6 +525,7 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/inbox': typeof InboxRoute
   '/partnership': typeof PartnershipRoute
   '/press': typeof PressRoute
   '/pricing': typeof PricingRoute
@@ -516,6 +541,7 @@ export interface FileRoutesById {
   '/_authenticated/api-keys': typeof AuthenticatedApiKeysRoute
   '/_authenticated/billing': typeof AuthenticatedBillingRoute
   '/_authenticated/domains': typeof AuthenticatedDomainsRoute
+  '/_authenticated/mailbox': typeof AuthenticatedMailboxRoute
   '/_authenticated/overview': typeof AuthenticatedOverviewRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/suppressions': typeof AuthenticatedSuppressionsRoute
@@ -538,6 +564,7 @@ export interface FileRoutesById {
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/api/public/payment-webhook': typeof ApiPublicPaymentWebhookRoute
   '/api/public/ses-events': typeof ApiPublicSesEventsRoute
+  '/api/public/ses-inbound': typeof ApiPublicSesInboundRoute
   '/_authenticated/emails/': typeof AuthenticatedEmailsIndexRoute
   '/api/public/emails/$id': typeof ApiPublicEmailsIdRoute
   '/api/public/emails/': typeof ApiPublicEmailsIndexRoute
@@ -562,6 +589,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/features'
     | '/how-it-works'
+    | '/inbox'
     | '/partnership'
     | '/press'
     | '/pricing'
@@ -577,6 +605,7 @@ export interface FileRouteTypes {
     | '/api-keys'
     | '/billing'
     | '/domains'
+    | '/mailbox'
     | '/overview'
     | '/settings'
     | '/suppressions'
@@ -599,6 +628,7 @@ export interface FileRouteTypes {
     | '/api/public/mcp'
     | '/api/public/payment-webhook'
     | '/api/public/ses-events'
+    | '/api/public/ses-inbound'
     | '/emails/'
     | '/api/public/emails/$id'
     | '/api/public/emails/'
@@ -621,6 +651,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/features'
     | '/how-it-works'
+    | '/inbox'
     | '/partnership'
     | '/press'
     | '/pricing'
@@ -636,6 +667,7 @@ export interface FileRouteTypes {
     | '/api-keys'
     | '/billing'
     | '/domains'
+    | '/mailbox'
     | '/overview'
     | '/settings'
     | '/suppressions'
@@ -658,6 +690,7 @@ export interface FileRouteTypes {
     | '/api/public/mcp'
     | '/api/public/payment-webhook'
     | '/api/public/ses-events'
+    | '/api/public/ses-inbound'
     | '/emails'
     | '/api/public/emails/$id'
     | '/api/public/emails'
@@ -681,6 +714,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/features'
     | '/how-it-works'
+    | '/inbox'
     | '/partnership'
     | '/press'
     | '/pricing'
@@ -696,6 +730,7 @@ export interface FileRouteTypes {
     | '/_authenticated/api-keys'
     | '/_authenticated/billing'
     | '/_authenticated/domains'
+    | '/_authenticated/mailbox'
     | '/_authenticated/overview'
     | '/_authenticated/settings'
     | '/_authenticated/suppressions'
@@ -718,6 +753,7 @@ export interface FileRouteTypes {
     | '/api/public/mcp'
     | '/api/public/payment-webhook'
     | '/api/public/ses-events'
+    | '/api/public/ses-inbound'
     | '/_authenticated/emails/'
     | '/api/public/emails/$id'
     | '/api/public/emails/'
@@ -742,6 +778,7 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   FeaturesRoute: typeof FeaturesRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  InboxRoute: typeof InboxRoute
   PartnershipRoute: typeof PartnershipRoute
   PressRoute: typeof PressRoute
   PricingRoute: typeof PricingRoute
@@ -769,6 +806,7 @@ export interface RootRouteChildren {
   ApiPublicMcpRoute: typeof ApiPublicMcpRoute
   ApiPublicPaymentWebhookRoute: typeof ApiPublicPaymentWebhookRoute
   ApiPublicSesEventsRoute: typeof ApiPublicSesEventsRoute
+  ApiPublicSesInboundRoute: typeof ApiPublicSesInboundRoute
   ApiPublicEmailsIdRoute: typeof ApiPublicEmailsIdRoute
   ApiPublicEmailsIndexRoute: typeof ApiPublicEmailsIndexRoute
 }
@@ -901,6 +939,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/inbox': {
+      id: '/inbox'
+      path: '/inbox'
+      fullPath: '/inbox'
+      preLoaderRoute: typeof InboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/partnership': {
       id: '/partnership'
       path: '/partnership'
@@ -1004,6 +1049,13 @@ declare module '@tanstack/react-router' {
       path: '/domains'
       fullPath: '/domains'
       preLoaderRoute: typeof AuthenticatedDomainsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mailbox': {
+      id: '/_authenticated/mailbox'
+      path: '/mailbox'
+      fullPath: '/mailbox'
+      preLoaderRoute: typeof AuthenticatedMailboxRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/overview': {
@@ -1167,6 +1219,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicSesEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ses-inbound': {
+      id: '/api/public/ses-inbound'
+      path: '/api/public/ses-inbound'
+      fullPath: '/api/public/ses-inbound'
+      preLoaderRoute: typeof ApiPublicSesInboundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/emails/': {
       id: '/api/public/emails/'
       path: '/api/public/emails'
@@ -1188,6 +1247,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedApiKeysRoute: typeof AuthenticatedApiKeysRoute
   AuthenticatedBillingRoute: typeof AuthenticatedBillingRoute
   AuthenticatedDomainsRoute: typeof AuthenticatedDomainsRoute
+  AuthenticatedMailboxRoute: typeof AuthenticatedMailboxRoute
   AuthenticatedOverviewRoute: typeof AuthenticatedOverviewRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedSuppressionsRoute: typeof AuthenticatedSuppressionsRoute
@@ -1202,6 +1262,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedApiKeysRoute: AuthenticatedApiKeysRoute,
   AuthenticatedBillingRoute: AuthenticatedBillingRoute,
   AuthenticatedDomainsRoute: AuthenticatedDomainsRoute,
+  AuthenticatedMailboxRoute: AuthenticatedMailboxRoute,
   AuthenticatedOverviewRoute: AuthenticatedOverviewRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedSuppressionsRoute: AuthenticatedSuppressionsRoute,
@@ -1234,6 +1295,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   FeaturesRoute: FeaturesRoute,
   HowItWorksRoute: HowItWorksRoute,
+  InboxRoute: InboxRoute,
   PartnershipRoute: PartnershipRoute,
   PressRoute: PressRoute,
   PricingRoute: PricingRoute,
@@ -1261,6 +1323,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicMcpRoute: ApiPublicMcpRoute,
   ApiPublicPaymentWebhookRoute: ApiPublicPaymentWebhookRoute,
   ApiPublicSesEventsRoute: ApiPublicSesEventsRoute,
+  ApiPublicSesInboundRoute: ApiPublicSesInboundRoute,
   ApiPublicEmailsIdRoute: ApiPublicEmailsIdRoute,
   ApiPublicEmailsIndexRoute: ApiPublicEmailsIndexRoute,
 }

@@ -18,6 +18,7 @@ import {
   webhookEventsSchema,
   webhookUrlSchema,
 } from "./email-api";
+import { draftSchema, mailboxSendSchema } from "./mailbox";
 import { paymentRequestSchema } from "./payment";
 import { couponCodeSchema } from "./plan";
 
@@ -119,4 +120,47 @@ export const recordPaymentProof = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { recordPaymentProofFor } = await import("./payment.server");
     return recordPaymentProofFor(context.userId, data.requestId, data.note);
+  });
+
+/** Replay Mailbox drafts/messages/send (owner-scoped server writes). */
+
+export const saveMailboxDraft = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => draftSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { saveDraftFor } = await import("./mailbox.server");
+    return saveDraftFor(context.userId, data);
+  });
+
+export const deleteMailboxDraft = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { deleteDraftFor } = await import("./mailbox.server");
+    return deleteDraftFor(context.userId, data.id);
+  });
+
+export const updateMailboxMessage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        id: z.string().uuid(),
+        isRead: z.boolean().optional(),
+        isStarred: z.boolean().optional(),
+        folder: z.enum(["inbox", "trash", "spam"]).optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { updateMessageFor } = await import("./mailbox.server");
+    return updateMessageFor(context.userId, data.id, data);
+  });
+
+export const sendMailboxEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => mailboxSendSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { sendMailboxFor } = await import("./mailbox.server");
+    return sendMailboxFor(context.userId, data);
   });

@@ -1,0 +1,178 @@
+import { supabaseAdmin } from "@/integrations/supabase/client.server";
+
+import { acceptEmail } from "./email-api.server";
+import { parseAddress } from "./email-api";
+import {
+  inboundFolder,
+  snippetOf,
+  threadKeyFor,
+  type DraftInput,
+  type InboundMail,
+} from "./mailbox";
+
+/* mailbox_* tables ship via docs/mailbox-migration.sql; untyped client
+ * until Lovable regenerates types. All writes scoped to verified userId,
+ * except ingest which resolves owner from a verified domain. */
+type Row = Record<string, unknown>;
+type Q = {
+  select: (c: string) => Q;
+  insert: (v: Row) => Q;
+  update: (v: Row) => Q;
+  upsert: (v: Row, o: { onConflict: string }) => Promise<{ error: { message: string } | null }>;
+  delete: () => Q;
+  eq: (c: string, v: string) => Q;
+  single: () => Promise<{ data: Row | null; error: { message: string } | null }>;
+  maybeSingle: () => Promise<{ data: Row | null; error: { message: string } | null }>;
+  then: Promise<{ data: Row[] | null; error: { message: string } | null }>["then"];
+};
+const db = supabaseAdmin as unknown as { from: (t: string) => Q };
+
+async function touchThread(userId: string, key: string, subject: string) {
+  await db
+    .from("mailbox_threads")
+    .upsert(
+      { user_id: userId, thread_key: key, subject, last_at: new Date().toISOString() },
+      { onConflict: "user_id,thread_key" },
+    );
+}
+
+export async function saveDraftFor(userId: string, input: DraftInput) {
+  const row = {
+    user_id: userId,
+    to_address: input.to,
+    subject: input.subject,
+    body: input.body,
+    in_reply_to: input.inReplyTo ?? null,
+    updated_at: new Date().toISOString(),
+  };
+  if (input.id) {
+    const { data, error } = await db
+      .from("mailbox_drafts")
+      .update(row)
+      .eq("id", input.id)
+      .eq("user_id", userId)
+      .select("id")
+      .maybeSingle();
+    if (error || !data) return { ok: false as const, error: "Draft not found." };
+    return { ok: true as const, id: data["id"] as string };
+  }
+  const { data, error } = await db.from("mailbox_drafts").insert(row).select("id").single();
+  if (error || !data)
+    return { ok: false as const, error: "Mailbox storage is not available yet." };
+  return { ok: true as const, id: data["id"] as string };
+}
+
+export async function deleteDraftFor(userId: string, id: string) {
+  const { error } = await db.from("mailbox_drafts").delete().eq("id", id).eq("user_id", userId);
+  return error ? { ok: false as const, error: "Could not delete draft." } : { ok: true as const };
+}
+
+export async function updateMessageFor(
+  userId: string,
+  id: string,
+  patch: { isRead?: boolean | undefined; isStarred?: boolean | undefined; folder?: "inbox" | "trash" | "spam" | undefined },
+) {
+  const row: Row = {};
+  if (patch.isRead !== undefined) row["is_read"] = patch.isRead;
+  if (patch.isStarred !== undefined) row["is_starred"] = patch.isStarred;
+  if (patch.folder) row["folder"] = patch.folder;
+  const { data, error } = await db
+    .from("mailbox_messages")
+    .update(row)
+    .eq("id", id)
+    .eq("user_id", userId)
+    .select("id")
+    .maybeSingle();
+  if (error || !data) return { ok: false as const, error: "Message not found." };
+  return { ok: true as const };
+}
+
+/** Send from mailbox via existing acceptEmail; save Sent copy; drop draft. */
+export async function sendMailboxFor(
+  userId: string,
+  input: { domainId?: string | undefined; draftId?: string | undefined; to: string; subject: string; body: string; inReplyTo?: string | undefined },
+) {
+  let q = supabaseAdmin
+    .from("domains")
+    .select("name")
+    .eq("user_id", userId)
+    .eq("status", "verified");
+  if (input.domainId) q = q.eq("id", input.domainId);
+  const { data: domain } = await q
+    .order("verified_at", { ascending: false, nullsFirst: false })
+    .limit(1)
+    .maybeSingle();
+  if (!domain) return { ok: false as const, error: "Verify a domain under Domains first." };
+  const to = input.to.split(/[,;]/).map((s) => parseAddress(s)).filter(Boolean) as string[];
+  if (!to.length) return { ok: false as const, error: "Enter a valid recipient." };
+  const from = `hello@${domain.name}`;
+  const result = await acceptEmail(
+    { userId, keyId: null },
+    { from, to, subject: input.subject, text: input.body },
+  );
+  if (!result.ok) return { ok: false as const, error: result.message };
+  const key = threadKeyFor(input.subject, input.inReplyTo);
+  await db.from("mailbox_messages").insert({
+    user_id: userId,
+    folder: "sent",
+    thread_key: key,
+    message_id: result.id,
+    in_reply_to: input.inReplyTo ?? null,
+    from_address: from,
+    to_addresses: to,
+    subject: input.subject,
+    body_text: input.body,
+    snippet: snippetOf(input.body),
+    is_read: true,
+  });
+  await touchThread(userId, key, input.subject);
+  if (input.draftId) await deleteDraftFor(userId, input.draftId);
+  return { ok: true as const, id: result.id, status: result.status, from };
+}
+
+/** Inbound relay ingest. Owner = verified domain of first recipient.
+ * Duplicate message_id is a no-op. Unknown domain: stored nowhere. */
+export async function ingestInbound(mail: InboundMail) {
+  const recipients = mail.to.map((t) => parseAddress(t)).filter(Boolean) as string[];
+  if (!recipients.length) return { ok: false, status: 400, error: "No valid recipient" };
+  const domainName = recipients[0]!.split("@")[1]!;
+  const { data: domain } = await supabaseAdmin
+    .from("domains")
+    .select("user_id, name")
+    .eq("name", domainName)
+    .eq("status", "verified")
+    .maybeSingle();
+  if (!domain) return { ok: false, status: 404, error: "No verified mailbox domain" };
+  const userId = domain.user_id as string;
+  if (mail.messageId) {
+    const { data: existing } = await db
+      .from("mailbox_messages")
+      .select("id")
+      .eq("user_id", userId)
+      .eq("message_id", mail.messageId)
+      .maybeSingle();
+    if (existing) return { ok: true, status: 200, duplicate: true, id: existing["id"] };
+  }
+  const key = threadKeyFor(mail.subject, mail.inReplyTo);
+  const { data, error } = await db
+    .from("mailbox_messages")
+    .insert({
+      user_id: userId,
+      folder: inboundFolder(mail),
+      thread_key: key,
+      message_id: mail.messageId ?? null,
+      in_reply_to: mail.inReplyTo ?? null,
+      from_address: parseAddress(mail.from) ?? mail.from,
+      to_addresses: recipients,
+      subject: mail.subject,
+      body_text: mail.text,
+      body_html: mail.html ?? null,
+      snippet: snippetOf(mail.text),
+      spam_verdict: mail.spamVerdict ?? null,
+    })
+    .select("id")
+    .single();
+  if (error || !data) return { ok: false, status: 500, error: "Could not store message" };
+  await touchThread(userId, key, mail.subject);
+  return { ok: true, status: 201, duplicate: false, id: data["id"], folder: inboundFolder(mail) };
+}

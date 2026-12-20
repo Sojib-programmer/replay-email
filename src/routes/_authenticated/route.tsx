@@ -4,6 +4,7 @@ import {
   Ban,
   BookOpen,
   CreditCard,
+  Inbox,
   Globe,
   KeyRound,
   LayoutDashboard,
@@ -44,6 +45,7 @@ const NAV_GROUPS = [
     label: "Workspace",
     items: [
       { to: "/overview", label: "Overview", icon: LayoutDashboard },
+      { to: "/mailbox", label: "Mailbox", icon: Inbox },
       { to: "/emails", label: "Email activity", icon: Mail },
     ],
   },
