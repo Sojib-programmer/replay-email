@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Check, Minus } from "lucide-react";
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
+import { Button } from "@/components/ui/button";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 
 const d =
@@ -13,7 +14,7 @@ const FAQS = [
   },
   {
     q: "Which service gives the most control?",
-    a: "Self-hosted Replay: your server, your sending IP, your database and your message log. Hosted APIs run on the provider's infrastructure and shared or managed IPs.",
+    a: "Managed Replay today: your verified domain, message log and signed webhooks. Full server/IP control is the self-host roadmap, not public yet. Hosted APIs run on provider infrastructure.",
   },
   {
     q: "When is a hosted API the better choice?",
@@ -54,18 +55,18 @@ const PROVIDERS = [
     name: "Replay",
     pricing:
       "Self-hosted $0 software; Managed Starter $19/mo (50,000 emails), Growth $49/mo (200,000 emails), overage $0.50/1,000, 30-day free trial (200 emails total maximum per customer, no card, verified domain required, one per workspace/domain)",
-    selfHost: "Yes — app, database and Postal engine on your server",
-    control: "Your IP, reputation, data and logs",
+    selfHost: "Roadmap — public install pack not released yet; managed live today",
+    control: "Managed: your verified domain + log; self-host path: your IP and data",
     bestFor: "Teams that want to own their sending stack",
     strengths: [
-      "Full infrastructure and data control",
-      "Flat cost as volume grows",
+      "Verified-domain sending with full message log",
+      "Flat plan pricing: $19/50k, $49/200k",
       "Message log with replay and recovery",
       "MCP server: your AI agent connects and tests for you",
       "Paid forwarding aliases to your Gmail (managed onboarding)",
     ],
     weaknesses: [
-      "You operate the server and IP reputation (self-hosted)",
+      "Public self-host pack not released yet",
       "Smaller ecosystem than hosted incumbents",
       "Forwarding is managed onboarding, not a toggle",
     ],
@@ -212,10 +213,10 @@ function Page() {
         lead={`${d} No ratings, no sponsored rankings — strengths, weaknesses and where competitors win.`}
       />
 
-      <div className="glass-panel overflow-x-auto rounded-2xl border">
+      <div className="overflow-x-auto rounded-2xl border bg-card shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
         <table className="w-full min-w-[880px] text-left text-sm">
           <thead>
-            <tr className="border-b">
+            <tr className="border-b bg-muted/50">
               <th scope="col" className="p-4 font-semibold">
                 {" "}
               </th>
@@ -261,10 +262,10 @@ function Page() {
         Where the time and money actually go — and where Replay does not help yet. No invented
         savings percentages: judge the workflow difference yourself.
       </p>
-      <div className="glass-panel mt-6 overflow-x-auto rounded-2xl border">
+      <div className="mt-6 overflow-x-auto rounded-2xl border bg-card shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead>
-            <tr className="border-b">
+            <tr className="border-b bg-muted/50">
               <th scope="col" className="p-4 font-semibold">
                 {" "}
               </th>
@@ -293,7 +294,7 @@ function Page() {
       <h2 className="mt-14 text-3xl font-semibold tracking-tight">Strengths and weaknesses</h2>
       <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
         {PROVIDERS.map((p) => (
-          <article key={p.name} className="glass-card rounded-2xl border p-6">
+          <article key={p.name} className="rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)] transition hover:-translate-y-0.5 hover:border-primary/30">
             <h3 className="text-lg font-semibold tracking-tight">{p.name}</h3>
             <p className="mt-1 text-sm font-medium text-primary">Best for: {p.bestFor}</p>
             <ul className="mt-4 grid gap-2 text-sm leading-relaxed text-muted-foreground">
@@ -314,7 +315,7 @@ function Page() {
         ))}
       </div>
 
-      <section className="glass-panel mt-14 rounded-2xl border p-7">
+      <section className="mt-14 rounded-2xl border bg-card p-7 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
         <h2 className="text-2xl font-semibold tracking-tight">The honest verdict</h2>
         <div className="mt-4 grid gap-4 leading-relaxed text-muted-foreground">
           <p>
@@ -352,7 +353,7 @@ function Page() {
       </section>
 
       <h2 className="mt-14 text-3xl font-semibold tracking-tight">Frequently asked questions</h2>
-      <div className="glass-panel mt-6 divide-y rounded-2xl border">
+      <div className="mt-6 divide-y rounded-2xl border bg-card">
         {FAQS.map((f) => (
           <details key={f.q} className="group p-5">
             <summary className="cursor-pointer font-medium tracking-tight">{f.q}</summary>
@@ -361,6 +362,10 @@ function Page() {
         ))}
       </div>
 
+      <div className="mt-10 flex flex-wrap gap-3">
+        <Button asChild size="lg"><Link to="/auth" search={{ mode: "signup" }}>Start free trial</Link></Button>
+        <Button asChild size="lg" variant="outline"><Link to="/pricing">See pricing</Link></Button>
+      </div>
       <CtaBand />
     </PublicPage>
   );

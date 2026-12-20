@@ -280,6 +280,7 @@ function AuthPage() {
   }>({});
   const [busy, setBusy] = useState<Provider | "email" | null>(null);
   const [country, setCountry] = useState<Country | null>(null);
+  const [step, setStep] = useState(1);
   const [waitlist, setWaitlist] = useState<{ country: Country; needsConfirmation: boolean } | null>(
     null,
   );
@@ -320,6 +321,14 @@ function AuthPage() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = "Enter a valid email address.";
     if (password.length < 8) errors.password = "Password must be at least 8 characters.";
     if (mode === "signup" && !country) errors.country = "Select your country.";
+    if (mode === "signup" && step < 3) {
+      const stepErrors: typeof fieldErrors = {};
+      if (step === 1 && errors.email) stepErrors.email = errors.email;
+      if (step === 2 && errors.password) stepErrors.password = errors.password;
+      setFieldErrors(stepErrors);
+      if (!Object.keys(stepErrors).length) setStep(step + 1);
+      return;
+    }
     setFieldErrors(errors);
     if (Object.keys(errors).length) return;
     setBusy("email");
@@ -351,12 +360,12 @@ function AuthPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-(image:--glow-primary) px-4">
-      <div className="w-full max-w-sm rounded-xl border bg-card p-8">
+    <main className="gradient-wash flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md rounded-3xl border bg-card p-7 shadow-[0_24px_60px_-32px_rgba(16,27,56,0.5)] sm:p-9">
         <Link to="/" aria-label="Replay home">
           <Logo />
         </Link>
-        <h1 className="mt-6 text-2xl font-semibold">
+        <h1 className="mt-7 text-[1.7rem] leading-tight font-semibold tracking-[-0.03em]">
           {mode === "signup" ? "Create your Replay account" : "Sign in to Replay"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
@@ -383,6 +392,7 @@ function AuthPage() {
               tabIndex={mode === m ? 0 : -1}
               onClick={() => {
                 setMode(m);
+                setStep(1);
                 setFieldErrors({});
                 setFormError("");
                 void navigate({
@@ -404,7 +414,21 @@ function AuthPage() {
             </button>
           ))}
         </div>
-        <form onSubmit={(e) => void submitEmail(e)} className="mt-5 grid gap-3" noValidate>
+        {mode === "signup" ? (
+          <div className="mt-6" aria-label={`Step ${step} of 3`}>
+            <div className="flex items-center justify-between text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              <span>{["Your email", "Set password", "Country & confirm"][step - 1]}</span>
+              <span>Step {step} of 3</span>
+            </div>
+            <div className="mt-2 flex gap-1.5" aria-hidden="true">
+              {[1, 2, 3].map((n) => (
+                <span key={n} className={n <= step ? "h-1.5 flex-1 rounded-full bg-primary" : "h-1.5 flex-1 rounded-full bg-muted"} />
+              ))}
+            </div>
+          </div>
+        ) : null}
+        <form onSubmit={(e) => void submitEmail(e)} className="mt-5 grid gap-4" noValidate>
+          {mode === "signin" || step === 1 ? (
           <div className="grid gap-1.5">
             <Label htmlFor="auth-email">Email</Label>
             <Input
@@ -423,6 +447,8 @@ function AuthPage() {
               </p>
             ) : null}
           </div>
+          ) : null}
+          {mode === "signin" || step === 2 ? (
           <div className="grid gap-1.5">
             <Label htmlFor="auth-password">Password</Label>
             <Input
@@ -441,22 +467,31 @@ function AuthPage() {
               </p>
             ) : null}
           </div>
-          {mode === "signup" ? (
+          ) : null}
+          {mode === "signup" && step === 3 ? (
+            <div className="grid gap-4">
+              <div className="rounded-xl border bg-muted/60 px-4 py-3 text-sm leading-relaxed">
+                <p><span className="text-muted-foreground">Email</span><br /><strong>{email}</strong></p>
+                <p className="mt-2 text-muted-foreground">Free trial: 200 emails total, no card. Verified domain required.</p>
+              </div>
             <CountrySelect value={country} onChange={setCountry} error={fieldErrors.country} />
+            </div>
           ) : null}
           {formError ? (
             <p id="auth-error" role="alert" className="text-sm text-destructive">
               {formError}
             </p>
           ) : null}
-          <Button
-            type="submit"
-            disabled={busy !== null}
-            loading={busy === "email"}
-            className="h-11 w-full"
-          >
-            {busy === "email" ? "Please wait…" : mode === "signup" ? "Create account" : "Sign in"}
-          </Button>
+          <div className="flex gap-3">
+            {mode === "signup" && step > 1 ? (
+              <Button type="button" variant="outline" className="h-12 px-5" onClick={() => setStep(step - 1)}>
+                Back
+              </Button>
+            ) : null}
+            <Button type="submit" size="lg" disabled={busy !== null} loading={busy === "email"} className="h-12 flex-1">
+              {busy === "email" ? "Please wait…" : mode === "signin" ? "Sign in" : step < 3 ? "Continue" : "Create account"}
+            </Button>
+          </div>
           {mode === "signin" ? (
             <button
               type="button"
@@ -479,7 +514,8 @@ function AuthPage() {
             </button>
           ) : null}
         </form>
-        <p className="mt-5 text-center text-xs text-muted-foreground">or continue with</p>
+        {mode === "signin" || step === 1 ? (<>
+        <p className="mt-6 text-center text-xs font-medium tracking-wide text-muted-foreground uppercase">or continue with</p>
         <div className="mt-3 grid gap-3">
           <Button
             type="button"
@@ -502,6 +538,10 @@ function AuthPage() {
             Continue with Microsoft
           </Button>
         </div>
+        </>) : null}
+        <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
+          By continuing you agree to Replay's <Link to="/terms" className="underline underline-offset-2">Terms</Link> and <Link to="/privacy" className="underline underline-offset-2">Privacy</Link>.
+        </p>
       </div>
       {waitlist ? (
         <WaitlistPopup

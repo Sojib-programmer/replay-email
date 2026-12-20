@@ -1,6 +1,5 @@
 export const SITE = "https://replay.email";
 export const BRAND = "Replay";
-export const GITHUB_URL = "https://github.com/Sojib-programmer/replay-email";
 export const PARENT_URL = "https://marketsyncglobal.com";
 
 /** Per-page SEO head: title, description, canonical, Open Graph, Twitter. */
@@ -62,7 +61,7 @@ export const ORGANIZATION = {
       sameAs: ["https://sojibahmmed.com", "https://github.com/Sojib-programmer"],
     },
   },
-  sameAs: [PARENT_URL, GITHUB_URL],
+  sameAs: [PARENT_URL],
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",

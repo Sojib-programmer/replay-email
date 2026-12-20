@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { PageHero, PublicPage } from "@/components/public-layout";
 import { Button } from "@/components/ui/button";
-import { seo, GITHUB_URL } from "@/lib/seo";
+import { seo } from "@/lib/seo";
 
 const d = "Get started with Replay, the self-hosted transactional email API you own.";
 export const Route = createFileRoute("/early-access")({
@@ -28,14 +28,13 @@ function Page() {
         <section className="rounded-xl border bg-card p-6">
           <h2 className="font-semibold">Self-host Replay</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Run the open-source stack on your own infrastructure. Explore the project and
-            self-hosting guides on GitHub.
+            Managed Replay is live today. The public self-host install pack is on the roadmap —
+            read the self-hosting guide, or request access and we will confirm in writing.
           </p>
-          <Button asChild variant="outline" className="mt-4">
-            <a href={GITHUB_URL} target="_blank" rel="noreferrer">
-              GitHub
-            </a>
-          </Button>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <Button asChild variant="outline"><Link to="/self-hosting">Self-hosting guide</Link></Button>
+            <Button asChild variant="ghost"><Link to="/contact">Request access</Link></Button>
+          </div>
         </section>
         <p className="text-sm text-muted-foreground">
           Managed Starter $19/month (50,000 emails) · Managed Growth $49/month (200,000 emails) ·

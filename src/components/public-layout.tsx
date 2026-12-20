@@ -2,59 +2,29 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowUpRight,
   BookOpen,
-  Boxes,
   Check,
-  CircleHelp,
-  Code2,
-  Download,
-  Cookie,
-  FileText,
-  Gauge,
-  Github,
-  Handshake,
-  History,
-  Inbox,
   LayoutDashboard,
-  LifeBuoy,
-  Lock,
   LogIn,
-  Map,
   Menu,
   Newspaper,
   Package,
-  ReceiptText,
-  Route,
-  Scale,
-  ScrollText,
-  Server,
-  ShieldCheck,
-  Sparkles,
   Tags,
-  Terminal,
   UserPlus,
-  Workflow,
   X,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { Logo } from "@/components/logo";
 import { IconChip } from "@/components/icon-chip";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { GITHUB_URL } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 export const NAV = [
   { to: "/product", label: "Product", icon: <Package /> },
-  { to: "/features", label: "Features", icon: <Sparkles /> },
-  { to: "/download", label: "Download", icon: <Download /> },
-  { to: "/how-it-works", label: "How it works", icon: <Workflow /> },
-  { to: "/self-hosting", label: "Self-hosting", icon: <Server /> },
-  { to: "/compare", label: "Compare", icon: <Scale /> },
-  { to: "/partnership", label: "Partnership", icon: <Handshake /> },
-  { to: "/docs", label: "Documentation", icon: <BookOpen /> },
+  { to: "/docs", label: "Docs", icon: <BookOpen /> },
   { to: "/pricing", label: "Pricing", icon: <Tags /> },
+  { to: "/blog", label: "Blog", icon: <Newspaper /> },
 ] as const;
 
 const mobileLinkClass =
@@ -80,29 +50,20 @@ export function SiteHeader() {
   }, [open]);
   return (
     <header className="glass-header sticky top-0 z-40">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-5 py-3.5">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-6 px-5 py-3">
         <Link to="/" aria-label="Replay home" className="shrink-0">
           <Logo />
         </Link>
-        <nav aria-label="Public" className="hidden items-center gap-0.5 xl:flex">
+        <nav aria-label="Public" className="hidden items-center gap-1 lg:flex">
           {NAV.map((n) => (
             <Link
               key={n.to}
               to={n.to}
-              className="inline-flex min-h-11 items-center rounded-md px-2 py-1.5 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[status=active]:font-medium data-[status=active]:text-foreground"
+              className="inline-flex min-h-11 items-center rounded-full px-3.5 py-1.5 text-[15px] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-foreground data-[status=active]:font-medium data-[status=active]:text-foreground"
             >
               {n.label}
             </Link>
           ))}
-          <a
-            href={GITHUB_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="flex min-h-11 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            title="Replay on GitHub"
-          >
-            <Github className="size-4" /> GitHub
-          </a>
         </nav>
         <div className="flex items-center gap-2">
           {signedIn ? (
@@ -126,7 +87,7 @@ export function SiteHeader() {
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             aria-controls="mobile-nav"
-            className="grid size-11 place-items-center rounded-md hover:bg-accent xl:hidden"
+            className="grid size-11 place-items-center rounded-md hover:bg-accent lg:hidden"
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
@@ -137,7 +98,7 @@ export function SiteHeader() {
         <nav
           id="mobile-nav"
           aria-label="Public mobile"
-          className="glass-panel grid gap-1 border-t px-4 py-3 xl:hidden"
+          className="glass-panel grid gap-1 border-t px-4 py-3 lg:hidden"
         >
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} onClick={() => setOpen(false)} className={mobileLinkClass}>
@@ -148,13 +109,6 @@ export function SiteHeader() {
               <ArrowUpRight className="ml-auto size-4 text-muted-foreground opacity-0 transition group-hover:opacity-100" />
             </Link>
           ))}
-          <a href={GITHUB_URL} target="_blank" rel="noreferrer" className={mobileLinkClass}>
-            <IconChip className="size-9 rounded-xl shadow-md shadow-primary/20 transition group-hover:scale-105 [&_svg]:size-4.5">
-              <Github />
-            </IconChip>
-            GitHub
-            <ArrowUpRight className="ml-auto size-4 text-muted-foreground opacity-0 transition group-hover:opacity-100" />
-          </a>
           <Link
             to={signedIn ? "/overview" : "/auth"}
             onClick={() => setOpen(false)}
@@ -187,193 +141,51 @@ export function SiteHeader() {
 }
 
 const FOOTER: { title: string; links: { label: string; to?: string; href?: string }[] }[] = [
-  {
-    title: "Product",
-    links: [
-      { label: "Product", to: "/product" },
-      { label: "Features", to: "/features" },
-      { label: "Use cases", to: "/use-cases" },
-      { label: "How it works", to: "/how-it-works" },
-      { label: "Self-hosting", to: "/self-hosting" },
-      { label: "Compare", to: "/compare" },
-      { label: "Kyify case study", to: "/case-studies/kyify" },
-      { label: "Partnership", to: "/partnership" },
-      { label: "Download", to: "/download" },
-      { label: "Pricing", to: "/pricing" },
-      { label: "Roadmap", to: "/roadmap" },
-    ],
-  },
-  {
-    title: "Developers",
-    links: [
-      { label: "Documentation", to: "/docs" },
-      { label: "Developers", to: "/developers" },
-      { label: "API reference", to: "/docs" },
-      { label: "Changelog", to: "/changelog" },
-      { label: "GitHub", href: GITHUB_URL },
-    ],
-  },
-  {
-    title: "Resources",
-    links: [
-      { label: "FAQ", to: "/faq" },
-      { label: "Blog", to: "/blog" },
-      { label: "Deliverability guide", to: "/guides/email-deliverability" },
-      { label: "Transactional API guide", to: "/guides/transactional-email-api" },
-      { label: "Self-hosted guide", to: "/guides/self-hosted-email" },
-      { label: "SPF/DKIM/DMARC guide", to: "/guides/email-authentication" },
-      { label: "About", to: "/about" },
-      { label: "Contact", to: "/contact" },
-      { label: "Get started", to: "/early-access" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { label: "Press", to: "/press" },
-      { label: "Security", to: "/security" },
-      { label: "Privacy", to: "/privacy" },
-      { label: "Terms", to: "/terms" },
-      { label: "Acceptable use", to: "/acceptable-use" },
-      { label: "Refund policy", to: "/refund-policy" },
-      { label: "Cookie policy", to: "/cookie-policy" },
-      { label: "DPA", to: "/dpa" },
-      { label: "Subprocessors", to: "/subprocessors" },
-      { label: "Data retention", to: "/data-retention" },
-    ],
-  },
+  { title: "Product", links: [
+    { label: "Product", to: "/product" }, { label: "Pricing", to: "/pricing" },
+    { label: "Docs", to: "/docs" }, { label: "Blog", to: "/blog" },
+  ]},
+  { title: "Company", links: [
+    { label: "About", to: "/about" }, { label: "Contact", to: "/contact" },
+    { label: "Press", to: "/press" }, { label: "Partnership", to: "/partnership" },
+  ]},
+  { title: "Legal", links: [
+    { label: "Privacy", to: "/privacy" }, { label: "Terms", to: "/terms" },
+    { label: "Security", to: "/security" }, { label: "DPA", to: "/dpa" },
+  ]},
 ];
-
-const FOOTER_COL_ICONS: Record<string, ReactNode> = {
-  Product: <Package />,
-  Developers: <Code2 />,
-  Resources: <Boxes />,
-  Company: <Scale />,
-};
-
-const FOOTER_LINK_ICONS: Record<string, ReactNode> = {
-  Product: <Package />,
-  Features: <Sparkles />,
-  "Use cases": <Boxes />,
-  "How it works": <Workflow />,
-  "Self-hosting": <Server />,
-  Compare: <Scale />,
-  Partnership: <Handshake />,
-  Download: <Download />,
-  Pricing: <Tags />,
-  Roadmap: <Map />,
-  Documentation: <BookOpen />,
-  Developers: <Terminal />,
-  "API reference": <Code2 />,
-  Changelog: <History />,
-  GitHub: <Github />,
-  FAQ: <CircleHelp />,
-  Blog: <Newspaper />,
-  "Deliverability guide": <Inbox />,
-  "Transactional API guide": <Route />,
-  "Self-hosted guide": <Server />,
-  "SPF/DKIM/DMARC guide": <ShieldCheck />,
-  About: <Boxes />,
-  Contact: <LifeBuoy />,
-  "Get started": <Gauge />,
-  Press: <Newspaper />,
-  Security: <ShieldCheck />,
-  Privacy: <Lock />,
-  Terms: <ScrollText />,
-  "Acceptable use": <FileText />,
-  "Refund policy": <ReceiptText />,
-  "Cookie policy": <Cookie />,
-};
 
 export function SiteFooter() {
   return (
-    <footer className="glass-panel relative overflow-hidden border-t">
-      <div
-        aria-hidden="true"
-        className="bg-gradient-accent absolute inset-x-0 top-0 h-1 opacity-80"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-32 left-1/3 size-72 rounded-full bg-primary/10 blur-3xl"
-      />
-      <div className="relative mx-auto grid w-full max-w-6xl gap-12 px-5 py-16 sm:grid-cols-2 lg:grid-cols-[1.5fr_repeat(4,1fr)]">
+    <footer className="relative border-t bg-card/60">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_repeat(3,1fr)]">
         <div>
-          <Logo className="text-2xl font-extrabold tracking-tight [&_img]:size-10" />
-          <p className="text-gradient mt-4 max-w-xs text-lg leading-snug font-extrabold tracking-tight">
-            Your email. Your infrastructure. Your control.
+          <Logo />
+          <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
+            Transactional email and mailbox infrastructure you control — managed today, self-host path yours.
           </p>
-          <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground">
-            The self-hosted transactional email API for developers who refuse to rent their sending
-            stack.
-          </p>
-          <p className="mt-5 text-sm font-semibold tracking-tight">
-            A{" "}
-            <a
-              href="https://marketsyncglobal.com"
-              target="_blank"
-              rel="noreferrer"
-              className="text-gradient font-extrabold underline-offset-4 hover:underline"
-            >
-              MarketSync Global
-            </a>{" "}
-            product
+          <p className="mt-4 text-sm text-muted-foreground">
+            A <a href="https://marketsyncglobal.com" target="_blank" rel="noreferrer" className="font-semibold text-foreground underline-offset-4 hover:underline">MarketSync Global</a> product
           </p>
         </div>
         {FOOTER.map((col) => (
           <nav key={col.title} aria-label={col.title}>
-            <h2 className="flex items-center gap-2.5 text-base font-extrabold tracking-[0.14em] uppercase">
-              <IconChip className="size-8 rounded-lg shadow-md shadow-primary/25 [&_svg]:size-4">
-                {FOOTER_COL_ICONS[col.title]}
-              </IconChip>
-              <span className="text-gradient">{col.title}</span>
-            </h2>
-            <ul className="mt-5 grid gap-1 text-sm font-medium text-muted-foreground">
-              {col.links.map((l) => {
-                const inner = (
-                  <>
-                    <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-md bg-accent/70 text-primary transition group-hover:bg-primary group-hover:text-white [&_svg]:size-3.5">
-                      {FOOTER_LINK_ICONS[l.label] ?? <ArrowUpRight />}
-                    </span>
-                    <span className="transition group-hover:translate-x-0.5">{l.label}</span>
-                  </>
-                );
-                const cls =
-                  "group flex min-h-11 items-center gap-2.5 rounded-lg px-1.5 py-1.5 transition hover:bg-accent/70 hover:text-foreground";
-                return (
-                  <li key={l.label}>
-                    {l.href ? (
-                      <a href={l.href} target="_blank" rel="noreferrer" className={cls}>
-                        {inner}
-                      </a>
-                    ) : (
-                      <Link to={l.to!} className={cls}>
-                        {inner}
-                      </Link>
-                    )}
-                  </li>
-                );
-              })}
+            <h2 className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">{col.title}</h2>
+            <ul className="mt-4 grid gap-1 text-[15px]">
+              {col.links.map((l) => (
+                <li key={l.label}>
+                  <Link to={l.to!} className="inline-flex min-h-9 items-center text-muted-foreground transition hover:text-foreground">{l.label}</Link>
+                </li>
+              ))}
             </ul>
           </nav>
         ))}
       </div>
-      <div className="relative border-t">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-5">
-          <p className="text-sm font-extrabold tracking-tight">
-            Replay{" "}
-            <span className="font-semibold text-muted-foreground">
-              — Your email. Your infrastructure. Your control.
-            </span>
-          </p>
-          <p className="font-mono text-[11px] font-semibold tracking-[0.18em] text-muted-foreground uppercase">
-            Launched 10 December 2026 · Self-hosted · API-first · No lock-in
-          </p>
+      <div className="border-t">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-5 text-sm text-muted-foreground">
+          <p><span className="font-semibold text-foreground">Replay</span> — Your email. Your infrastructure. Your control.</p>
+          <p className="text-xs tracking-wide">Launched 10 December 2026</p>
         </div>
-      </div>
-      <div aria-hidden="true" className="pointer-events-none relative overflow-hidden select-none">
-        <p className="text-primary -mb-[0.18em] text-center text-[clamp(4.5rem,19vw,17rem)] leading-[0.78] font-extrabold tracking-[-0.04em] whitespace-nowrap opacity-[0.06]">
-          REPLAY
-        </p>
       </div>
     </footer>
   );
@@ -410,10 +222,10 @@ export function PageHero({
   lead: string;
 }) {
   return (
-    <section className="py-14">
-      <p className="font-mono text-xs tracking-widest text-primary uppercase">{eyebrow}</p>
-      <h1 className="mt-3 text-4xl font-semibold text-balance sm:text-5xl">{title}</h1>
-      <p className="mt-4 max-w-2xl text-lg text-muted-foreground">{lead}</p>
+    <section className="py-14 sm:py-20">
+      <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">{eyebrow}</p>
+      <h1 className="mt-3 text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-[3.25rem] sm:leading-[1.05]">{title}</h1>
+      <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{lead}</p>
     </section>
   );
 }
@@ -426,13 +238,13 @@ export function FeatureGrid({
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((f) => (
-        <article key={f.title} className="feature-card glass-card rounded-2xl border p-6">
+        <article key={f.title} className="feature-card rounded-2xl border bg-card p-6 shadow-[0_1px_2px_rgba(16,27,56,0.05),0_16px_36px_-28px_rgba(16,27,56,0.45)]">
           <div className="flex items-start justify-between gap-3">
-            <IconChip className="icon-tile size-14 rounded-2xl [&_svg]:size-7 [&_svg]:stroke-[1.75]">
+            <IconChip className="icon-tile size-11 rounded-xl [&_svg]:size-5 [&_svg]:stroke-[1.8]">
               {f.icon}
             </IconChip>
           </div>
-          <h3 className="mt-5 text-[17px] font-semibold tracking-tight text-foreground">
+          <h3 className="mt-5 text-base font-semibold tracking-tight text-foreground">
             {f.title}
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
@@ -443,11 +255,9 @@ export function FeatureGrid({
 }
 
 const FINAL_CTA_POINTS = [
-  "Own your domain and data; managed SES today, self-host path yours",
-  "API keys + verified domains, enforced before anything sends",
-  "Signed webhooks + full message logs for every state change",
-  "Managed delivery via Amazon SES; self-hosted Postal path under your control",
-  "No lock-in — your data and infrastructure stay yours",
+  "Verified domain before anything sends",
+  "Signed webhooks + full message log",
+  "Managed SES today, self-host path yours",
 ] as const;
 
 export function FinalCta() {
@@ -531,6 +341,29 @@ export function CtaBand() {
           <Link to="/docs">Explore documentation</Link>
         </Button>
       </div>
+    </section>
+  );
+}
+
+export function AgentFlow() {
+  const steps = [
+    ["1 · Sign in", "Google, Microsoft or email. OAuth is sign-in only — sending uses your API key."],
+    ["2 · Verify domain", "Prove your domain in the dashboard. Nothing sends before this."],
+    ["3 · Connect agent", "MCP live at /api/public/mcp: send_email, list_emails, get_email. SDK/CLI in repo, not npm yet."],
+    ["4 · One test", "Agent sends one test to you, then shows the log status before real users."],
+  ] as const;
+  return (
+    <section aria-label="Connect your AI agent" className="py-12">
+      <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">AI-era connect</p>
+      <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Your agent connects in four plain steps</h2>
+      <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map(([label, body]) => (
+          <li key={label} className="rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
+            <p className="text-sm font-semibold text-primary">{label}</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

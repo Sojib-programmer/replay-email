@@ -14,7 +14,7 @@ import {
 
 import { ArchitectureFlow } from "@/components/architecture-flow";
 import { DashboardMock, Showcase } from "@/components/showcase";
-import { FeatureGrid, FinalCta, PublicPage } from "@/components/public-layout";
+import { AgentFlow, FeatureGrid, FinalCta, PublicPage } from "@/components/public-layout";
 import { UseCaseCards } from "@/components/use-cases";
 import { VisionMission } from "@/components/vision-mission";
 import { Button } from "@/components/ui/button";
@@ -23,7 +23,7 @@ import { ORGANIZATION, seo, SITE } from "@/lib/seo";
 import { FAQS, PLANS } from "@/lib/site-content";
 
 const description =
-  "Self-hosted transactional email infrastructure for developers who want control over their sending stack. Your email. Your infrastructure. Your control.";
+  "Send welcome, receipt and sign-in emails from your own domain — by API, mailbox, or your AI agent. Managed today, self-host path yours.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -145,33 +145,48 @@ function Index() {
     <PublicPage wide>
       <section className="grid items-center gap-12 py-16 [&>*]:min-w-0 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
         <div>
-          <p className="font-mono text-xs tracking-widest text-primary uppercase">
-            Replay · Your email. Your infrastructure. Your control.
+          <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-semibold tracking-wide text-muted-foreground">
+            <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
+            Replay — email API + mailbox
           </p>
-          <h1 className="mt-4 text-5xl leading-[1.02] font-semibold text-balance sm:text-6xl">
+          <h1 className="mt-5 text-5xl leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-6xl">
             The email API <span className="text-gradient">you own.</span>
           </h1>
-          <p className="mt-5 max-w-md text-lg text-muted-foreground">{description}</p>
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">{description}</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg">
-              <Link to="/docs">
-                Explore documentation <ArrowRight />
+              <Link to="/auth" search={{ mode: "signup" }}>
+                Create free account <ArrowRight />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <a href="#architecture">View architecture</a>
+              <Link to="/docs">Read docs</Link>
             </Button>
           </div>
           <p className="mt-4 text-sm text-muted-foreground">
-            HTTP API, API keys, verified domains, signed webhooks and a full email log.
+            Free trial 200 emails, no card · Starter $19/mo for 50,000 · Growth $49/mo for 200,000
           </p>
         </div>
         <DashboardMock />
       </section>
 
+      <section aria-label="Before and after" className="grid gap-5 pb-4 md:grid-cols-3">
+        {[
+          ["Before", "Rented black box", "Shared IPs, provider logs, per-message bills, no mailbox for your team."],
+          ["With Replay", "Your domain, your log", "Verified domain, mailbox + API, signed webhooks, every message stored."],
+          ["Next click", "Create free account", "Verify your domain, send one test, see it delivered in your log."],
+        ].map(([label, title, body]) => (
+          <article key={label} className="rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
+            <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">{label}</p>
+            <h2 className="mt-2 text-xl font-semibold tracking-tight">{title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
+          </article>
+        ))}
+      </section>
       <Showcase snippet={snippet} />
       <section aria-label="Capabilities" className="reveal py-14 sm:py-20">
-        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
+        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Capabilities</p>
+        <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
           Built for developers who run their own stack
         </h2>
         <p className="mt-3 max-w-2xl leading-[1.7] text-muted-foreground">
@@ -184,7 +199,8 @@ function Index() {
       </section>
 
       <section aria-label="Use cases" className="reveal border-t border-border/60 py-14 sm:py-20">
-        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
+        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Use cases</p>
+        <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
           Email your product already needs to send
         </h2>
         <p className="mt-3 max-w-2xl leading-[1.7] text-muted-foreground">
@@ -202,7 +218,8 @@ function Index() {
       </section>
 
       <section id="architecture" className="scroll-mt-24 border-t border-border/60 py-14 sm:py-20">
-        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
+        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Architecture</p>
+        <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
           Technical architecture
         </h2>
         <p className="mt-3 max-w-2xl leading-[1.7] text-muted-foreground">
@@ -222,7 +239,8 @@ function Index() {
       </section>
 
       <section aria-label="Comparison" className="border-t border-border/60 py-14 sm:py-16">
-        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
+        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Compare</p>
+        <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
           Hosted API vs Replay
         </h2>
         <div className="glass-panel mt-8 overflow-x-auto rounded-2xl border">
@@ -267,7 +285,8 @@ function Index() {
         </div>
       </section>
       <section className="py-14 sm:py-16">
-        <h2 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
+        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Pricing</p>
+        <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
           Pricing
         </h2>
         <p className="mt-3 leading-[1.7] text-muted-foreground">
@@ -280,8 +299,8 @@ function Index() {
               key={p.name}
               className={
                 i === 1
-                  ? "gradient-border glass-card rounded-xl p-5"
-                  : "glass-card rounded-xl border p-5"
+                  ? "gradient-border rounded-2xl bg-card p-6 shadow-[0_20px_44px_-28px_rgba(99,91,255,0.55)]"
+                  : "rounded-2xl border bg-card p-6 shadow-[0_1px_2px_rgba(16,27,56,0.05),0_16px_36px_-28px_rgba(16,27,56,0.4)] transition hover:-translate-y-0.5 hover:border-primary/30"
               }
             >
               <h3 className="font-semibold">{p.name}</h3>
@@ -289,8 +308,13 @@ function Index() {
                 {p.price}{" "}
                 <span className="text-sm font-normal text-muted-foreground">{p.period}</span>
               </p>
-              <Button asChild variant="outline" className="mt-4 w-full">
-                <Link to="/early-access">{p.cta}</Link>
+              <ul className="mt-4 grid gap-2 text-sm leading-relaxed text-muted-foreground">
+                {p.points.slice(0, 3).map((point) => (
+                  <li key={point} className="flex gap-2"><span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />{point}</li>
+                ))}
+              </ul>
+              <Button asChild variant={i === 1 ? "default" : "outline"} className="mt-5 w-full">
+                <Link to="/auth" search={{ mode: "signup", ...("plan" in p ? { plan: p.plan } : {}) }}>{p.cta}</Link>
               </Button>
             </article>
           ))}
@@ -327,6 +351,7 @@ function Index() {
           </Link>
         </p>
       </section>
+      <AgentFlow />
       <FinalCta />
     </PublicPage>
   );

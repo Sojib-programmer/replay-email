@@ -13,7 +13,7 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
         lead={study.description}
       />
       <section aria-label="Disclosure" className="pb-10">
-        <div className="glass-card flex gap-4 rounded-3xl border p-6">
+        <div className="flex gap-4 rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
           <ShieldCheck aria-hidden="true" className="mt-1 size-6 shrink-0 text-primary" />
           <p className="leading-relaxed text-muted-foreground">
             <strong className="text-foreground">Disclosure.</strong> Replay and {study.name} are
@@ -24,15 +24,22 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
           </p>
         </div>
       </section>
+      <ol aria-label="Case study structure" className="grid gap-3 pb-12 sm:grid-cols-4">
+        {["1 · Problem", "2 · Solution", "3 · Live proof", "4 · Result & limits"].map((label) => (
+          <li key={label} className="rounded-xl border bg-card px-4 py-3 text-sm font-semibold shadow-[0_12px_28px_-24px_rgba(16,27,56,0.5)]">{label}</li>
+        ))}
+      </ol>
       <section aria-label="Use case and pain" className="pb-14">
+        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">1 · Problem</p>
         <h2 className="text-3xl font-semibold tracking-tight">{study.useCase}</h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">{study.pain}</p>
       </section>
       <section aria-label="Solution" className="pb-14">
-        <h2 className="text-3xl font-semibold tracking-tight">The solution</h2>
+        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">2 · Solution</p>
+        <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">The solution</h2>
         <ol className="mt-6 grid gap-5 sm:grid-cols-2">
           {study.solution.map((step, i) => (
-            <li key={step} className="feature-card glass-card rounded-3xl border p-7">
+            <li key={step} className="feature-card rounded-2xl border bg-card p-6">
               <p className="font-mono text-xs font-bold tracking-[0.22em] text-primary uppercase">
                 Step {i + 1}
               </p>
@@ -42,8 +49,9 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
         </ol>
       </section>
       <section aria-label="Proof and limits" className="grid gap-5 pb-14 md:grid-cols-2">
-        <article className="glass-card rounded-3xl border p-7">
-          <h2 className="text-2xl font-semibold tracking-tight">Proof so far</h2>
+        <article className="rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
+          <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">3 · Live proof</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight">Proof so far</h2>
           <ul className="mt-4 grid gap-3 leading-relaxed text-muted-foreground">
             {study.proof.map((item) => (
               <li key={item} className="flex gap-2">
@@ -53,8 +61,9 @@ export function CaseStudyPage({ study }: { study: CaseStudy }) {
             ))}
           </ul>
         </article>
-        <article className="glass-card rounded-3xl border p-7">
-          <h2 className="text-2xl font-semibold tracking-tight">Not proven yet</h2>
+        <article className="rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
+          <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">4 · Result & limits</p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-tight">Not proven yet</h2>
           <ul className="mt-4 grid gap-3 leading-relaxed text-muted-foreground">
             {study.notProven.map((item) => (
               <li key={item} className="flex gap-2">

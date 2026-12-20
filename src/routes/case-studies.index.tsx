@@ -27,7 +27,7 @@ function Page() {
     <PublicPage wide>
       <PageHero eyebrow="Case studies" title="Real products, honest status" lead={d} />
       <section aria-label="Disclosure" className="pb-10">
-        <div className="glass-card flex gap-4 rounded-3xl border p-6">
+        <div className="flex gap-4 rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
           <ShieldCheck aria-hidden="true" className="mt-1 size-6 shrink-0 text-primary" />
           <p className="leading-relaxed text-muted-foreground">
             <strong className="text-foreground">Disclosure.</strong> Every case below is a
@@ -38,8 +38,8 @@ function Page() {
       </section>
       <section aria-label="All case studies" className="grid gap-5 pb-14 md:grid-cols-2">
         {CASE_STUDIES.map((study) => (
-          <article key={study.slug} className="feature-card glass-card rounded-3xl border p-7">
-            <p className="font-mono text-xs font-bold tracking-[0.22em] text-primary uppercase">
+          <article key={study.slug} className="feature-card rounded-2xl border bg-card p-6 transition hover:-translate-y-0.5">
+            <p className="inline-flex rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-primary">
               {study.statusLabel}
             </p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight">{study.name}</h2>
