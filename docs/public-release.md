@@ -1,7 +1,8 @@
 # Replay public GitHub release — readiness and owner decisions
 
-Status 21 Dec 2026: repository is **private**. Nothing flips public until
-the scan below stays clean **and** the owner picks a license.
+Status 21 Dec 2026: owner picked **AGPL-3.0** and approved going public.
+LICENSE added, site copy updated (AGPL repo public; Docker pack roadmap).
+Visibility flip + topics/description/social preview via GitHub settings.
 
 ## Secret / history scan (21 Dec 2026)
 

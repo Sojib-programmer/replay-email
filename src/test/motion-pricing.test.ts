@@ -9,7 +9,7 @@ describe("premium motion + pricing trim",()=>{
    // $0 is the managed free trial; self-hosting must read roadmap, never ready today.
    expect(PLANS[0].name).toBe("Free trial");
    expect(JSON.stringify(PLANS)).not.toMatch(/Community Self-hosted|\$0 self-hosted/);
-   expect(JSON.stringify(PLANS)).toContain("Self-hosting: roadmap, not public yet");
+   expect(JSON.stringify(PLANS)).toContain("Open source AGPL repo public; Docker self-host pack roadmap");
  });
  it("reveal is reduced-motion safe and SSR-visible",()=>{
    const css=read("../styles.css"); const comp=read("../components/reveal.tsx");

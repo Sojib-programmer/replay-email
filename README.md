@@ -87,7 +87,9 @@ Never commit real values; `.env` is git-ignored.
 
 ## License
 
-No license has been granted yet. All rights reserved by MarketSync Global
-until a license file is added by the owner. See
-[docs/public-release.md](docs/public-release.md) for the license decision
+Replay is open source under the [GNU Affero General Public License
+v3.0](LICENSE) (AGPL-3.0-only). Copyright (C) 2026 MarketSync Global.
+The Replay name and logo are trademarks of MarketSync Global; the license
+covers the code, not the brand. The Docker self-host install pack is still
+on the roadmap — see [docs/public-release.md](docs/public-release.md).
 in progress.

@@ -13,7 +13,7 @@ const CARDS = [
     icon: Rocket,
     eyebrow: "Mission",
     title: "Managed today, open self-hosting on the roadmap — no lock-in",
-    body: "Managed Replay is live today; the vision is an open self-hosted release on the roadmap (not public yet) with control, transparency and no lock-in: HTTP API, verified domains, signed webhooks and a full message log.",
+    body: "Managed Replay is live today; the vision is an open self-hosted release on the roadmap (Docker pack not released yet) with control, transparency and no lock-in: HTTP API, verified domains, signed webhooks and a full message log.",
   },
 ] as const;
 

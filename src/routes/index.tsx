@@ -26,7 +26,7 @@ import { ORGANIZATION, seo, SITE } from "@/lib/seo";
 import { FAQS, PLANS } from "@/lib/site-content";
 
 const description =
-  "Send welcome, receipt and sign-in emails from your own domain — by API, mailbox, or your AI agent. Managed today; self-hosting on the roadmap, not public yet.";
+  "Send welcome, receipt and sign-in emails from your own domain — by API, mailbox, or your AI agent. Managed today; open-source AGPL repo public; Docker self-host pack on the roadmap.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -235,7 +235,7 @@ function Index() {
           <ArchitectureFlow />
         </div>
         <p className="mt-4 text-sm text-muted-foreground">
-          Managed Replay delivers via Amazon SES from your verified domain; self-hosting (roadmap, not public yet) would keep server and IP yours.{" "}
+          Managed Replay delivers via Amazon SES from your verified domain; self-hosting (AGPL source public; Docker pack roadmap) would keep server and IP yours.{" "}
           <Link to="/self-hosting" className="text-primary underline-offset-4 hover:underline">
             Self-hosting roadmap
           </Link>
@@ -295,7 +295,7 @@ function Index() {
         </h2>
         <p className="mt-3 leading-[1.7] text-muted-foreground">
           Start with a $0 managed free trial. Managed plans start at $9/month. Self-hosting is
-          on the roadmap and not public yet.
+          on the roadmap; AGPL source repo is public.
         </p>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {PLANS.map((p, i) => (

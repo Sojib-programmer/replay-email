@@ -1,15 +1,15 @@
 export const FAQS = [
   {
     q: "Is Replay available today?",
-    a: "Replay gives you the HTTP API, API keys, verified domains, signed webhooks and a full email log — managed by Replay today (self-hosting is on the roadmap, not public yet).",
+    a: "Replay gives you the HTTP API, API keys, verified domains, signed webhooks and a full email log — managed by Replay today (the AGPL source repo is public; the Docker self-host pack is on the roadmap).",
   },
   {
     q: "Is it open source?",
-    a: "Replay is built for self-hosting; the public open-source release is on the roadmap and the repository is not public yet. Managed Replay is live today — contact us for self-hosting access.",
+    a: "Replay is built for self-hosting; the source repository is public under AGPL-3.0; the Docker install pack is on the roadmap. Managed Replay is live today — contact us for self-hosting access.",
   },
   {
     q: "What does self-hosted mean here?",
-    a: "Roadmap only, not available yet: running the Replay app, its database, and a mail engine such as Postal on infrastructure you control. The public install pack and open-source release are not public yet; managed Replay is live today.",
+    a: "Roadmap only, not available yet: running the Replay app, its database, and a mail engine such as Postal on infrastructure you control. The Docker install pack is not released yet; the AGPL source repository is public; managed Replay is live today.",
   },
   {
     q: "Does Replay support SMTP?",
@@ -25,7 +25,7 @@ export const FAQS = [
   },
   {
     q: "Is self-hosting available today?",
-    a: "No. Self-hosting, the public install pack and the open-source release are on the roadmap and not public yet, so there is no self-hosted plan to buy or download today. Managed Replay is live: free trial, then $9, $19 or $49/month.",
+    a: "No. The Docker install pack is on the roadmap; the AGPL source repository is public, so there is no self-hosted plan to buy or download today. Managed Replay is live: free trial, then $9, $19 or $49/month.",
   },
   {
     q: "How do I pay, and are taxes included?",
@@ -52,7 +52,7 @@ export const PLANS = [
       "No card, verified domain required",
       "One trial per workspace/domain",
       "HTTP API, mailbox, domains, webhooks, email log",
-      "Self-hosting: roadmap, not public yet",
+      "Open source AGPL repo public; Docker self-host pack roadmap",
     ],
     cta: "Start free trial",
   },
@@ -118,7 +118,7 @@ export const POSTS = [
     excerpt: "Control over IP reputation, data and cost is why Replay is infrastructure you own.",
     body: [
       "Transactional email sits on the critical path of signups, receipts and password resets. When a hosted provider owns the sending IP, the logs and the pricing, your product inherits their limits.",
-      "Replay is built toward that ownership path: managed sending is live today, while the public self-host pack (app, database and a mail engine such as Postal on your server) is on the roadmap and not public yet.",
+      "Replay is built toward that ownership path: managed sending is live today, while the Docker self-host pack (app, database and a mail engine such as Postal on your server) is on the roadmap; the AGPL source repository is public.",
       "Suppressions are live; SMTP submission and templates are roadmap, not live yet.",
     ],
   },

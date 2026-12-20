@@ -14,7 +14,7 @@ function Page() {
     <PublicPage>
       <PageHero
         eyebrow="Self-hosting"
-        title="Self-hosting: roadmap, not public yet"
+        title="Open source (AGPL). Docker pack on the roadmap."
         lead={d}
       />
       <div className="grid gap-8 pb-4 text-[15px] leading-relaxed text-muted-foreground">
@@ -48,8 +48,7 @@ function Page() {
             Open-source release
           </h2>
           <p className="mt-3">
-            The public open-source release and install pack are on the roadmap; the repository is
-            not public yet. Managed Replay (SES) is live now — contact us for self-hosting access.
+            The source repository is public under AGPL-3.0; the Docker install pack is on the roadmap. Managed Replay (SES) is live now.
           </p>
         </section>
         <section>
@@ -60,9 +59,16 @@ function Page() {
           </p>
         </section>
       </div>
-      <Button asChild>
-        <Link to="/early-access">Get started</Link>
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button asChild>
+          <a href="https://github.com/Sojib-programmer/replay-email" target="_blank" rel="noreferrer">
+            View source on GitHub (AGPL-3.0)
+          </a>
+        </Button>
+        <Button asChild variant="outline">
+          <Link to="/early-access">Get started</Link>
+        </Button>
+      </div>
       <CtaBand />
     </PublicPage>
   );

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  Activity, Ban, Bot, CreditCard, Globe, Inbox, KeyRound, LayoutTemplate,
-  Mail, PenLine, RotateCcw, ScrollText, Server, Webhook,
+  Activity, Ban, Bot, CalendarClock, Component, CreditCard, Globe, Inbox, KeyRound, Layers,
+  LayoutTemplate, Mail, MousePointerClick, PenLine, RotateCcw, ScrollText, Server, Webhook,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { AgentFlow, CtaBand, FeatureGrid, PageHero, PublicPage } from "@/components/public-layout";
@@ -9,7 +9,7 @@ import { Reveal } from "@/components/reveal";
 import { AutomationShowcase } from "@/components/automation-showcase";
 import { seo } from "@/lib/seo";
 
-const d = "Replay features: HTTP email API, mailbox, verified domains, signed webhooks, suppressions and a full message log — managed today; self-hosting on the roadmap, not public yet.";
+const d = "Replay features: HTTP email API, mailbox, verified domains, signed webhooks, suppressions and a full message log — managed today; open-source AGPL repo public; Docker self-host pack on the roadmap.";
 export const Route = createFileRoute("/features")({
   head: () => seo("/features", "Features — Replay", d),
   component: Page,
@@ -36,9 +36,9 @@ function Page() {
       <Section eyebrow="Send" title="Send from your own domain" lead="One API, verified senders, and a mailbox for humans — the same infrastructure behind both."
         items={[
           { icon: <Mail />, title: "HTTP sending API", body: "POST /api/public/emails with bearer API-key auth and validation errors you can act on." },
-          { icon: <Inbox />, title: "Mailbox", body: "Inbox, sent, drafts, search and threads for your brand addresses. Free users get one mailbox, 150 sends/day max." },
+          { icon: <Inbox />, title: "Mailbox", body: "Sent, drafts, search and threads for your brand addresses; inbox receiving is in setup, not live yet. Free users get one mailbox, 150 sends/day max; paid plans have no daily plan limit (monthly cap + 30 sends/minute)." },
           { icon: <PenLine />, title: "Compose", body: "Write and send from the dashboard without code, from a verified domain." },
-          { icon: <Bot />, title: "MCP, SDK & CLI", body: "Agents and developers connect through MCP, SDK or CLI with the same API key and sender rules." },
+          { icon: <Bot />, title: "MCP, SDK & CLI", body: "Agents connect through live OAuth MCP; TypeScript SDK and CLI ship in the repository, not on npm yet. Same sender rules everywhere." },
         ]} />
       <Section eyebrow="Control" title="Control who can send" lead="Keys, domains and suppressions are enforced before anything leaves."
         items={[
@@ -57,8 +57,13 @@ function Page() {
       <Section eyebrow="Roadmap" title="Honestly not live yet" lead="Labelled roadmap, never sold as available today."
         items={[
           { icon: <Server />, title: "SMTP submission (roadmap)", body: "Credentials-based SMTP sending is on the roadmap — use the HTTP API today." },
-          { icon: <LayoutTemplate />, title: "Templates (roadmap)", body: "Reusable HTML templates with preview are on the roadmap — send HTML/text from your code today." },
-          { icon: <Server />, title: "Public self-host pack (roadmap)", body: "Managed Replay is live today. The public self-host install pack is on the roadmap; the repository is not public yet." },
+          { icon: <LayoutTemplate />, title: "Dashboard templates (roadmap)", body: "Copy-ready HTML templates are live in Tools; saved dashboard templates with variables are on the roadmap." },
+          { icon: <Server />, title: "Public self-host pack (roadmap)", body: "Managed Replay is live today. The Docker self-host install pack is on the roadmap; the source repository is public under AGPL-3.0." },
+          { icon: <Inbox />, title: "Inbound receiving (setup)", body: "Mailbox UI and the signed inbound endpoint exist; SES receiving and MX are not live yet, so incoming mail does not arrive today. Forwarding aliases are managed onboarding, not self-serve." },
+          { icon: <CalendarClock />, title: "Schedule & batch sending (roadmap)", body: "No scheduled-send or batch endpoint yet — send now via API, or queue in your own app. Up to 50 recipients per email across to/cc/bcc." },
+          { icon: <MousePointerClick />, title: "Open & link tracking (roadmap)", body: "No open pixel or click rewriting today. Delivered, bounced and complained events are live via signed webhooks." },
+          { icon: <Component />, title: "React Email (bring your own)", body: "No official React Email package yet — render React Email to HTML in your app and send that HTML through the API. Copy-ready HTML templates are in Tools." },
+          { icon: <Layers />, title: "Official SDKs on npm (roadmap)", body: "TypeScript SDK and CLI exist in the repository; npm publishing is not done yet, so install from the repo today." },
         ]} />
       <AutomationShowcase />
       <AgentFlow />

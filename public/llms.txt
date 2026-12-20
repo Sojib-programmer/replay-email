@@ -1,6 +1,6 @@
 # Replay (replay.email)
 
-> Replay is the managed transactional email API (self-hosting on the roadmap, not public yet), a MarketSync Global product.
+> Replay is the managed transactional email API (open-source AGPL repo public; Docker self-host pack on the roadmap), a MarketSync Global product.
 > Full agent reference: https://replay.email/llms-full.txt · Agent card: https://replay.email/.well-known/agent-card.json · MCP card: https://replay.email/.well-known/mcp.json · MCP endpoint: https://replay.email/api/public/mcp (OAuth 2.1 scoped sign-in for ChatGPT/Claude/Gemini/Grok, or Bearer rp_… API key)
 
 - [Home](https://replay.email/): The email API you own.
@@ -8,9 +8,9 @@
 - [Features](https://replay.email/features): Complete sending stack.
 - [Use-case studies](https://replay.email/use-cases): OTP/authentication, SaaS activation, e-commerce orders, invoices, product notifications, alerts, marketplace messages and paid inbound forwarding to Gmail — pain moment, solution and honest proof state (path proven / mechanism proven / paid pilot) per case, no invented customer results.
 - [How it works](https://replay.email/how-it-works): From API call to inbox, managed today.
-- [Self-hosting](https://replay.email/self-hosting): Managed via Amazon SES; self-hosting roadmap, not public yet.
+- [Self-hosting](https://replay.email/self-hosting): Managed via Amazon SES; AGPL source public; Docker self-host roadmap.
 - [Documentation](https://replay.email/docs): API reference and quickstart.
-- [Pricing](https://replay.email/pricing): $0 managed free trial (200 emails, no card; self-hosting roadmap, not public yet), Launch $9/month for 10,000 emails/month (built for South Asia startups; EPS ৳1,098 labelled ৳122/$), Managed Starter $19/month for 50,000, Managed Growth $49/month for 200,000, monthly hard cap, no overage charge, 30-day free trial with 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain. Pay via Whop/Contra (USD) or EPS (BDT); activation after verified payment. Pay-as-you-go credit packs: $5/5,000 or $10/15,000 one-time, valid 12 months, consumed after monthly quota, hard cap at quota+credits, verified domain required. Paid plans include inbound forwarding aliases to a verified Gmail inbox (Launch 2 aliases, Starter 5, Growth 25, +10 aliases $5/month) through managed onboarding — aliases not mailboxes, no catch-all, no reply-from in phase 1, not on the free trial.
+- [Pricing](https://replay.email/pricing): $0 managed free trial (200 emails, no card; AGPL source public; Docker self-host roadmap), Launch $9/month for 10,000 emails/month (built for South Asia startups; EPS ৳1,098 labelled ৳122/$), Managed Starter $19/month for 50,000, Managed Growth $49/month for 200,000, monthly hard cap, no overage charge, 30-day free trial with 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain. Pay via Whop/Contra (USD) or EPS (BDT); activation after verified payment. Pay-as-you-go credit packs: $5/5,000 or $10/15,000 one-time, valid 12 months, consumed after monthly quota, hard cap at quota+credits, verified domain required. Paid plans include inbound forwarding aliases to a verified Gmail inbox (Launch 2 aliases, Starter 5, Growth 25, +10 aliases $5/month) through managed onboarding — aliases not mailboxes, no catch-all, no reply-from in phase 1, not on the free trial.
 - [About](https://replay.email/about): Replay, a MarketSync Global product.
 - [Contact](https://replay.email/contact): Product, security and policy contact.
 - [Security](https://replay.email/security): Key hashing, signed webhooks, verified domains.

@@ -14,7 +14,7 @@ const FAQS = [
   },
   {
     q: "Which service gives the most control?",
-    a: "Managed Replay today: your verified domain, message log and signed webhooks. Full server/IP control is the self-host roadmap, not public yet. Hosted APIs run on provider infrastructure.",
+    a: "Managed Replay today: your verified domain, message log and signed webhooks. Full server/IP control is the self-host Docker roadmap; AGPL source public. Hosted APIs run on provider infrastructure.",
   },
   {
     q: "When is a hosted API the better choice?",
@@ -56,7 +56,7 @@ const PROVIDERS = [
     pricing:
       "Free trial $0 (200 emails); Launch $9/mo (10,000 emails, built for South Asia startups), Managed Starter $19/mo (50,000), Growth $49/mo (200,000), monthly hard cap, no overage charge, 30-day free trial (200 emails total maximum per customer, no card, verified domain required, one per workspace/domain)",
     selfHost: "Roadmap — public install pack not released yet; managed live today",
-    control: "Managed: your verified domain + log; own server/IP is self-host roadmap, not public yet",
+    control: "Managed: your verified domain + log; own server/IP is self-host Docker roadmap; AGPL source public",
     bestFor: "Teams that want managed sending today, ownership path on the roadmap",
     strengths: [
       "Verified-domain sending with full message log",

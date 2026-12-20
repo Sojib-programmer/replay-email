@@ -24,7 +24,7 @@ const PLANS = [
     price: "$0",
     period: "30 days, managed",
     icon: Server,
-    body: "200 emails total, no card, verified domain required. Self-hosting is on the roadmap and not public yet — there is no self-hosted plan today.",
+    body: "200 emails total, no card, verified domain required. The AGPL source repo is public; the Docker self-host pack is on the roadmap — there is no self-hosted plan today.",
   },
   {
     name: "Launch",

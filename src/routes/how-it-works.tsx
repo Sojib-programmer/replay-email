@@ -28,7 +28,7 @@ const STEPS = [
   ],
   [
     "4. Delivery engine sends",
-    "Managed Replay delivers via Amazon SES today. Self-hosted Postal delivery is on the roadmap and not public yet.",
+    "Managed Replay delivers via Amazon SES today. Self-hosted Postal delivery pack is on the roadmap; AGPL source is public.",
     true,
   ],
   [

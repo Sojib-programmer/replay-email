@@ -29,7 +29,7 @@ const COMPARE: [string, string, string, string, string][] = [
   ["MCP for AI agents", "Yes", "Yes", "Yes", "Yes"],
   ["Mailboxes", "1", "2", "3", "10"],
   ["Inbound forwarding aliases", "—", "2 (paid)", "5 (paid)", "25 (paid)"],
-  ["Self-hosting", "Roadmap, not public yet", "Roadmap", "Roadmap", "Roadmap"],
+  ["Self-hosting", "AGPL repo public; Docker roadmap", "Roadmap", "Roadmap", "Roadmap"],
 ];
 
 function Page() {
@@ -147,7 +147,7 @@ function Page() {
           ))}
         </div>
         <p className="mt-5 text-sm text-muted-foreground">
-          Self-hosting is on the roadmap and not public yet, so there is no self-hosted plan or
+          The AGPL source repo is public; the Docker self-host pack is on the roadmap, so there is no self-hosted plan or
           price today. Inbound forwarding is paid-only, managed onboarding, destination
           verification required.
         </p>

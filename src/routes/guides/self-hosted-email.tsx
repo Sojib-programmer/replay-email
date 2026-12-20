@@ -4,7 +4,7 @@ import { seo } from "@/lib/seo";
 const FAQS: [string, string][] = [
   [
     "Can I self-host transactional email?",
-    "Not with Replay yet: the public self-host pack and open-source release are on the roadmap and not public. Managed Replay is live today. In general, self-hosting means a mail engine such as Postal on a server with port 25 and reverse DNS.",
+    "Replay source is public under AGPL-3.0, but the Docker self-host pack is still on the roadmap. Managed Replay is live today. In general, self-hosting means a mail engine such as Postal on a server with port 25 and reverse DNS.",
   ],
   ["What does self-hosted cost?", "Replay self-hosting is not available yet, so it has no price today. Managed Replay: free trial, then $9, $19 or $49/month."],
 ];
@@ -13,7 +13,7 @@ export const Route = createFileRoute("/guides/self-hosted-email")({
     pillarHead(
       "/guides/self-hosted-email",
       "Self-hosted transactional email: complete guide — Replay",
-      "What self-hosting would need — infrastructure, DNS, port 25, reverse DNS, cost and control. Replay self-host pack is roadmap, not public yet; managed Replay is live today.",
+      "What self-hosting would need — infrastructure, DNS, port 25, reverse DNS, cost and control. Replay Docker self-host pack is roadmap; AGPL source repo is public; managed Replay is live today.",
       FAQS.map(([q, a]) => ({ q, a })),
       seo,
     ),
@@ -24,7 +24,7 @@ function Page() {
     <PillarPage
       eyebrow="Self-hosted email guide"
       title="Self-hosted transactional email: complete guide"
-      lead="What self-hosting would need — infrastructure, DNS, port 25, reverse DNS, cost and control. Replay self-host pack is roadmap, not public yet; managed Replay is live today."
+      lead="What self-hosting would need — infrastructure, DNS, port 25, reverse DNS, cost and control. Replay Docker self-host pack is roadmap; AGPL source repo is public; managed Replay is live today."
       sections={[
         {
           id: "infrastructure",
