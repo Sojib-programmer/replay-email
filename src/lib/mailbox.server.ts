@@ -4,6 +4,8 @@ import { acceptEmail } from "./email-api.server";
 import { parseAddress } from "./email-api";
 import {
   inboundFolder,
+  mailboxAllowance,
+  mailboxDomainAllowed,
   snippetOf,
   threadKeyFor,
   type DraftInput,
@@ -21,6 +23,7 @@ type Q = {
   upsert: (v: Row, o: { onConflict: string }) => Promise<{ error: { message: string } | null }>;
   delete: () => Q;
   eq: (c: string, v: string) => Q;
+  gte: (c: string, v: string) => Q;
   single: () => Promise<{ data: Row | null; error: { message: string } | null }>;
   maybeSingle: () => Promise<{ data: Row | null; error: { message: string } | null }>;
   then: Promise<{ data: Row[] | null; error: { message: string } | null }>["then"];
@@ -36,7 +39,27 @@ async function touchThread(userId: string, key: string, subject: string) {
     );
 }
 
+async function allowanceFor(userId: string) {
+  const { getAccountPlan } = await import("./plan.server");
+  const { isPaidActive } = await import("./plan");
+  const plan = await getAccountPlan(userId);
+  return mailboxAllowance(plan?.plan ?? "trial", isPaidActive(plan));
+}
+async function verifiedDomains(userId: string): Promise<string[]> {
+  const { data } = await supabaseAdmin.from("domains").select("name")
+    .eq("user_id", userId).eq("status", "verified")
+    .order("verified_at", { ascending: true, nullsFirst: false })
+    .order("created_at", { ascending: true });
+  return (data ?? []).map((d) => d.name as string);
+}
+
 export async function saveDraftFor(userId: string, input: DraftInput) {
+  if (!input.id) {
+    const allow = await allowanceFor(userId);
+    const { data: existing } = await db.from("mailbox_drafts").select("id").eq("user_id", userId);
+    if (((existing as unknown[] | null)?.length ?? 0) >= allow.drafts)
+      return { ok: false as const, error: `Draft limit reached (${allow.drafts}). Upgrade for more.` };
+  }
   const row = {
     user_id: userId,
     to_address: input.to,
@@ -103,6 +126,14 @@ export async function sendMailboxFor(
     .limit(1)
     .maybeSingle();
   if (!domain) return { ok: false as const, error: "Verify a domain under Domains first." };
+  const allow = await allowanceFor(userId);
+  if (!mailboxDomainAllowed(await verifiedDomains(userId), domain.name, allow))
+    return { ok: false as const, error: `Free plan includes 1 mailbox. Upgrade to use more mailboxes.` };
+  const dayStart = new Date(); dayStart.setUTCHours(0,0,0,0);
+  const { data: sentToday } = await db.from("mailbox_messages").select("id")
+    .eq("user_id", userId).eq("folder", "sent").gte("created_at", dayStart.toISOString());
+  if (((sentToday as unknown[] | null)?.length ?? 0) >= allow.sendsPerDay)
+    return { ok: false as const, error: `Daily sending limit reached (${allow.sendsPerDay}/day). Try tomorrow or upgrade.` };
   const to = input.to.split(/[,;]/).map((s) => parseAddress(s)).filter(Boolean) as string[];
   if (!to.length) return { ok: false as const, error: "Enter a valid recipient." };
   const from = `hello@${domain.name}`;
@@ -144,6 +175,9 @@ export async function ingestInbound(mail: InboundMail) {
     .maybeSingle();
   if (!domain) return { ok: false, status: 404, error: "No verified mailbox domain" };
   const userId = domain.user_id as string;
+  const allow = await allowanceFor(userId);
+  if (!mailboxDomainAllowed(await verifiedDomains(userId), domainName, allow))
+    return { ok: false, status: 403, error: "Mailbox limit for plan" };
   if (mail.messageId) {
     const { data: existing } = await db
       .from("mailbox_messages")

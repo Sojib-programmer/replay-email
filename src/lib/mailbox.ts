@@ -122,3 +122,18 @@ export function groupThreads(messages: readonly MailboxMessage[]): ThreadGroup[]
 export function replySubject(subject: string): string {
   return /^re\s*:/i.test(subject.trim()) ? subject : `Re: ${subject || "(no subject)"}`;
 }
+
+/** Anti-abuse allowance: free/trial = 1 mailbox (own), paid = more. */
+export function mailboxAllowance(plan: "trial" | "starter" | "growth", paidActive: boolean) {
+  if (!paidActive || plan === "trial") return { mailboxes: 1, drafts: 20, storedMessages: 1000, sendsPerDay: 150 };
+  return plan === "growth"
+    ? { mailboxes: 10, drafts: 1000, storedMessages: 100_000, sendsPerDay: 5000 }
+    : { mailboxes: 3, drafts: 200, storedMessages: 20_000, sendsPerDay: 1000 };
+}
+export function mailboxDomainAllowed(
+  verifiedDomainsOldestFirst: readonly string[],
+  domain: string,
+  allowance: { mailboxes: number },
+): boolean {
+  return verifiedDomainsOldestFirst.slice(0, allowance.mailboxes).includes(domain);
+}

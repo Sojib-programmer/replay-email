@@ -187,7 +187,7 @@ function MailboxPage() {
         icon={Inbox}
         eyebrow="Workspace"
         title="Mailbox"
-        description="Your email, in one place. Read, write, reply and save drafts — no technical steps."
+        description="Your email, in one place. Free includes 1 mailbox for you, up to 150 sends a day. Paid plans add more mailboxes and space."
         action={
           <Button
             onClick={() => {

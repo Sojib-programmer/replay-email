@@ -28,7 +28,7 @@ function Page() {
           Mailbox sending, drafts, search and threads are live in the dashboard. Receiving is
           rolling out domain by domain while inbound setup completes — we do that technical
           step for you, and we will not claim your inbox receives mail until a real message
-          lands in it. Start with a free trial, verify your domain, and{" "}
+          lands in it. Free includes 1 mailbox for yourself, up to about 150 sends a day — paid plans add more mailboxes and space, which keeps abuse out. Start with a free trial, verify your domain, and{" "}
           <Link to="/auth" className="text-primary underline">open your mailbox</Link>.
         </p>
       </section>
