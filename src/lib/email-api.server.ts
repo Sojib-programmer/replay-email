@@ -2,11 +2,10 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import {
   API_KEY_PREFIX,
+  RATE_LIMIT,
   TRIAL_EMAIL_LIMIT,
   hashApiKey,
-  isRateLimited,
   isSenderAllowed,
-  isWithinTrialLimit,
   parseAddress,
   recipientCount,
   suppressedRecipients,
@@ -43,37 +42,16 @@ type AcceptResult =
   | { ok: true; id: string; status: "queued" | "sent" | "failed"; deduplicated?: boolean }
   | { ok: false; status: number; message: string; name?: string };
 
-/* In-process guards. Single-instance only: a schema-backed store (unique
- * idempotency column, DB rate counter) is the durable upgrade via Lovable. */
-const rateWindow = new Map<string, number[]>();
-const idempotent = new Map<
-  string,
-  { id: string; status: "queued" | "sent" | "failed"; at: number }
->();
-const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000;
+/* Durable guards (21 Dec 2026 hardening): idempotency (24h, unique
+ * (user_id, idempotency_key)), rate limit and quota are enforced
+ * atomically in Postgres by replay_claim_send under a per-account
+ * advisory lock — see docs/hardening-migration-2026-12-21.sql. */
 
 export async function acceptEmail(
   caller: ApiCaller,
   input: SendEmailInput,
   options: { idempotencyKey?: string | undefined } = {},
 ): Promise<AcceptResult> {
-  const now = Date.now();
-  const idemKey = options.idempotencyKey ? `${caller.userId}:${options.idempotencyKey}` : null;
-  if (idemKey) {
-    const prior = idempotent.get(idemKey);
-    if (prior && now - prior.at < IDEMPOTENCY_TTL_MS)
-      return { ok: true, id: prior.id, status: prior.status, deduplicated: true };
-  }
-  const stamps = (rateWindow.get(caller.userId) ?? []).filter((t) => now - t < 60_000);
-  if (isRateLimited(stamps, now))
-    return {
-      ok: false,
-      status: 429,
-      name: "rate_limited",
-      message: "Rate limit: at most 30 sends per minute per account.",
-    };
-  stamps.push(now);
-  rateWindow.set(caller.userId, stamps);
 
   const { data: domains, error: domainError } = await supabaseAdmin
     .from("domains")
@@ -147,65 +125,77 @@ export async function acceptEmail(
       message: `Suppressed recipient: ${blocked.join(", ")}. Remove the suppression to send.`,
     };
 
-  // Quota: trial = 200 recipients total; paid = plan monthly quota
-  // (Starter 50k / Growth 200k recipients per UTC calendar month, hard cap
-  // until overage billing exists). History counts stored to_addresses
-  // (past cc/bcc were not stored); new sends count all recipients.
-  // Count-then-insert race remains; DB counter is the durable upgrade.
+  // Quota + rate + idempotency + insert, atomically in Postgres.
+  // Trial = 200 recipients total (all-time window); paid = monthly quota
+  // per UTC calendar month, hard cap (no overage billing — copy must say
+  // hard cap, not overage). recipient_count persists to+cc+bcc.
   const { getAccountPlan } = await import("./plan.server");
-  const { isPaidActive, isWithinMonthlyQuota, monthlyQuota, quotaWindow } = await import("./plan");
+  const { isPaidActive, monthlyQuota, quotaWindow } = await import("./plan");
   const plan = await getAccountPlan(caller.userId);
-  if (isPaidActive(plan)) {
-    const { start, end } = quotaWindow();
-    const { data: monthEmails, error: countError } = await supabaseAdmin
-      .from("emails")
-      .select("to_addresses")
-      .eq("user_id", caller.userId)
-      .gte("created_at", start)
-      .lt("created_at", end);
-    if (countError) return { ok: false, status: 500, message: "Could not check monthly usage" };
-    const used = (monthEmails ?? []).reduce((sum, e) => sum + e.to_addresses.length, 0);
-    const quota = monthlyQuota(plan);
-    if (!isWithinMonthlyQuota(used, recipientCount(input), quota)) {
-      return {
-        ok: false,
-        status: 429,
-        name: "monthly_quota_reached",
-        message: `Monthly quota reached: ${quota} recipients per month on your plan. Upgrade or wait for next month.`,
-      };
-    }
-  } else {
-    const { data: priorEmails, error: countError } = await supabaseAdmin
-      .from("emails")
-      .select("to_addresses")
-      .eq("user_id", caller.userId);
-    if (countError) return { ok: false, status: 500, message: "Could not check trial usage" };
-    const usedRecipients = (priorEmails ?? []).reduce((sum, e) => sum + e.to_addresses.length, 0);
-    if (!isWithinTrialLimit(usedRecipients, recipientCount(input))) {
-      return {
-        ok: false,
-        status: 429,
-        name: "trial_limit_reached",
-        message: `Free trial limit reached: ${TRIAL_EMAIL_LIMIT} recipients total per customer. Upgrade to keep sending.`,
-      };
-    }
-  }
-
-  const { data, error } = await supabaseAdmin
-    .from("emails")
-    .insert({
-      user_id: caller.userId,
-      api_key_id: caller.keyId,
-      from_address: input.from,
-      to_addresses: input.to,
-      subject: input.subject,
-      html: input.html ?? null,
-      text_body: input.text ?? null,
-      status: "queued",
-    })
-    .select("id, created_at")
-    .single();
-  if (error || !data) return { ok: false, status: 500, message: "Could not store the email" };
+  const paid = isPaidActive(plan);
+  const quota = paid ? monthlyQuota(plan) : TRIAL_EMAIL_LIMIT;
+  const window = paid
+    ? quotaWindow()
+    : { start: "1970-01-01T00:00:00.000Z", end: "2999-01-01T00:00:00.000Z" };
+  const rpc = supabaseAdmin as unknown as {
+    rpc: (
+      fn: string,
+      args: Record<string, unknown>,
+    ) => Promise<{
+      data: { verdict: string; id?: string; status?: string; created_at?: string } | null;
+      error: { message: string } | null;
+    }>;
+  };
+  const { data: claim, error: claimError } = await rpc.rpc("replay_claim_send", {
+    p_user: caller.userId,
+    p_api_key: caller.keyId,
+    p_idempotency_key: options.idempotencyKey ?? null,
+    p_from: input.from,
+    p_to: input.to,
+    p_cc: input.cc ?? [],
+    p_bcc: input.bcc ?? [],
+    p_subject: input.subject,
+    p_html: input.html ?? null,
+    p_text: input.text ?? null,
+    p_recipient_count: recipientCount(input),
+    p_quota: quota,
+    p_quota_start: window.start,
+    p_quota_end: window.end,
+    p_rate_max: RATE_LIMIT.max,
+  });
+  if (claimError || !claim)
+    return { ok: false, status: 500, message: "Could not store the email" };
+  if (claim.verdict === "duplicate" && claim.id)
+    return {
+      ok: true,
+      id: claim.id,
+      status: (claim.status as "queued" | "sent" | "failed") ?? "queued",
+      deduplicated: true,
+    };
+  if (claim.verdict === "rate_limited")
+    return {
+      ok: false,
+      status: 429,
+      name: "rate_limited",
+      message: `Rate limit: at most ${RATE_LIMIT.max} sends per minute per account.`,
+    };
+  if (claim.verdict === "quota_reached")
+    return paid
+      ? {
+          ok: false,
+          status: 429,
+          name: "monthly_quota_reached",
+          message: `Monthly quota reached: ${quota} recipients per month on your plan (hard cap, no overage). Upgrade or wait for next month.`,
+        }
+      : {
+          ok: false,
+          status: 429,
+          name: "trial_limit_reached",
+          message: `Free trial limit reached: ${TRIAL_EMAIL_LIMIT} recipients total per customer. Upgrade to keep sending.`,
+        };
+  if (claim.verdict !== "ok" || !claim.id)
+    return { ok: false, status: 500, message: "Could not store the email" };
+  const data = { id: claim.id, created_at: claim.created_at ?? new Date().toISOString() };
 
   await dispatchWebhooks(caller.userId, "email.queued", {
     email_id: data.id,
@@ -216,18 +206,28 @@ export async function acceptEmail(
   });
 
   // Delivery step: SES when configured, else Postal, else stays honestly queued.
-  const finish = (status: "queued" | "sent" | "failed"): AcceptResult => {
-    if (idemKey) idempotent.set(idemKey, { id: data.id, status, at: Date.now() });
-    return { ok: true, id: data.id, status };
-  };
+  const finish = (status: "queued" | "sent" | "failed"): AcceptResult => ({
+    ok: true,
+    id: data.id,
+    status,
+  });
   const delivery = await deliverEmail(input);
-  if (!delivery.configured) return finish("queued");
+  if (!delivery.configured) {
+    await updateEmailRow(data.id, {
+      delivery_attempts: 1,
+      next_attempt_at: new Date(Date.now() + 15 * 60_000).toISOString(),
+    });
+    return finish("queued");
+  }
 
   if (delivery.ok) {
-    await supabaseAdmin
-      .from("emails")
-      .update({ status: "sent", provider_id: delivery.providerId, error: null })
-      .eq("id", data.id);
+    await updateEmailRow(data.id, {
+      status: "sent",
+      provider_id: delivery.providerId,
+      error: null,
+      delivery_attempts: 1,
+      next_attempt_at: null,
+    });
     await dispatchWebhooks(caller.userId, "email.sent", {
       email_id: data.id,
       provider: delivery.provider,
@@ -240,10 +240,12 @@ export async function acceptEmail(
     return finish("sent");
   }
 
-  await supabaseAdmin
-    .from("emails")
-    .update({ status: "failed", error: delivery.error })
-    .eq("id", data.id);
+  await updateEmailRow(data.id, {
+    status: "failed",
+    error: delivery.error,
+    delivery_attempts: 1,
+    next_attempt_at: new Date(Date.now() + 5 * 60_000).toISOString(),
+  });
   await dispatchWebhooks(caller.userId, "email.failed", {
     email_id: data.id,
     provider: delivery.provider,
@@ -254,6 +256,139 @@ export async function acceptEmail(
     created_at: data.created_at,
   });
   return finish("failed");
+}
+
+/** Updates columns added by the hardening migration (not in generated types). */
+async function updateEmailRow(id: string, values: Record<string, unknown>): Promise<void> {
+  const db = supabaseAdmin as unknown as {
+    from: (t: string) => {
+      update: (v: Record<string, unknown>) => {
+        eq: (c: string, v: string) => Promise<{ error: { message: string } | null }>;
+      };
+    };
+  };
+  const { error } = await db.from("emails").update(values).eq("id", id);
+  if (error) console.error(`[emails] update failed: ${error.message}`);
+}
+
+export const MAX_DELIVERY_ATTEMPTS = 3;
+const DELIVERY_RETRY_DELAYS_MS = [5 * 60_000, 30 * 60_000];
+
+/**
+ * Durable delivery retry (cron poller + opportunistic): re-attempts due
+ * queued/failed rows, claimed by pushing next_attempt_at forward so two
+ * pollers cannot take the same row. At-least-once: a crash after SES
+ * accepted but before the status write can duplicate one send; SES has
+ * no idempotency key, so this is the stated tradeoff vs losing mail.
+ */
+export async function retryDueDeliveries(limit = 20): Promise<{ attempted: number; sent: number }> {
+  const nowIso = new Date().toISOString();
+  const db = supabaseAdmin as unknown as {
+    from: (t: string) => {
+      select: (c: string) => {
+        in: (c: string, v: string[]) => {
+          lte: (c: string, v: string) => {
+            lt: (c: string, v: number) => {
+              order: (c: string, o: object) => {
+                limit: (n: number) => Promise<{ data: Record<string, unknown>[] | null }>;
+              };
+            };
+          };
+        };
+      };
+      update: (v: Record<string, unknown>) => {
+        eq: (c: string, v: string) => {
+          lte: (c: string, v: string) => {
+            select: (c: string) => Promise<{ data: { id: string }[] | null }>;
+          };
+        };
+      };
+    };
+  };
+  const { data: due } = await db
+    .from("emails")
+    .select(
+      "id, user_id, from_address, to_addresses, cc_addresses, bcc_addresses, subject, html, text_body, status, delivery_attempts, created_at",
+    )
+    .in("status", ["queued", "failed"])
+    .lte("next_attempt_at", nowIso)
+    .lt("delivery_attempts", MAX_DELIVERY_ATTEMPTS)
+    .order("next_attempt_at", { ascending: true })
+    .limit(limit);
+  let attempted = 0;
+  let sent = 0;
+  for (const row of due ?? []) {
+    const attempts = Number(row["delivery_attempts"] ?? 0);
+    const { data: claimed } = await db
+      .from("emails")
+      .update({
+        delivery_attempts: attempts + 1,
+        next_attempt_at: new Date(Date.now() + 10 * 60_000).toISOString(),
+      })
+      .eq("id", String(row["id"]))
+      .lte("next_attempt_at", nowIso)
+      .select("id");
+    if (!claimed?.length) continue; // another poller took it
+    attempted += 1;
+    const input: SendEmailInput = {
+      from: String(row["from_address"]),
+      to: row["to_addresses"] as string[],
+      cc: (row["cc_addresses"] as string[]) ?? [],
+      bcc: (row["bcc_addresses"] as string[]) ?? [],
+      subject: String(row["subject"]),
+      html: (row["html"] as string | null) ?? undefined,
+      text: (row["text_body"] as string | null) ?? undefined,
+    };
+    const delivery = await deliverEmail(input);
+    if (!delivery.configured) {
+      // Engine still off: do not burn the attempt budget.
+      await updateEmailRow(String(row["id"]), {
+        delivery_attempts: attempts,
+        next_attempt_at: new Date(Date.now() + 15 * 60_000).toISOString(),
+      });
+      continue;
+    }
+    if (delivery.ok) {
+      sent += 1;
+      await updateEmailRow(String(row["id"]), {
+        status: "sent",
+        provider_id: delivery.providerId,
+        error: null,
+        next_attempt_at: null,
+      });
+      await dispatchWebhooks(String(row["user_id"]), "email.sent", {
+        email_id: row["id"],
+        provider: delivery.provider,
+        provider_id: delivery.providerId,
+        from: input.from,
+        to: input.to,
+        subject: input.subject,
+        created_at: row["created_at"],
+      });
+    } else {
+      const exhausted = attempts + 1 >= MAX_DELIVERY_ATTEMPTS;
+      await updateEmailRow(String(row["id"]), {
+        status: "failed",
+        error: delivery.error,
+        next_attempt_at: exhausted
+          ? null
+          : new Date(
+              Date.now() + (DELIVERY_RETRY_DELAYS_MS[attempts] ?? 30 * 60_000),
+            ).toISOString(),
+      });
+      if (exhausted)
+        await dispatchWebhooks(String(row["user_id"]), "email.failed", {
+          email_id: row["id"],
+          provider: delivery.provider,
+          error: delivery.error,
+          from: input.from,
+          to: input.to,
+          subject: input.subject,
+          created_at: row["created_at"],
+        });
+    }
+  }
+  return { attempted, sent };
 }
 
 export type EmailSummary = {

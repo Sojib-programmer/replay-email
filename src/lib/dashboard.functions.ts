@@ -8,6 +8,7 @@ import {
   createApiKeyFor,
   createWebhookFor,
   domainSetupFor,
+  rotateWebhookSecretFor,
   sendComposeEmailFor,
   sendTestEmailFor,
   verifyDomainFor,
@@ -77,6 +78,12 @@ export const createWebhook = createServerFn({ method: "POST" })
     z.object({ url: webhookUrlSchema, events: webhookEventsSchema.optional() }).parse(d),
   )
   .handler(async ({ data, context }) => createWebhookFor(context.userId, data.url, data.events));
+
+/** Rotate a webhook signing secret; new secret shown once, old dies now. */
+export const rotateWebhookSecret = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => rotateWebhookSecretFor(context.userId, data.id));
 
 /** Current plan state for the signed-in account (trial when no paid row). */
 export const getPlanStatus = createServerFn({ method: "GET" })

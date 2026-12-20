@@ -215,14 +215,34 @@ export async function sendComposeEmailFor(userId: string, input: ComposeEmailInp
   };
 }
 
+/** Secret is returned exactly once (create/rotate) and never listed:
+ * the dashboard list query does not select it (21 Dec 2026 P2). */
 export async function createWebhookFor(
   userId: string,
   url: string,
   events: readonly WebhookEvent[] = WEBHOOK_EVENTS,
 ) {
-  const { error } = await supabaseAdmin
+  const secret = `whsec_${randomToken(24)}`;
+  const { data, error } = await supabaseAdmin
     .from("webhooks")
-    .insert({ user_id: userId, url, secret: `whsec_${randomToken(24)}`, events: [...events] });
-  if (error) throw new Error("Could not create the webhook");
-  return { ok: true as const };
+    .insert({ user_id: userId, url, secret, events: [...events] })
+    .select("id")
+    .single();
+  if (error || !data) throw new Error("Could not create the webhook");
+  return { ok: true as const, id: data.id, secret };
+}
+
+/** Rotates the signing secret; the old secret stops verifying at once.
+ * Owner-scoped; new secret returned once. */
+export async function rotateWebhookSecretFor(userId: string, id: string) {
+  const secret = `whsec_${randomToken(24)}`;
+  const { data, error } = await supabaseAdmin
+    .from("webhooks")
+    .update({ secret })
+    .eq("id", id)
+    .eq("user_id", userId)
+    .select("id")
+    .maybeSingle();
+  if (error || !data) throw new Error("Could not rotate the webhook secret");
+  return { ok: true as const, id: data.id, secret };
 }

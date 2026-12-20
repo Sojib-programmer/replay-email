@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { formatDistanceToNow } from "date-fns";
-import { Plus, Trash2, Webhook } from "lucide-react";
+import { Plus, RefreshCw, Trash2, Webhook } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -13,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { createWebhook } from "@/lib/dashboard.functions";
+import { createWebhook, rotateWebhookSecret } from "@/lib/dashboard.functions";
 import { WEBHOOK_EVENTS, webhookUrlSchema, type WebhookEvent } from "@/lib/email-api";
 
 export const Route = createFileRoute("/_authenticated/webhooks")({
@@ -32,6 +32,8 @@ function deliveryLabel(status: number | null) {
 function WebhooksPage() {
   const queryClient = useQueryClient();
   const create = useServerFn(createWebhook);
+  const rotate = useServerFn(rotateWebhookSecret);
+  const [shownSecret, setShownSecret] = useState<string | null>(null);
   const [url, setUrl] = useState("");
   const [events, setEvents] = useState<WebhookEvent[]>([...WEBHOOK_EVENTS]);
   const refresh = () => void queryClient.invalidateQueries({ queryKey: ["webhooks"] });
@@ -46,7 +48,7 @@ function WebhooksPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("webhooks")
-        .select("id, url, secret, events, last_delivery_status, last_delivery_at")
+        .select("id, url, events, last_delivery_status, last_delivery_at")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
@@ -55,8 +57,9 @@ function WebhooksPage() {
 
   const createMutation = useMutation({
     mutationFn: (input: { url: string; events: WebhookEvent[] }) => create({ data: input }),
-    onSuccess: () => {
+    onSuccess: (result) => {
       setUrl("");
+      setShownSecret(result.secret);
       refresh();
     },
     onError: () => toast.error("Could not add the webhook"),
@@ -69,6 +72,12 @@ function WebhooksPage() {
     },
     onSuccess: refresh,
     onError: () => toast.error("Could not remove the webhook"),
+  });
+
+  const rotateMutation = useMutation({
+    mutationFn: (id: string) => rotate({ data: { id } }),
+    onSuccess: (result) => setShownSecret(result.secret),
+    onError: () => toast.error("Could not rotate the secret"),
   });
 
   function handleSubmit(event: FormEvent) {
@@ -87,6 +96,11 @@ function WebhooksPage() {
         title="Webhooks"
         description="Replay posts signed events to your endpoint for the states you select."
       />
+      {shownSecret ? (
+        <SectionCard title="Signing secret — shown once" description="Copy it now. It will not be shown again; rotate to replace it." icon={Webhook} className="mb-6">
+          <CodeRow label="Secret" value={shownSecret} action={<CopyButton value={shownSecret} label="Copy signing secret" />} />
+        </SectionCard>
+      ) : null}
       <SectionCard title="Add an endpoint" description="Choose the signed events Replay should post to your server." icon={Plus} className="mb-6">
       <form onSubmit={handleSubmit} className="flex flex-wrap gap-2">
         <Input
@@ -158,12 +172,12 @@ function WebhooksPage() {
                     : ""}
                 </span>
               </div>
-              <CodeRow
-                className="mt-4"
-                label="Secret"
-                value={`${hook.secret.slice(0, 12)}…`}
-                action={<CopyButton value={hook.secret} label="Copy signing secret" />}
-              />
+              <div className="mt-4 flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">Signing secret hidden. Rotate to replace it; the old secret stops working at once.</span>
+                <Button variant="outline" size="sm" loading={rotateMutation.isPending && rotateMutation.variables === hook.id} onClick={() => rotateMutation.mutate(hook.id)}>
+                  <RefreshCw aria-hidden="true" /> Rotate secret
+                </Button>
+              </div>
             </li>
           ))}
         </ul>
