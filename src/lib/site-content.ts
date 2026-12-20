@@ -17,7 +17,7 @@ export const FAQS = [
   },
   {
     q: "Can I buy a managed plan?",
-    a: "Managed Starter is $19/month with 50,000 emails/month included and Managed Growth is $49/month with 200,000 emails/month included. Overage is $0.50 per 1,000 emails on both plans. Pay via Whop or Contra in USD, or EPS in BDT (Bangladesh card, bKash, Nagad) from Billing; your plan activates after verified payment.",
+    a: "Managed Starter is $19/month with 50,000 emails/month included and Managed Growth is $49/month with 200,000 emails/month included. Both plans are a monthly hard cap: sending pauses at the limit, with no overage charge. Pay via Whop or Contra in USD, or EPS in BDT (Bangladesh card, bKash, Nagad) from Billing; your plan activates after verified payment.",
   },
   {
     q: "Is there a free trial?",
@@ -64,7 +64,7 @@ export const PLANS = [
 
     points: [
       "50,000 emails/month included",
-      "Overage $0.50 per 1,000 emails",
+      "Monthly hard cap — no overage charge",
       "30-day free trial — 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain",
       "Hosted Replay workspace",
       "Managed sending infrastructure",
@@ -83,7 +83,7 @@ export const PLANS = [
 
     points: [
       "200,000 emails/month included",
-      "Overage $0.50 per 1,000 emails",
+      "Monthly hard cap — no overage charge",
       "30-day free trial — 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain",
       "Everything in Starter",
       "Higher volume and limits",

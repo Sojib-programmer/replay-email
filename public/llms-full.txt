@@ -42,7 +42,7 @@
 
 - Free trial: $0 managed, 200 emails total, no card. Self-hosting: roadmap, not public yet, no self-hosted plan or price today.
 - Managed Starter: $19/month, 50,000 emails/month. Managed Growth: $49/month,
-  200,000 emails/month. Overage $0.50 per 1,000.
+  200,000 emails/month. Monthly hard cap: sending pauses at the limit, no overage charge.
 - Free trial: 30 days, 200 recipients total maximum per customer (to+cc+bcc
   count), no card, verified domain required, one per workspace/domain. After
   the cap: 429 trial_limit_reached until a paid plan is active.

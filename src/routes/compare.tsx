@@ -54,7 +54,7 @@ const PROVIDERS = [
   {
     name: "Replay",
     pricing:
-      "Free trial $0 (200 emails); Managed Starter $19/mo (50,000 emails), Growth $49/mo (200,000 emails), overage $0.50/1,000, 30-day free trial (200 emails total maximum per customer, no card, verified domain required, one per workspace/domain)",
+      "Free trial $0 (200 emails); Managed Starter $19/mo (50,000 emails), Growth $49/mo (200,000 emails), monthly hard cap, no overage charge, 30-day free trial (200 emails total maximum per customer, no card, verified domain required, one per workspace/domain)",
     selfHost: "Roadmap — public install pack not released yet; managed live today",
     control: "Managed: your verified domain + log; own server/IP is self-host roadmap, not public yet",
     bestFor: "Teams that want managed sending today, ownership path on the roadmap",

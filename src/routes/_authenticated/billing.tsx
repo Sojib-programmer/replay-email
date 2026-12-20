@@ -31,14 +31,14 @@ const PLANS = [
     price: "$19",
     period: "/month",
     icon: Sparkles,
-    body: "50,000 emails/month included, overage $0.50 per 1,000. Hosted workspace with managed sending infrastructure and suppressions. 30-day free trial: 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.",
+    body: "50,000 emails/month, hard cap — sending pauses at the limit, no overage charge. Hosted workspace with managed sending infrastructure and suppressions. 30-day free trial: 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.",
   },
   {
     name: "Managed Growth",
     price: "$49",
     period: "/month",
     icon: Receipt,
-    body: "200,000 emails/month included, overage $0.50 per 1,000. Bounce handling at scale. 30-day free trial: 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.",
+    body: "200,000 emails/month, hard cap — sending pauses at the limit, no overage charge. Bounce handling at scale. 30-day free trial: 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.",
   },
 ] as const;
 

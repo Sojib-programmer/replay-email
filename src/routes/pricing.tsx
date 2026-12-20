@@ -8,7 +8,7 @@ import { seo } from "@/lib/seo";
 import { FAQS, PLANS } from "@/lib/site-content";
 
 const d =
-  "Replay pricing: $0 managed free trial (200 emails, no card), Managed Starter $19/month for 50,000 emails/month, Managed Growth $49/month for 200,000 emails/month, overage $0.50 per 1,000. Start a 30-day free trial — 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.";
+  "Replay pricing: $0 managed free trial (200 emails, no card), Managed Starter $19/month for 50,000 emails/month, Managed Growth $49/month for 200,000 emails/month, monthly hard cap, no overage charge. Start a 30-day free trial — 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.";
 export const Route = createFileRoute("/pricing")({
   head: () => seo("/pricing", "Pricing — Replay", d),
   component: Page,
@@ -22,7 +22,7 @@ const RAILS = [
 
 const COMPARE: [string, string, string, string][] = [
   ["Monthly emails included", "200 total (trial)", "50,000", "200,000"],
-  ["Overage", "— (trial cap)", "$0.50 / 1,000", "$0.50 / 1,000"],
+  ["Over quota", "Trial cap", "Hard cap — pauses, no overage charge", "Hard cap — pauses, no overage charge"],
   ["Free trial", "200 total, no card", "Included", "Included"],
   ["Verified domains + signed webhooks", "Yes", "Yes", "Yes"],
   ["Full message log", "Yes", "Yes", "Yes"],
