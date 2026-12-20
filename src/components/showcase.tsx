@@ -60,7 +60,7 @@ export function DashboardMock() {
         ))}
       </div>
       <p className="typing mt-4 font-mono text-xs text-muted-foreground">
-        POST /api/public/emails → 202 accepted
+        POST /api/public/emails → 200 accepted
       </p>
     </div>
   );

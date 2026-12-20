@@ -17,8 +17,11 @@ function Page() {
           <p className="mt-2">
             Each accepted email is stored with sender, recipients, subject, body and status so you
             can inspect outcomes. Today this is retained while your account is active; there is no
-            automatic deletion or body-expiry schedule yet. Do not send secrets you cannot have
-            retained in the log.
+            automatic deletion or body-expiry schedule yet — configurable retention is on the
+            roadmap. Guidance: bodies can contain password-reset links, verification codes,
+            invoices and personal data, so prefer short-lived links, never send passwords or
+            long-lived secrets by email, and request deletion when a log record is no longer
+            needed.
           </p>
         </section>
         <section>

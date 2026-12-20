@@ -3,10 +3,11 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { Reveal } from "@/components/reveal";
 import { CASE_STUDIES } from "@/lib/case-studies";
+import { ArchitectureDiagram, EcosystemDiagram } from "@/components/proof-diagrams";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 
 const d =
-  "Replay case studies by use case: Kyify authentication pilot Delivered, AffiLayer activation seed Sent, Resale marketplace, Marketplaces operator claim and Cyber enquiry onboarding — honest status, real proof, no invented numbers.";
+  "Replay proof library: Kyify, Resale.bd, Marketplaces.bd and Cyber.bd Delivered; AffiLayer seed Sent, delivery pending — honest status, ranges only, no invented numbers.";
 
 export const Route = createFileRoute("/case-studies/")({
   head: () => ({
@@ -37,6 +38,7 @@ function Page() {
           </p>
         </div>
       </Reveal>
+      <div className="grid gap-5 pb-10"><EcosystemDiagram /><ArchitectureDiagram /></div>
       <section aria-label="All case studies" className="grid gap-5 pb-14 md:grid-cols-2">
         {CASE_STUDIES.map((study, i) => (
           <Reveal key={study.slug} as="article" delay={(i % 2) * 80} className="feature-card premium-card rounded-2xl border bg-card p-6">

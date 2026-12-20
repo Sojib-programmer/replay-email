@@ -111,10 +111,10 @@ export const POSTS = [
     title: "Message replay and recovery, explained",
     date: "2026-12-10",
     excerpt:
-      "Every accepted message is stored with its payload and status, so a failed send can be inspected and replayed instead of lost.",
+      "Every accepted message is stored with its payload and status, so a failed send can be inspected instead of lost; one-click replay action is roadmap.",
     body: [
       "Most email failures are discovered after the fact: a webhook missed, a domain misconfigured, a delivery engine down. If the original payload is gone, the message is gone.",
-      "Replay stores each accepted email with sender, recipients, subject, body and status, with message detail and replay from the dashboard.",
+      "Replay stores each accepted email with sender, recipients, subject, body and status, with message detail in the dashboard; one-click replay action is on the roadmap, not live yet.",
       "That record is also the audit trail: what was accepted, when, and what state it reached.",
     ],
   },
@@ -127,7 +127,7 @@ export const POSTS = [
     body: [
       "Spam placement is usually authentication or reputation, not one magic word. Check SPF, DKIM and DMARC alignment first, then reverse DNS and the sending IP's history.",
       "Keep transactional mail on its own subdomain, honor bounces and complaints with suppressions, and watch the email log for failure patterns.",
-      "Replay keeps the full message record so you can inspect, fix and replay instead of guessing.",
+      "Replay keeps the full message record so you can inspect and fix instead of guessing.",
     ],
   },
   {
@@ -198,7 +198,7 @@ export const POSTS = [
     body: [
       "Email webhooks drive product state: delivered, bounced, complained. Because anyone can POST to a public endpoint, every Replay webhook is signed with HMAC-SHA256 — verify the signature against the raw request body before trusting an event.",
       "Delivery is at-least-once, so handlers must be idempotent: store the event ID, ignore duplicates, and make state transitions safe to repeat. Return a fast 2xx and process heavy work in a queue.",
-      "Pair signed webhooks with the Replay email log: when an event looks wrong, inspect the stored message, fix the cause and replay instead of guessing.",
+      "Pair signed webhooks with the Replay email log: when an event looks wrong, inspect the stored message, fix the cause instead of guessing.",
     ],
   },
   {

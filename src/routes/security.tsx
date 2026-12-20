@@ -29,8 +29,12 @@ function Page() {
         <section>
           <h2 className="text-lg font-semibold text-foreground">Webhook signing</h2>
           <p className="mt-2">
-            Deliveries carry a timestamp and HMAC-SHA256 signature so receivers can verify
-            authenticity and reject replays.
+            Deliveries carry a <code>replay-timestamp</code> (Unix seconds) and an HMAC-SHA256{" "}
+            <code>replay-signature</code> over <code>timestamp.body</code>. Verify the signature
+            with your endpoint secret, reject timestamps more than 5 minutes from your clock, and
+            deduplicate on <code>event_id</code> — retries reuse the same event id with a fresh
+            timestamp. Webhook retries run up to 7 attempts over about 39 hours; every attempt is
+            logged.
           </p>
         </section>
         <section>
