@@ -14,12 +14,12 @@ function Page() {
     <PublicPage>
       <PageHero
         eyebrow="Self-hosting"
-        title="Your email. Your infrastructure. Your control."
+        title="Self-hosting: roadmap, not public yet"
         lead={d}
       />
       <div className="grid gap-8 pb-4 text-[15px] leading-relaxed text-muted-foreground">
         <section>
-          <h2 className="text-xl font-semibold text-foreground">What you run</h2>
+          <h2 className="text-xl font-semibold text-foreground">What you would run (roadmap)</h2>
           <ul className="mt-3 list-disc space-y-1.5 pl-5">
             <li>The Replay web app and HTTP API.</li>
             <li>
@@ -55,8 +55,8 @@ function Page() {
         <section>
           <h2 className="text-xl font-semibold text-foreground">Costs</h2>
           <p className="mt-3">
-            Community Self-hosted is $0 software. You pay your infrastructure provider directly for
-            the server, IP and bandwidth.
+            There is no self-hosted price today because the public install pack is not released
+            yet. Managed Replay is live: free trial, then $19 or $49/month.
           </p>
         </section>
       </div>

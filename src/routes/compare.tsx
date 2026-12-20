@@ -10,7 +10,7 @@ const d =
 const FAQS = [
   {
     q: "Which email API is cheapest?",
-    a: "At low volume, free tiers from Resend, Postmark and Mailgun cost $0. At scale, Amazon SES à la carte at $0.10 per 1,000 emails and self-hosted Replay at $0 software (you pay for your server) are usually the cheapest routes.",
+    a: "At low volume, free tiers from Resend, Postmark and Mailgun cost $0. At scale, Amazon SES à la carte at $0.10 per 1,000 emails is usually the cheapest route at scale. Replay self-hosting is on the roadmap and not available yet, so it is not a price you can use today.",
   },
   {
     q: "Which service gives the most control?",
@@ -22,7 +22,7 @@ const FAQS = [
   },
   {
     q: "Is Replay a drop-in replacement for Resend or SendGrid?",
-    a: "Replay covers the transactional core — HTTP API, API keys, verified domains, signed webhooks and an email log — self-hosted or managed. It does not offer marketing campaign tooling.",
+    a: "Replay covers the transactional core — HTTP API, API keys, verified domains, signed webhooks and an email log — managed today (self-hosting on the roadmap). It does not offer marketing campaign tooling.",
   },
 ] as const;
 
@@ -54,10 +54,10 @@ const PROVIDERS = [
   {
     name: "Replay",
     pricing:
-      "Self-hosted $0 software; Managed Starter $19/mo (50,000 emails), Growth $49/mo (200,000 emails), overage $0.50/1,000, 30-day free trial (200 emails total maximum per customer, no card, verified domain required, one per workspace/domain)",
+      "Free trial $0 (200 emails); Managed Starter $19/mo (50,000 emails), Growth $49/mo (200,000 emails), overage $0.50/1,000, 30-day free trial (200 emails total maximum per customer, no card, verified domain required, one per workspace/domain)",
     selfHost: "Roadmap — public install pack not released yet; managed live today",
-    control: "Managed: your verified domain + log; self-host path: your IP and data",
-    bestFor: "Teams that want to own their sending stack",
+    control: "Managed: your verified domain + log; own server/IP is self-host roadmap, not public yet",
+    bestFor: "Teams that want managed sending today, ownership path on the roadmap",
     strengths: [
       "Verified-domain sending with full message log",
       "Flat plan pricing: $19/50k, $49/200k",
@@ -174,7 +174,7 @@ const TRADITIONAL: { label: string; traditional: string; replay: string }[] = [
     traditional:
       "Send from the provider's domain or shared IPs; your brand and reputation sit inside their system.",
     replay:
-      "Send from your verified domain (dedicated subdomain, SPF/DKIM/DMARC, custom MAIL FROM). Your reputation and message log stay yours — self-hosted or managed.",
+      "Send from your verified domain (dedicated subdomain, SPF/DKIM/DMARC, custom MAIL FROM). Your verified domain and message log stay visible to you on managed Replay today; self-hosting is on the roadmap.",
   },
   {
     label: "Inbound mail (hello@, support@)",

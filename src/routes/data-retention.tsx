@@ -51,7 +51,7 @@ function Page() {
           </p>
         </section>
         <section>
-          <h2 className="text-lg font-semibold text-foreground">Self-hosted</h2>
+          <h2 className="text-lg font-semibold text-foreground">Self-hosting (roadmap)</h2>
           <p className="mt-2">Retention is whatever you configure on your own infrastructure.</p>
         </section>
         <p className="text-sm">Last updated 2026-12-11. Replay is a MarketSync Global product.</p>

@@ -133,7 +133,7 @@ export function isFromReplay(rawBody, headers, secret) {
 
         <Section title="API reference">
           <p className="text-sm text-muted-foreground">
-            Base URL is this site (or your own host when self-hosting). Every endpoint authenticates
+            Base URL is this site. (Self-hosting is on the roadmap and not public yet.) Every endpoint authenticates
             with your API key as a bearer token:{" "}
             <code className="font-mono text-foreground">Authorization: Bearer rp_…</code>. Keys are
             shown once at creation and stored only as a hash. The sender domain must be verified

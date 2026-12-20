@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 
 const d =
-  "Partner with Replay: technology, integration, agency and reseller, and referral partnerships for the self-hosted transactional email API.";
+  "Partner with Replay: technology, integration, agency and reseller, and referral partnerships for the managed transactional email API (self-hosting on the roadmap).";
 
 export const Route = createFileRoute("/partnership")({
   head: () => ({
@@ -35,7 +35,7 @@ const TYPES: { icon: LucideIcon; title: string; body: string; points: string[] }
   {
     icon: Blocks,
     title: "Technology partnership",
-    body: "Build on Replay's API, webhooks and self-hosted stack, or bundle Replay into your platform.",
+    body: "Build on Replay's managed API and webhooks today (self-hosting on the roadmap), or bundle Replay into your platform.",
     points: [
       "API and webhook integration support",
       "Self-hosting deployment guidance",

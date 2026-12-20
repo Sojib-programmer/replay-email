@@ -264,7 +264,7 @@ function Page() {
           <p className="leading-relaxed text-muted-foreground">
             <strong className="text-foreground">Replay</strong> (replay.email) is a transactional
             email API for developers: an HTTP API with API keys, verified domains, signed webhooks
-            and an email log, available self-hosted on your own infrastructure or as a managed
+            and an email log, available as a managed service today (self-hosting on the roadmap, not public yet) or as a managed
             service. Replay launched on 10 December 2026 and is a product of{" "}
             <strong className="text-foreground">MarketSync Global</strong>, founded by{" "}
             <strong className="text-foreground">Sojib Ahmmed</strong>, Founder &amp; CEO. Your

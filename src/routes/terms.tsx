@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
-const d = "Terms for the Replay self-hosted and managed transactional email API.";
+const d = "Terms for the Replay managed transactional email API. Self-hosting is on the roadmap and not public yet.";
 export const Route = createFileRoute("/terms")({
   head: () => seo("/terms", "Terms of Service — Replay", d),
   component: Page,
@@ -15,7 +15,7 @@ function Page() {
           <h2 className="text-lg font-semibold text-foreground">1. Service</h2>
           <p className="mt-2">
             Replay provides a transactional email API, dashboard, verified domains, API keys,
-            webhooks and email log, available self-hosted and as managed plans.
+            webhooks and email log, available as managed plans today; self-hosting is on the roadmap and not public yet.
           </p>
         </section>
         <section>

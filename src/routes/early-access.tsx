@@ -3,7 +3,7 @@ import { PageHero, PublicPage } from "@/components/public-layout";
 import { Button } from "@/components/ui/button";
 import { seo } from "@/lib/seo";
 
-const d = "Get started with Replay, the self-hosted transactional email API you own.";
+const d = "Get started with Replay, the managed transactional email API (self-hosting on the roadmap, not public yet).";
 export const Route = createFileRoute("/early-access")({
   head: () => seo("/early-access", "Get started — Replay", d),
   component: Page,

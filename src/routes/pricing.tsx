@@ -8,7 +8,7 @@ import { seo } from "@/lib/seo";
 import { FAQS, PLANS } from "@/lib/site-content";
 
 const d =
-  "Replay pricing: Community Self-hosted $0 on your own infrastructure, Managed Starter $19/month for 50,000 emails/month, Managed Growth $49/month for 200,000 emails/month, overage $0.50 per 1,000. Start a 30-day free trial — 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.";
+  "Replay pricing: $0 managed free trial (200 emails, no card), Managed Starter $19/month for 50,000 emails/month, Managed Growth $49/month for 200,000 emails/month, overage $0.50 per 1,000. Start a 30-day free trial — 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.";
 export const Route = createFileRoute("/pricing")({
   head: () => seo("/pricing", "Pricing — Replay", d),
   component: Page,
@@ -21,13 +21,14 @@ const RAILS = [
 ] as const;
 
 const COMPARE: [string, string, string, string][] = [
-  ["Monthly emails included", "Your infrastructure", "50,000", "200,000"],
-  ["Overage", "—", "$0.50 / 1,000", "$0.50 / 1,000"],
-  ["Free trial", "—", "200 total, no card", "200 total, no card"],
+  ["Monthly emails included", "200 total (trial)", "50,000", "200,000"],
+  ["Overage", "— (trial cap)", "$0.50 / 1,000", "$0.50 / 1,000"],
+  ["Free trial", "200 total, no card", "Included", "Included"],
   ["Verified domains + signed webhooks", "Yes", "Yes", "Yes"],
   ["Full message log", "Yes", "Yes", "Yes"],
   ["MCP for AI agents", "Yes", "Yes", "Yes"],
   ["Inbound forwarding aliases", "—", "5 (paid)", "25 (paid)"],
+  ["Self-hosting", "Roadmap, not public yet", "Roadmap", "Roadmap"],
 ];
 
 function Page() {
@@ -84,7 +85,7 @@ function Page() {
             <thead>
               <tr className="border-b bg-muted/50">
                 <th scope="col" className="p-4 font-semibold"> </th>
-                <th scope="col" className="p-4 font-semibold">Self-hosted $0</th>
+                <th scope="col" className="p-4 font-semibold">Free trial $0</th>
                 <th scope="col" className="p-4 font-semibold text-primary">Starter $19</th>
                 <th scope="col" className="p-4 font-semibold">Growth $49</th>
               </tr>
@@ -124,7 +125,7 @@ function Page() {
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">FAQ</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Pricing questions</h2>
         <div className="mt-8 divide-y rounded-2xl border bg-card">
-          {FAQS.filter((f) => /trial|managed plan|pay|self-hosted cost|cancel/i.test(f.q)).map((f) => (
+          {FAQS.filter((f) => /trial|managed plan|pay|self-hosting available|cancel/i.test(f.q)).map((f) => (
             <details key={f.q} className="group px-6 py-5">
               <summary className="cursor-pointer font-medium">{f.q}</summary>
               <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">{f.a}</p>
@@ -132,8 +133,8 @@ function Page() {
           ))}
         </div>
         <p className="mt-5 text-sm text-muted-foreground">
-          Self-hosted pricing excludes your server, IP, bandwidth and any relay — billed by your
-          providers, not Replay. Inbound forwarding is paid-only, managed onboarding, destination
+          Self-hosting is on the roadmap and not public yet, so there is no self-hosted plan or
+          price today. Inbound forwarding is paid-only, managed onboarding, destination
           verification required.
         </p>
       </Reveal>

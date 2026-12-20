@@ -1,7 +1,7 @@
 # Replay (replay.email) — full reference for AI agents
 
-> Your email. Your infrastructure. Your control. Replay is the transactional
-> email API you own: managed sending on your verified domain, or self-hosted
+> Replay is the transactional
+> email API you own: managed sending on your verified domain (self-hosting on the roadmap, not public yet)
 > on your own server. A MarketSync Global product, launched 10 December 2026.
 > Founder: Sojib Ahmmed. Canonical site: https://replay.email
 
@@ -36,11 +36,11 @@
   repository under packages/sdk and packages/cli — install from the repo,
   NOT from the npm registry yet.
 - Managed sending runs through Amazon SES (eu-north-1, EU). Self-hosted
-  Managed Replay sends via Amazon SES eu-north-1. Self-hosting runs app, database and Postal on your own server; install pack roadmap.
+  Managed Replay sends via Amazon SES eu-north-1. Self-hosting would run app, database and Postal on your own server; public install pack and open-source release are roadmap, not public yet.
 
 ## Pricing and trial (honest state)
 
-- Community Self-hosted: $0 software; you provide server, IP and DNS.
+- Free trial: $0 managed, 200 emails total, no card. Self-hosting: roadmap, not public yet, no self-hosted plan or price today.
 - Managed Starter: $19/month, 50,000 emails/month. Managed Growth: $49/month,
   200,000 emails/month. Overage $0.50 per 1,000.
 - Free trial: 30 days, 200 recipients total maximum per customer (to+cc+bcc
@@ -77,7 +77,7 @@ Idempotency-Key, handle 422/429 errors, verify webhook signatures.
 
 ## Key pages
 
-- Home: https://replay.email/ — the email API you own
+- Home: https://replay.email/ — managed email API; self-hosting roadmap
 - Developers (SDK, CLI, MCP, AI prompt): https://replay.email/developers
 - Documentation / API reference: https://replay.email/docs
 - Pricing: https://replay.email/pricing

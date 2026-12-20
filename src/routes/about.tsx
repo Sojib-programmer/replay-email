@@ -6,7 +6,7 @@ import { VisionMission } from "@/components/vision-mission";
 import { ORGANIZATION, jsonLd, seo } from "@/lib/seo";
 
 const d =
-  "About Replay: launched 10 December 2026, the self-hosted transactional email API you own. A MarketSync Global product, founded by Sojib Ahmmed.";
+  "About Replay: launched 10 December 2026, the managed transactional email API (self-hosting on the roadmap, not public yet). A MarketSync Global product, founded by Sojib Ahmmed.";
 export const Route = createFileRoute("/about")({
   head: () => ({
     ...seo("/about", "About — Replay", d),

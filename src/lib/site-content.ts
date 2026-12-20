@@ -1,7 +1,7 @@
 export const FAQS = [
   {
     q: "Is Replay available today?",
-    a: "Replay gives you the HTTP API, API keys, verified domains, signed webhooks and a full email log — self-hosted on infrastructure you control, or managed by Replay.",
+    a: "Replay gives you the HTTP API, API keys, verified domains, signed webhooks and a full email log — managed by Replay today (self-hosting is on the roadmap, not public yet).",
   },
   {
     q: "Is it open source?",
@@ -9,7 +9,7 @@ export const FAQS = [
   },
   {
     q: "What does self-hosted mean here?",
-    a: "You run the sending stack on infrastructure you control: the Replay app, its database, and a mail engine such as Postal on a server with a public IP, outbound port 25 and reverse DNS. You own the IP reputation and the data.",
+    a: "Roadmap only, not available yet: running the Replay app, its database, and a mail engine such as Postal on infrastructure you control. The public install pack and open-source release are not public yet; managed Replay is live today.",
   },
   {
     q: "Does Replay support SMTP?",
@@ -24,8 +24,8 @@ export const FAQS = [
     a: "Yes — start a 30-day free trial with 200 emails total maximum per customer. No card required. A verified sending domain is required, and the trial is limited to one per workspace and domain, with suppression and rate-limit abuse controls.",
   },
   {
-    q: "What does Community Self-hosted cost?",
-    a: "The software price is $0. You provide and pay for your own infrastructure: server, IP, DNS and any relay you choose.",
+    q: "Is self-hosting available today?",
+    a: "No. Self-hosting, the public install pack and the open-source release are on the roadmap and not public yet, so there is no self-hosted plan to buy or download today. Managed Replay is live: free trial, then $19 or $49/month.",
   },
   {
     q: "How do I pay, and are taxes included?",
@@ -33,7 +33,7 @@ export const FAQS = [
   },
   {
     q: "Can I cancel anytime?",
-    a: "Yes. Cancel anytime; a paid managed plan stays active until the end of the current billing period and does not renew after that. Cancelling never deletes your self-hosted deployment or your data.",
+    a: "Yes. Cancel anytime; a paid managed plan stays active until the end of the current billing period and does not renew after that. Your data export and deletion rights are described in the privacy policy and DPA.",
   },
   {
     q: "How are API keys stored?",
@@ -43,17 +43,18 @@ export const FAQS = [
 
 export const PLANS = [
   {
-    name: "Community Self-hosted",
+    name: "Free trial",
     price: "$0",
-    period: "software price",
+    period: "30 days, managed",
 
     points: [
-      "Run Replay on your own infrastructure",
-      "HTTP API, domains, webhooks, email log",
-      "You provide server, IP and DNS",
-      "Community support",
+      "200 emails total maximum per customer",
+      "No card, verified domain required",
+      "One trial per workspace/domain",
+      "HTTP API, mailbox, domains, webhooks, email log",
+      "Self-hosting: roadmap, not public yet",
     ],
-    cta: "Get started",
+    cta: "Start free trial",
   },
   {
     name: "Managed Starter",
@@ -101,7 +102,7 @@ export const POSTS = [
     excerpt: "Control over IP reputation, data and cost is why Replay is infrastructure you own.",
     body: [
       "Transactional email sits on the critical path of signups, receipts and password resets. When a hosted provider owns the sending IP, the logs and the pricing, your product inherits their limits.",
-      "Replay is built the other way: an HTTP API and dashboard you run yourself, with a mail engine such as Postal on a server you control.",
+      "Replay is built toward that ownership path: managed sending is live today, while the public self-host pack (app, database and a mail engine such as Postal on your server) is on the roadmap and not public yet.",
       "Suppressions are live; SMTP submission and templates are roadmap, not live yet.",
     ],
   },
@@ -138,7 +139,7 @@ export const POSTS = [
     body: [
       "SPF lists servers allowed to send for your domain — publish one valid record. DKIM signs each message with a key whose public half lives in DNS. DMARC tells receivers what to do when alignment fails.",
       "Start DMARC in monitoring mode, read reports, fix legitimate senders, then strengthen the policy.",
-      "Verify your domain in Replay and keep records aligned with your sending engine (Amazon SES managed, or Postal self-hosted).",
+      "Verify your domain in Replay and keep records aligned with the managed sending engine (Amazon SES today).",
     ],
   },
   {
@@ -162,7 +163,7 @@ export const POSTS = [
     body: [
       "Hosted APIs are fast to start and bill per message on shared infrastructure. Self-hosting trades server operations for your own IP reputation, data and flat infrastructure cost.",
       "The right choice depends on volume, compliance and how much of the stack your team wants to own.",
-      "Replay is $0 self-hosted software, with managed plans when you want us to run it.",
+      "Managed Replay is live today ($19/$49 per month after a free trial); a public self-host release is on the roadmap and not available yet, so do not plan a deployment around it today.",
     ],
   },
   {

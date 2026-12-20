@@ -26,7 +26,7 @@ import { ORGANIZATION, seo, SITE } from "@/lib/seo";
 import { FAQS, PLANS } from "@/lib/site-content";
 
 const description =
-  "Send welcome, receipt and sign-in emails from your own domain — by API, mailbox, or your AI agent. Managed today, self-host path yours.";
+  "Send welcome, receipt and sign-in emails from your own domain — by API, mailbox, or your AI agent. Managed today; self-hosting on the roadmap, not public yet.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -228,16 +228,16 @@ function Index() {
         </h2>
         <p className="mt-3 max-w-2xl leading-[1.7] text-muted-foreground">
           Your application calls the Replay API. Messages are validated, stored and queued, then
-          handed to Amazon SES for managed delivery (Postal is the self-hosted path). Webhooks report each
+          handed to Amazon SES for managed delivery (Postal is the planned self-host engine, roadmap only). Webhooks report each
           state change back to your systems.
         </p>
         <div className="mt-8">
           <ArchitectureFlow />
         </div>
         <p className="mt-4 text-sm text-muted-foreground">
-          Managed Replay delivers via Amazon SES from your verified domain; self-hosting Postal keeps server and IP yours.{" "}
+          Managed Replay delivers via Amazon SES from your verified domain; self-hosting (roadmap, not public yet) would keep server and IP yours.{" "}
           <Link to="/self-hosting" className="text-primary underline-offset-4 hover:underline">
-            How self-hosting works
+            Self-hosting roadmap
           </Link>
         </p>
       </Reveal>
@@ -268,21 +268,21 @@ function Index() {
                   Sending IP
                 </th>
                 <td className="p-4">Shared provider pools</td>
-                <td className="p-4">Your server, your IP reputation</td>
+                <td className="p-4">Managed today; own IP is self-host roadmap</td>
               </tr>
               <tr className="border-b">
                 <th scope="row" className="p-4 text-foreground">
                   Data & logs
                 </th>
                 <td className="p-4">Provider dashboard</td>
-                <td className="p-4">Your database, full message log</td>
+                <td className="p-4">Full message log you can inspect</td>
               </tr>
               <tr>
                 <th scope="row" className="p-4 text-foreground">
                   Pricing
                 </th>
                 <td className="p-4">Per-message tiers</td>
-                <td className="p-4">$0 self-hosted software</td>
+                <td className="p-4">$0 trial, then $19/$49 managed</td>
               </tr>
             </tbody>
           </table>
@@ -294,8 +294,8 @@ function Index() {
           Pricing
         </h2>
         <p className="mt-3 leading-[1.7] text-muted-foreground">
-          Community Self-hosted is $0 software; you provide infrastructure. Managed plans start at
-          $19/month.
+          Start with a $0 managed free trial. Managed plans start at $19/month. Self-hosting is
+          on the roadmap and not public yet.
         </p>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {PLANS.map((p, i) => (

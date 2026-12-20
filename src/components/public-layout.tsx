@@ -168,7 +168,7 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Transactional email and mailbox infrastructure you control — managed today, self-host path yours.
+            Managed transactional email and mailbox infrastructure — live today; self-hosting on the roadmap, not public yet.
           </p>
           <p className="mt-5 text-sm text-muted-foreground">
             A <a href="https://marketsyncglobal.com" target="_blank" rel="noreferrer" className="font-semibold text-foreground underline-offset-4 hover:underline">MarketSync Global</a> product

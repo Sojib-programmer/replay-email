@@ -12,10 +12,10 @@ function Page() {
       <PageHero eyebrow="Refund Policy" title="Refund Policy" lead={d} />
       <div className="grid gap-7 pb-20 text-[15px] leading-relaxed text-muted-foreground">
         <section>
-          <h2 className="text-lg font-semibold text-foreground">Self-hosted</h2>
+          <h2 className="text-lg font-semibold text-foreground">Self-hosting (roadmap)</h2>
           <p className="mt-2">
-            Community Self-hosted software is $0; infrastructure you buy from third parties is
-            billed by those providers under their terms.
+            Self-hosting is not available yet and nothing is sold for it today, so there is no
+            self-hosted charge to refund.
           </p>
         </section>
         <section>

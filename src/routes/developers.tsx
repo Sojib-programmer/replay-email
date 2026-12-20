@@ -114,14 +114,14 @@ function Page() {
         <Section
           icon={<Package />}
           title="TypeScript SDK"
-          body="Typed client for sending, listing and inspecting email. Install from the repository package (packages/sdk) — it is not on the npm registry yet. Create an API key in the dashboard, and point baseUrl at your own host when self-hosting."
+          body="Typed client for sending, listing and inspecting email. Install from the repository package (packages/sdk) — it is not on the npm registry yet. Create an API key in the dashboard, and point baseUrl at https://replay.email today."
           code={SDK_CODE}
           codeTitle="TypeScript"
         />
         <Section
           icon={<Terminal />}
           title="CLI"
-          body="Send and inspect email from the terminal. Authenticate with REPLAY_API_KEY; set REPLAY_BASE_URL for a self-hosted Replay. The CLI ships in packages/cli in the repository — not on the npm registry yet."
+          body="Send and inspect email from the terminal. Authenticate with REPLAY_API_KEY; REPLAY_BASE_URL defaults to the managed service. The CLI ships in packages/cli in the repository — not on the npm registry yet."
           code={CLI_CODE}
           codeTitle="shell"
         />

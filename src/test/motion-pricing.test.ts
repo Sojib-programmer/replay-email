@@ -6,6 +6,10 @@ describe("premium motion + pricing trim",()=>{
  it("only $0/$19/$49 plans, no Business/Custom",()=>{
    expect(PLANS.map(p=>p.price)).toEqual(["$0","$19","$49"]);
    expect(JSON.stringify(PLANS)).not.toMatch(/Business|Custom/);
+   // $0 is the managed free trial; self-hosting must read roadmap, never ready today.
+   expect(PLANS[0].name).toBe("Free trial");
+   expect(JSON.stringify(PLANS)).not.toMatch(/Community Self-hosted|\$0 self-hosted/);
+   expect(JSON.stringify(PLANS)).toContain("Self-hosting: roadmap, not public yet");
  });
  it("reveal is reduced-motion safe and SSR-visible",()=>{
    const css=read("../styles.css"); const comp=read("../components/reveal.tsx");

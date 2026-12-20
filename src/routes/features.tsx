@@ -9,7 +9,7 @@ import { Reveal } from "@/components/reveal";
 import { AutomationShowcase } from "@/components/automation-showcase";
 import { seo } from "@/lib/seo";
 
-const d = "Replay features: HTTP email API, mailbox, verified domains, signed webhooks, suppressions and a full message log — managed today, self-host path yours.";
+const d = "Replay features: HTTP email API, mailbox, verified domains, signed webhooks, suppressions and a full message log — managed today; self-hosting on the roadmap, not public yet.";
 export const Route = createFileRoute("/features")({
   head: () => seo("/features", "Features — Replay", d),
   component: Page,

@@ -20,11 +20,11 @@ export const Route = createFileRoute("/_authenticated/billing")({
 
 const PLANS = [
   {
-    name: "Community Self-hosted",
+    name: "Free trial",
     price: "$0",
-    period: "software",
+    period: "30 days, managed",
     icon: Server,
-    body: "Run Replay on your own server, IP and DNS. You own the full sending stack.",
+    body: "200 emails total, no card, verified domain required. Self-hosting is on the roadmap and not public yet — there is no self-hosted plan today.",
   },
   {
     name: "Managed Starter",

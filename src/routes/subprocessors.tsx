@@ -53,8 +53,8 @@ function Page() {
           </table>
         </div>
         <p>
-          Self-hosted Replay uses none of these for your mail: your server, your database, your mail
-          engine. Postal is the self-hosted delivery option and is not a managed subprocessor. We
+          Self-hosting is on the roadmap and not public yet, so no self-hosted deployment uses
+          these today. Postal is the planned self-host engine and is not a managed subprocessor. We
           update this page before adding a subprocessor that materially changes processing; see the{" "}
           <Link to="/dpa" className="text-primary underline-offset-4 hover:underline">
             DPA

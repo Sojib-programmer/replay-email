@@ -11,7 +11,7 @@ const ENTRIES = [
   {
     date: "2026-12-10",
     title: "Replay launched",
-    body: "Replay launched on 10 December 2026: the self-hosted transactional email API you own, by MarketSync Global.",
+    body: "Replay launched on 10 December 2026: the managed transactional email API (self-hosting on the roadmap, not public yet), by MarketSync Global.",
   },
   {
     date: "2026-12-10",
