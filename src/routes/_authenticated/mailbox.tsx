@@ -53,6 +53,8 @@ export const Route = createFileRoute("/_authenticated/mailbox")({
 
 type Draft = {
   id: string;
+  from_local: string | null;
+  from_domain: string | null;
   to_address: string;
   subject: string;
   body: string;
@@ -93,6 +95,7 @@ function MailboxPage() {
     inReplyTo?: string;
   }>({ to: "", subject: "", body: "" });
   const [fromLocal, setFromLocal] = useState<FromLocalPart>("hello");
+  const [composeError, setComposeError] = useState<string | null>(null);
   const [domainId, setDomainId] = useState("");
   const { data: verifiedDomains = [] } = useQuery({
     queryKey: ["verified-domains"],
@@ -128,7 +131,7 @@ function MailboxPage() {
     queryFn: async () => {
       const { data, error } = await untyped
         .from("mailbox_drafts")
-        .select("id, to_address, subject, body, in_reply_to, updated_at")
+        .select("id, from_local, from_domain, to_address, subject, body, in_reply_to, updated_at")
         .order("updated_at", { ascending: false })
         .limit(100);
       if (error) throw error;
@@ -164,6 +167,10 @@ function MailboxPage() {
       saveMailboxDraft({
         data: {
           ...(compose.draftId ? { id: compose.draftId } : {}),
+          fromLocal,
+          ...(verifiedDomains.find((d) => d.id === selectedDomainId)
+            ? { fromDomain: verifiedDomains.find((d) => d.id === selectedDomainId)!.name }
+            : {}),
           to: compose.to,
           subject: compose.subject,
           body: compose.body,
@@ -171,12 +178,20 @@ function MailboxPage() {
         },
       }),
     onSuccess: (r) => {
-      if (!r.ok) return void toast.error(r.error);
+      if (!r.ok) {
+        setComposeError(r.error);
+        return void toast.error(r.error);
+      }
+      setComposeError(null);
       toast.success("Draft saved");
       setComposeOpen(false);
       invalidate();
     },
-    onError: () => toast.error("Could not save draft"),
+    onError: (e) => {
+      const msg = e instanceof Error && e.message ? e.message : "Could not save draft";
+      setComposeError(msg);
+      toast.error(msg);
+    },
   });
   const send = useMutation({
     mutationFn: () =>
@@ -192,13 +207,24 @@ function MailboxPage() {
         },
       }),
     onSuccess: (r) => {
-      if (!r.ok) return void toast.error(r.error);
+      if (!r.ok) {
+        setComposeError(r.error);
+        return void toast.error(r.error);
+      }
+      setComposeError(null);
       toast.success(`Email ${r.status} from ${r.from}`);
       setCompose({ to: "", subject: "", body: "" });
       setComposeOpen(false);
       invalidate();
     },
-    onError: () => toast.error("Could not send email"),
+    onError: (e) => {
+      const msg =
+        e instanceof Error && e.message
+          ? `Could not send: ${e.message}`
+          : "Could not send email. Check To, Subject and Message, then try again.";
+      setComposeError(msg);
+      toast.error(msg);
+    },
   });
   const removeDraft = useMutation({
     mutationFn: (id: string) => deleteMailboxDraft({ data: { id } }),
@@ -289,6 +315,15 @@ function MailboxPage() {
                       type="button"
                       className="min-h-11 min-w-0 flex-1 text-left"
                       onClick={() => {
+                        setComposeError(null);
+                        if (d.from_local && (FROM_LOCAL_PARTS as readonly string[]).includes(d.from_local))
+                          setFromLocal(d.from_local as FromLocalPart);
+                        const draftDomain = verifiedDomains.find((v) => v.name === d.from_domain);
+                        if (draftDomain) setDomainId(draftDomain.id);
+                        else if (d.from_domain)
+                          setComposeError(
+                            `Draft From domain ${d.from_domain} is no longer verified — choose a verified From domain before sending.`,
+                          );
                         setCompose({
                           draftId: d.id,
                           to: d.to_address,
@@ -303,6 +338,7 @@ function MailboxPage() {
                         {d.subject || "(no subject)"}
                       </span>
                       <span className="block truncate text-xs text-muted-foreground">
+                        {d.from_domain ? `From ${d.from_local ?? "hello"}@${d.from_domain} · ` : ""}
                         To {d.to_address || "—"} ·{" "}
                         {formatDistanceToNow(new Date(d.updated_at), { addSuffix: true })}
                       </span>
@@ -496,8 +532,23 @@ function MailboxPage() {
                 onChange={(e) => setCompose({ ...compose, body: e.target.value })}
               />
             </div>
+            {composeError ? (
+              <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                {composeError}
+              </p>
+            ) : null}
             <div className="flex gap-2">
-              <Button onClick={() => send.mutate()} disabled={send.isPending || verifiedDomains.length === 0}>
+              <Button
+                onClick={() => {
+                  if (!compose.to.trim() || !compose.subject.trim() || !compose.body.trim()) {
+                    setComposeError("To, Subject and Message are all required before sending.");
+                    return;
+                  }
+                  setComposeError(null);
+                  send.mutate();
+                }}
+                disabled={send.isPending || verifiedDomains.length === 0}
+              >
                 <Send aria-hidden="true" /> Send
               </Button>
               <Button

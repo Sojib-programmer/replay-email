@@ -56,3 +56,10 @@ create policy mailbox_drafts_owner on public.mailbox_drafts
 grant select on public.mailbox_threads, public.mailbox_messages, public.mailbox_drafts to authenticated;
 grant all on public.mailbox_threads, public.mailbox_messages, public.mailbox_drafts to service_role;
 notify pgrst, 'reload schema';
+-- Draft From persistence (21 Dec 2026): reopening a draft must restore
+-- the exact From identity, not reset to hello@<newest domain>.
+alter table public.mailbox_drafts
+  add column if not exists from_local text not null default 'hello'
+    check (from_local in ('hello','enquiry','support')),
+  add column if not exists from_domain text;
+notify pgrst, 'reload schema';

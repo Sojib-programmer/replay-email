@@ -12,6 +12,16 @@ export type StoredFolder = Exclude<MailboxFolder, "drafts" | "starred">;
 
 export const draftSchema = z.object({
   id: z.string().uuid().optional(),
+  // From identity persists with the draft (21 Dec bug: reopening a draft
+  // reset From to hello@<newest domain>). Server verifies fromDomain is
+  // one of the account's verified domains before storing it.
+  fromLocal: fromLocalPartSchema,
+  fromDomain: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^(?=.{4,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/)
+    .optional(),
   to: z.string().trim().max(500).default(""),
   subject: z.string().trim().max(500).default(""),
   body: z.string().max(100_000).default(""),
@@ -133,10 +143,31 @@ export function mailboxAllowance(plan: "trial" | "launch" | "starter" | "growth"
   if (plan === "launch") return { mailboxes: 2, drafts: 100, storedMessages: 10_000, sendsPerDay: 500 };
   return { mailboxes: 3, drafts: 200, storedMessages: 20_000, sendsPerDay: 1000 };
 }
+/** Mailbox allowance counts domains actually used as mailboxes
+ * (sent from / received at), first-come — NOT the oldest verified
+ * domains. The old oldest-first rule silently blocked e.g.
+ * enquiry@tx.cyber.bd (11th verified domain) on a 3-mailbox plan
+ * while the UI offered every verified domain (21 Dec bug). */
 export function mailboxDomainAllowed(
-  verifiedDomainsOldestFirst: readonly string[],
+  usedMailboxDomains: readonly string[],
   domain: string,
   allowance: { mailboxes: number },
 ): boolean {
-  return verifiedDomainsOldestFirst.slice(0, allowance.mailboxes).includes(domain);
+  const used = [...new Set(usedMailboxDomains.map((d) => d.toLowerCase()))];
+  return used.includes(domain.toLowerCase()) || used.length < allowance.mailboxes;
+}
+
+/** A provider-level failure is not a successful mailbox send: the
+ * draft must be kept and the error surfaced, never saved as Sent. */
+export function mailboxSendOutcome(status: "queued" | "sent" | "failed"): {
+  ok: boolean;
+  error?: string;
+} {
+  return status === "failed"
+    ? {
+        ok: false,
+        error:
+          "Sending failed at the provider. Your draft is kept — check the From domain under Domains, then try again. The email log has the exact reason.",
+      }
+    : { ok: true };
 }

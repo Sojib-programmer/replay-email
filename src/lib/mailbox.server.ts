@@ -6,6 +6,7 @@ import {
   inboundFolder,
   mailboxAllowance,
   mailboxDomainAllowed,
+  mailboxSendOutcome,
   snippetOf,
   threadKeyFor,
   type DraftInput,
@@ -53,6 +54,35 @@ async function verifiedDomains(userId: string): Promise<string[]> {
   return (data ?? []).map((d) => d.name as string);
 }
 
+/** Domains already used as mailboxes: sender domain of Sent copies +
+ * recipient domains of stored inbound. Allowance is first-come. */
+async function usedMailboxDomains(userId: string): Promise<string[]> {
+  const { data } = await db
+    .from("mailbox_messages")
+    .select("folder, from_address, to_addresses")
+    .eq("user_id", userId);
+  const used = new Set<string>();
+  for (const row of (data ?? []) as Row[]) {
+    if (row["folder"] === "sent") {
+      const d = parseAddress(String(row["from_address"] ?? ""))?.split("@")[1];
+      if (d) used.add(d);
+    } else {
+      for (const to of (row["to_addresses"] as string[] | null) ?? []) {
+        const d = parseAddress(to)?.split("@")[1];
+        if (d) used.add(d);
+      }
+    }
+  }
+  return [...used];
+}
+
+function allowanceError(allow: { mailboxes: number }, used: string[], domain: string) {
+  return {
+    ok: false as const,
+    error: `Your plan includes ${allow.mailboxes} mailbox domain${allow.mailboxes === 1 ? "" : "s"} and ${used.length} ${used.length === 1 ? "is" : "are"} already in use (${used.join(", ")}). ${domain} is not one of them — upgrade or send from an in-use domain.`,
+  };
+}
+
 export async function saveDraftFor(userId: string, input: DraftInput) {
   if (!input.id) {
     const allow = await allowanceFor(userId);
@@ -60,8 +90,12 @@ export async function saveDraftFor(userId: string, input: DraftInput) {
     if (((existing as unknown[] | null)?.length ?? 0) >= allow.drafts)
       return { ok: false as const, error: `Draft limit reached (${allow.drafts}). Upgrade for more.` };
   }
+  if (input.fromDomain && !(await verifiedDomains(userId)).includes(input.fromDomain))
+    return { ok: false as const, error: `From domain ${input.fromDomain} is not verified on your account.` };
   const row = {
     user_id: userId,
+    from_local: input.fromLocal,
+    from_domain: input.fromDomain ?? null,
     to_address: input.to,
     subject: input.subject,
     body: input.body,
@@ -127,8 +161,8 @@ export async function sendMailboxFor(
     .maybeSingle();
   if (!domain) return { ok: false as const, error: "Verify a domain under Domains first." };
   const allow = await allowanceFor(userId);
-  if (!mailboxDomainAllowed(await verifiedDomains(userId), domain.name, allow))
-    return { ok: false as const, error: `Free plan includes 1 mailbox. Upgrade to use more mailboxes.` };
+  const used = await usedMailboxDomains(userId);
+  if (!mailboxDomainAllowed(used, domain.name, allow)) return allowanceError(allow, used, domain.name);
   const dayStart = new Date(); dayStart.setUTCHours(0,0,0,0);
   const { data: sentToday } = await db.from("mailbox_messages").select("id")
     .eq("user_id", userId).eq("folder", "sent").gte("created_at", dayStart.toISOString());
@@ -142,6 +176,8 @@ export async function sendMailboxFor(
     { from, to, subject: input.subject, text: input.body },
   );
   if (!result.ok) return { ok: false as const, error: result.message };
+  const outcome = mailboxSendOutcome(result.status);
+  if (!outcome.ok) return { ok: false as const, error: outcome.error!, id: result.id, status: result.status, from };
   const key = threadKeyFor(input.subject, input.inReplyTo);
   await db.from("mailbox_messages").insert({
     user_id: userId,
@@ -176,7 +212,7 @@ export async function ingestInbound(mail: InboundMail) {
   if (!domain) return { ok: false, status: 404, error: "No verified mailbox domain" };
   const userId = domain.user_id as string;
   const allow = await allowanceFor(userId);
-  if (!mailboxDomainAllowed(await verifiedDomains(userId), domainName, allow))
+  if (!mailboxDomainAllowed(await usedMailboxDomains(userId), domainName, allow))
     return { ok: false, status: 403, error: "Mailbox limit for plan" };
   if (mail.messageId) {
     const { data: existing } = await db
