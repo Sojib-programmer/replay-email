@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import { createWebhookDispatcher } from "./webhook-dispatch";
-import { deliveryRow } from "./webhook-log";
+import { deliveryRow, replayDueRetries, type DueRetry, type RetryStore } from "./webhook-log";
 
 /**
  * Database glue for webhook delivery (hardened 21 Dec 2026).
@@ -11,31 +11,6 @@ import { deliveryRow } from "./webhook-log";
  *   Payload is null on delivered/dead rows. No secrets stored.
  * - SSRF guard runs inside the dispatcher on every attempt.
  */
-type Row = Record<string, unknown>;
-const db = supabaseAdmin as unknown as {
-  from: (t: string) => {
-    insert: (v: Row) => Promise<{ error: { message: string } | null }>;
-    select: (c: string) => {
-      eq: (c: string, v: string) => {
-        lte: (c: string, v: string) => {
-          not: (c: string, op: string, v: null) => {
-            order: (c: string, o: object) => {
-              limit: (n: number) => Promise<{ data: Row[] | null }>;
-            };
-          };
-        };
-      };
-    };
-    update: (v: Row) => {
-      eq: (c: string, v: string) => {
-        lte: (c: string, v: string) => {
-          select: (c: string) => Promise<{ data: { id: string }[] | null }>;
-        };
-      };
-    };
-  };
-};
-
 const dispatcher = createWebhookDispatcher({
   onAttempt: async (log) => {
     await supabaseAdmin
@@ -46,7 +21,7 @@ const dispatcher = createWebhookDispatcher({
       })
       .eq("id", log.webhookId);
     if (!log.userId) return;
-    const { error } = await db.from("webhook_deliveries").insert(
+    const { error } = await supabaseAdmin.from("webhook_deliveries").insert(
       deliveryRow({
         eventId: log.eventId,
         webhookId: log.webhookId,
@@ -87,49 +62,84 @@ export async function dispatchWebhooks(
   return eventId;
 }
 
-/**
- * Durable webhook retry poller: replays due retry rows with their stored
- * payload. Claimed by pushing next_attempt_at forward, so concurrent
- * pollers cannot take the same row. A still-running in-process timer may
- * also fire — delivery is at-least-once with a stable event_id, as
- * documented for receivers.
- */
-export async function replayDueWebhooks(limit = 50): Promise<{ replayed: number }> {
-  const nowIso = new Date().toISOString();
-  const { data: due } = await db
-    .from("webhook_deliveries")
-    .select("id, event_id, webhook_id, user_id, event_type, attempt, payload")
-    .eq("outcome", "retry")
-    .lte("next_attempt_at", nowIso)
-    .not("payload", "is", null)
-    .order("next_attempt_at", { ascending: true })
-    .limit(limit);
-  let replayed = 0;
-  for (const row of due ?? []) {
-    const { data: claimed } = await db
+type Hook = { id: string; url: string; secret: string };
+
+const retryStore: RetryStore<Hook> = {
+  async listDue(nowIso, limit) {
+    const { data } = await supabaseAdmin
       .from("webhook_deliveries")
-      .update({ next_attempt_at: new Date(Date.now() + 10 * 60_000).toISOString() })
-      .eq("id", String(row["id"]))
+      .select("id, event_id, webhook_id, user_id, event_type, attempt, payload")
+      .eq("outcome", "retry")
+      .lte("next_attempt_at", nowIso)
+      .not("payload", "is", null)
+      .order("next_attempt_at", { ascending: true })
+      .limit(limit);
+    return (data ?? []).flatMap((r): DueRetry[] =>
+      r.payload === null
+        ? []
+        : [
+            {
+              id: r.id,
+              eventId: r.event_id,
+              webhookId: r.webhook_id,
+              userId: r.user_id,
+              type: r.event_type,
+              attempt: r.attempt,
+              payload: r.payload,
+            },
+          ],
+    );
+  },
+  async claim(id, nowIso, untilIso) {
+    const { data } = await supabaseAdmin
+      .from("webhook_deliveries")
+      .update({ next_attempt_at: untilIso })
+      .eq("id", id)
       .lte("next_attempt_at", nowIso)
       .select("id");
-    if (!claimed?.length) continue;
-    const { data: hook } = await supabaseAdmin
+    return Boolean(data?.length);
+  },
+  async close(id) {
+    const { error } = await supabaseAdmin
+      .from("webhook_deliveries")
+      .update({ next_attempt_at: null, payload: null })
+      .eq("id", id);
+    if (error) console.error(`[webhook-replay] close failed: ${error.message}`);
+  },
+  async hasAttempt(eventId, webhookId, attempt) {
+    const { data } = await supabaseAdmin
+      .from("webhook_deliveries")
+      .select("id")
+      .eq("event_id", eventId)
+      .eq("webhook_id", webhookId)
+      .eq("attempt", attempt)
+      .limit(1);
+    return Boolean(data?.length);
+  },
+  async findHook(webhookId) {
+    const { data } = await supabaseAdmin
       .from("webhooks")
       .select("id, url, secret")
-      .eq("id", String(row["webhook_id"]))
+      .eq("id", webhookId)
       .maybeSingle();
-    if (!hook) continue; // endpoint deleted; row ages out with retention
-    replayed += 1;
-    await dispatcher.replayAttempt(
-      hook,
-      String(row["event_id"]),
-      String(row["event_type"]),
-      String(row["payload"]),
-      Number(row["attempt"]) + 1,
-      String(row["user_id"]),
-    );
-  }
-  return { replayed };
+    return data;
+  },
+};
+
+/**
+ * Durable webhook retry poller: replays each due retry row once with its
+ * stored payload, then closes the row (see replayDueRetries). Claimed by
+ * pushing next_attempt_at forward, so concurrent pollers cannot take the
+ * same row. Delivery is at-least-once with a stable event_id, as
+ * documented for receivers.
+ */
+export function replayDueWebhooks(limit = 50): Promise<{ replayed: number }> {
+  return replayDueRetries(
+    retryStore,
+    (hook, row, attempt) =>
+      dispatcher.replayAttempt(hook, row.eventId, row.type, row.payload, attempt, row.userId),
+    limit,
+  );
 }
 
 /* Opportunistic poller: with no external scheduler guaranteed, normal

@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { sendEmailSchema, webhookUrlSchema } from "@/lib/email-api";
 import { assertPublicWebhookUrl, isPublicIp } from "@/lib/ssrf";
 import { createWebhookDispatcher } from "@/lib/webhook-dispatch";
-import { deliveryRow } from "@/lib/webhook-log";
+import { deliveryRow, replayDueRetries, type DueRetry, type RetryStore } from "@/lib/webhook-log";
 
 const addr = (n: number) => Array.from({ length: n }, (_, i) => `u${i}@example.com`);
 const base = { from: "hello@tx.example.com", subject: "Hi", text: "hello" };
@@ -109,5 +109,62 @@ describe("deliveryRow payload storage", () => {
     expect(deliveryRow({ ...log, outcome: "retry" }).payload).toBe(log.payload);
     expect(deliveryRow({ ...log, outcome: "delivered", status: 200 }).payload).toBeNull();
     expect(deliveryRow({ ...log, outcome: "dead" }).payload).toBeNull();
+  });
+});
+
+describe("durable retry poller", () => {
+  type Stored = DueRetry & { due: string | null; open: boolean };
+  function setup(hookExists = true) {
+    const rows: Stored[] = [
+      { id: "r1", eventId: "e1", webhookId: "w1", userId: "u1", type: "email.sent", attempt: 1,
+        payload: "{}", due: "2026-12-21T00:00:00.000Z", open: true },
+    ];
+    const logged = new Set<string>();
+    const sent: number[] = [];
+    const store: RetryStore<{ id: string }> = {
+      listDue: async (nowIso) => rows.filter((r) => r.open && r.due !== null && r.due <= nowIso),
+      claim: async (id, _now, until) => {
+        const row = rows.find((r) => r.id === id);
+        if (!row) return false;
+        row.due = until;
+        return true;
+      },
+      close: async (id) => {
+        const row = rows.find((r) => r.id === id);
+        if (row) row.open = false;
+      },
+      hasAttempt: async (e, w, a) => logged.has(`${e}:${w}:${a}`),
+      findHook: async (id) => (hookExists ? { id } : null),
+    };
+    const replay = async (_hook: { id: string }, row: DueRetry, attempt: number) => {
+      sent.push(attempt);
+      logged.add(`${row.eventId}:${row.webhookId}:${attempt}`);
+    };
+    return { rows, logged, sent, store, replay };
+  }
+  const at = (iso: string) => () => Date.parse(iso);
+
+  it("replays a failed delivery once, never again on later runs", async () => {
+    const t = setup();
+    expect(await replayDueRetries(t.store, t.replay, 50, at("2026-12-21T00:01:00Z"))).toEqual({ replayed: 1 });
+    // 10 minutes, then a day later: the same row must not be sent again.
+    expect(await replayDueRetries(t.store, t.replay, 50, at("2026-12-21T00:12:00Z"))).toEqual({ replayed: 0 });
+    expect(await replayDueRetries(t.store, t.replay, 50, at("2026-12-22T00:00:00Z"))).toEqual({ replayed: 0 });
+    expect(t.sent).toEqual([2]);
+  });
+
+  it("does not resend when the in-process timer already made the next attempt", async () => {
+    const t = setup();
+    t.logged.add("e1:w1:2");
+    expect(await replayDueRetries(t.store, t.replay, 50, at("2026-12-21T00:01:00Z"))).toEqual({ replayed: 0 });
+    expect(t.sent).toEqual([]);
+    expect(t.rows[0]?.open).toBe(false);
+  });
+
+  it("closes retries for a deleted endpoint", async () => {
+    const t = setup(false);
+    await replayDueRetries(t.store, t.replay, 50, at("2026-12-21T00:01:00Z"));
+    expect(t.sent).toEqual([]);
+    expect(t.rows[0]?.open).toBe(false);
   });
 });

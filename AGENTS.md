@@ -35,4 +35,5 @@ use the editor.
 - The public API lives under `src/routes/api/public/emails/` and authenticates every request by API key hash before reading or writing. Why: these routes bypass site sign-in.
 - Payload validation, the sender-domain rule, key hashing and webhook signing are pure functions in `src/lib/email-api.ts`, covered by `src/test/email-api.test.ts`; server-only I/O sits in `*.server.ts`. Why: one tested source for API rules, shared with the docs and dashboard.
 - Email delivery is a single step inside `acceptEmail` (`src/lib/email-api.server.ts`); plug a delivery engine in there and update `emails.status`. Why: the engine is swappable without touching the API surface.
+- `.env` stays tracked in git even though `.gitignore` lists it (`git add -f .env`); it holds only the public backend URL and publishable key. Why: the published build reads `VITE_*` from it, and removing it took the live site down (21 Dec 2026).
 - Dark-only theme; colors come from tokens in `src/styles.css`. The Google sign-in button's fixed hex colors are the one exception. Why: Google's branding rules.
