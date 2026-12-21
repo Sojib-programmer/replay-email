@@ -33,6 +33,12 @@ export const Route = createFileRoute("/")({
     ...seo("/", "Replay — The email API you own", description),
     scripts: [
       {
+        src: "https://www.interactalk.com/widget.js",
+        async: true,
+        "data-key":
+          "wk_8b7ebe8e-7c37-4e20-afe0-763c729f17ba_516ce4aeb673c5db292073b928348b08",
+      },
+      {
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
