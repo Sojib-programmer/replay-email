@@ -195,22 +195,20 @@ export async function sendTestEmailFor(
   return { ok: true as const, id: result.id, status: result.status, to: email };
 }
 
-/** Dashboard Compose: hello@<chosen verified domain> to typed recipient(s).
+/** Dashboard Compose: <hello|enquiry|support>@<chosen verified domain>.
  *  Goes through acceptEmail, so verified-domain rule, suppression check,
  *  trial cap, rate limit and webhooks apply exactly as for API sends. */
 export async function sendComposeEmailFor(userId: string, input: ComposeEmailInput) {
   const found = await getVerifiedDomain(userId, input.domainId);
   if (!found.ok) return found;
-  const result = await acceptEmail(
-    { userId, keyId: null },
-    buildComposeEmail(found.domain.name, input),
-  );
+  const built = buildComposeEmail(found.domain.name, input);
+  const result = await acceptEmail({ userId, keyId: null }, built);
   if (!result.ok) return { ok: false as const, error: result.message };
   return {
     ok: true as const,
     id: result.id,
     status: result.status,
-    from: `hello@${found.domain.name}`,
+    from: built.from,
     to: input.to,
   };
 }

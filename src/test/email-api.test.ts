@@ -148,6 +148,7 @@ describe("dashboard compose", () => {
       text: " Body ",
     });
     expect(parsed).toEqual({
+      fromLocal: "hello",
       to: ["person@example.com", "other@example.com"],
       subject: "Hello",
       text: "Body",
@@ -162,6 +163,23 @@ describe("dashboard compose", () => {
     expect(sendEmailSchema.safeParse(buildComposeEmail("tx.example.com", parsed)).success).toBe(
       true,
     );
+  });
+  it("allows enquiry/support locals, rejects free-form locals", () => {
+    for (const fromLocal of ["enquiry", "support"] as const) {
+      const parsed = composeEmailSchema.parse({
+        fromLocal,
+        to: "a@x.co",
+        subject: "Hi",
+        text: "x",
+      });
+      expect(buildComposeEmail("tx.cyber.bd", parsed).from).toBe(`${fromLocal}@tx.cyber.bd`);
+    }
+    for (const fromLocal of ["admin", "ceo", "hello@evil.com", ""]) {
+      expect(
+        composeEmailSchema.safeParse({ fromLocal, to: "a@x.co", subject: "Hi", text: "x" })
+          .success,
+      ).toBe(false);
+    }
   });
   it("rejects invalid recipient, empty subject and empty message", () => {
     expect(

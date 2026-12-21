@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { fromLocalPartSchema } from "./email-api";
+
 /** Replay Mailbox pure rules. I/O in mailbox.server.ts.
  * Inbound is NOT live until SES receiving (receipt rule + S3/SNS relay
  * + MX) is set up; the ingest endpoint only stores verified relays. */
@@ -19,6 +21,7 @@ export type DraftInput = z.infer<typeof draftSchema>;
 
 export const mailboxSendSchema = z.object({
   domainId: z.string().uuid().optional(),
+  fromLocal: fromLocalPartSchema,
   draftId: z.string().uuid().optional(),
   to: z.string().trim().min(3).max(500),
   subject: z.string().trim().min(1).max(500),

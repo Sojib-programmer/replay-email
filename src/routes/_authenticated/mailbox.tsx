@@ -15,6 +15,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { NativeSelect } from "@/components/dashboard-ui";
 import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,6 +43,7 @@ import {
   type MailboxFolder,
   type MailboxMessage,
 } from "@/lib/mailbox";
+import { FROM_LOCAL_PARTS, type FromLocalPart } from "@/lib/email-api";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/mailbox")({
@@ -90,6 +92,22 @@ function MailboxPage() {
     body: string;
     inReplyTo?: string;
   }>({ to: "", subject: "", body: "" });
+  const [fromLocal, setFromLocal] = useState<FromLocalPart>("hello");
+  const [domainId, setDomainId] = useState("");
+  const { data: verifiedDomains = [] } = useQuery({
+    queryKey: ["verified-domains"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("domains")
+        .select("id, name")
+        .eq("status", "verified")
+        .order("verified_at", { ascending: false, nullsFirst: false })
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+  const selectedDomainId = domainId || verifiedDomains[0]?.id || "";
 
   const messagesQ = useQuery({
     queryKey: ["mailbox-messages"],
@@ -164,6 +182,8 @@ function MailboxPage() {
     mutationFn: () =>
       sendMailboxEmail({
         data: {
+          ...(selectedDomainId ? { domainId: selectedDomainId } : {}),
+          fromLocal,
           ...(compose.draftId ? { draftId: compose.draftId } : {}),
           to: compose.to,
           subject: compose.subject,
@@ -409,9 +429,44 @@ function MailboxPage() {
         <SheetContent className="w-full overflow-y-auto sm:max-w-lg">
           <SheetHeader>
             <SheetTitle>Compose</SheetTitle>
-            <SheetDescription>Sent from hello@ your verified domain via Replay.</SheetDescription>
+            <SheetDescription>Choose hello, enquiry or support on your verified domain.</SheetDescription>
           </SheetHeader>
           <div className="grid gap-4 px-4 pb-6">
+            <div className="grid gap-1.5">
+              <Label htmlFor="mb-from-local">From</Label>
+              <div className="flex items-center gap-2">
+                <NativeSelect
+                  id="mb-from-local"
+                  aria-label="From address name"
+                  value={fromLocal}
+                  onChange={(e) => setFromLocal(e.target.value as FromLocalPart)}
+                  disabled={verifiedDomains.length === 0 || send.isPending}
+                  className="font-mono text-xs"
+                >
+                  {FROM_LOCAL_PARTS.map((local) => (
+                    <option key={local} value={local}>{local}</option>
+                  ))}
+                </NativeSelect>
+                <span aria-hidden="true" className="text-muted-foreground">@</span>
+                <NativeSelect
+                  id="mb-from-domain"
+                  aria-label="From verified domain"
+                  value={selectedDomainId}
+                  onChange={(e) => setDomainId(e.target.value)}
+                  disabled={verifiedDomains.length === 0 || send.isPending}
+                  wrapperClassName="flex w-full"
+                  className="font-mono text-xs"
+                >
+                  {verifiedDomains.length === 0 ? (
+                    <option value="">No verified domain</option>
+                  ) : (
+                    verifiedDomains.map((d) => (
+                      <option key={d.id} value={d.id}>{d.name}</option>
+                    ))
+                  )}
+                </NativeSelect>
+              </div>
+            </div>
             <div className="grid gap-1.5">
               <Label htmlFor="mb-to">To</Label>
               <Input
@@ -442,7 +497,7 @@ function MailboxPage() {
               />
             </div>
             <div className="flex gap-2">
-              <Button onClick={() => send.mutate()} disabled={send.isPending}>
+              <Button onClick={() => send.mutate()} disabled={send.isPending || verifiedDomains.length === 0}>
                 <Send aria-hidden="true" /> Send
               </Button>
               <Button

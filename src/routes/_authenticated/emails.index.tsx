@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { deliveryStatus, sendComposeEmail, sendTestEmail } from "@/lib/dashboard.functions";
-import { composeEmailSchema } from "@/lib/email-api";
+import { FROM_LOCAL_PARTS, composeEmailSchema, type FromLocalPart } from "@/lib/email-api";
 
 export const Route = createFileRoute("/_authenticated/emails/")({
   head: () => ({
@@ -98,6 +98,7 @@ function EmailsPage() {
     queryFn: () => deliveryStatus(),
   });
   const [composeOpen, setComposeOpen] = useState(false);
+  const [fromLocal, setFromLocal] = useState<FromLocalPart>("hello");
   const [compose, setCompose] = useState({ to: "", subject: "", text: "" });
   const [composeError, setComposeError] = useState("");
   const composeSend = useMutation({
@@ -105,6 +106,7 @@ function EmailsPage() {
       sendComposeEmail({
         data: {
           ...(selectedDomainId ? { domainId: selectedDomainId } : {}),
+          fromLocal,
           to: compose.to,
           subject: compose.subject,
           text: compose.text,
@@ -123,6 +125,7 @@ function EmailsPage() {
   function submitCompose() {
     const parsed = composeEmailSchema.safeParse({
       ...(selectedDomainId ? { domainId: selectedDomainId } : {}),
+      fromLocal,
       ...compose,
     });
     if (!parsed.success)
@@ -285,24 +288,42 @@ function EmailsPage() {
           </SheetHeader>
           <div className="grid gap-4 px-4 pb-6">
             <div className="grid gap-2">
-              <Label htmlFor="compose-from">From</Label>
-              <NativeSelect
-                id="compose-from"
-                value={selectedDomainId}
-                onChange={(e) => setDomainId(e.target.value)}
-                disabled={verifiedDomains.length === 0 || composeSend.isPending}
-                wrapperClassName="flex w-full" className="font-mono text-xs"
-              >
-                {verifiedDomains.length === 0 ? (
-                  <option value="">No verified domain</option>
-                ) : (
-                  verifiedDomains.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      hello@{d.name}
+              <Label htmlFor="compose-from-local">From</Label>
+              <div className="flex items-center gap-2">
+                <NativeSelect
+                  id="compose-from-local"
+                  aria-label="From address name"
+                  value={fromLocal}
+                  onChange={(e) => setFromLocal(e.target.value as FromLocalPart)}
+                  disabled={verifiedDomains.length === 0 || composeSend.isPending}
+                  className="font-mono text-xs"
+                >
+                  {FROM_LOCAL_PARTS.map((local) => (
+                    <option key={local} value={local}>
+                      {local}
                     </option>
-                  ))
-                )}
-              </NativeSelect>
+                  ))}
+                </NativeSelect>
+                <span aria-hidden="true" className="text-muted-foreground">@</span>
+                <NativeSelect
+                  id="compose-from"
+                  aria-label="From verified domain"
+                  value={selectedDomainId}
+                  onChange={(e) => setDomainId(e.target.value)}
+                  disabled={verifiedDomains.length === 0 || composeSend.isPending}
+                  wrapperClassName="flex w-full" className="font-mono text-xs"
+                >
+                  {verifiedDomains.length === 0 ? (
+                    <option value="">No verified domain</option>
+                  ) : (
+                    verifiedDomains.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))
+                  )}
+                </NativeSelect>
+              </div>
               {verifiedDomains.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
                   Verify a domain under{" "}

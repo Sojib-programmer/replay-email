@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import { acceptEmail } from "./email-api.server";
-import { parseAddress } from "./email-api";
+import { fromAddress, parseAddress, type FromLocalPart } from "./email-api";
 import {
   inboundFolder,
   mailboxAllowance,
@@ -113,7 +113,7 @@ export async function updateMessageFor(
 /** Send from mailbox via existing acceptEmail; save Sent copy; drop draft. */
 export async function sendMailboxFor(
   userId: string,
-  input: { domainId?: string | undefined; draftId?: string | undefined; to: string; subject: string; body: string; inReplyTo?: string | undefined },
+  input: { domainId?: string | undefined; fromLocal?: FromLocalPart | undefined; draftId?: string | undefined; to: string; subject: string; body: string; inReplyTo?: string | undefined },
 ) {
   let q = supabaseAdmin
     .from("domains")
@@ -136,7 +136,7 @@ export async function sendMailboxFor(
     return { ok: false as const, error: `Daily sending limit reached (${allow.sendsPerDay}/day). Try tomorrow or upgrade.` };
   const to = input.to.split(/[,;]/).map((s) => parseAddress(s)).filter(Boolean) as string[];
   if (!to.length) return { ok: false as const, error: "Enter a valid recipient." };
-  const from = `hello@${domain.name}`;
+  const from = fromAddress(input.fromLocal ?? "hello", domain.name);
   const result = await acceptEmail(
     { userId, keyId: null },
     { from, to, subject: input.subject, text: input.body },

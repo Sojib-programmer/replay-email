@@ -126,8 +126,19 @@ export function parseComposeRecipients(value: string): string[] {
   return [...seen];
 }
 
+/** Safe From local parts for Compose/Mailbox. Free-form locals are never
+ * accepted from the dashboard: only these role addresses on a domain the
+ * account has verified. Default hello keeps old clients safe. */
+export const FROM_LOCAL_PARTS = ["hello", "enquiry", "support"] as const;
+export type FromLocalPart = (typeof FROM_LOCAL_PARTS)[number];
+export const fromLocalPartSchema = z.enum(FROM_LOCAL_PARTS).default("hello");
+export function fromAddress(local: FromLocalPart, domainName: string): string {
+  return `${local}@${domainName}`;
+}
+
 export const composeEmailSchema = z.object({
   domainId: z.string().uuid().optional(),
+  fromLocal: fromLocalPartSchema,
   to: z
     .string()
     .trim()
@@ -151,13 +162,13 @@ export const composeEmailSchema = z.object({
 
 export type ComposeEmailInput = z.infer<typeof composeEmailSchema>;
 
-/** Compose always sends as hello@<verified domain>, plain text only. */
+/** Compose sends as <hello|enquiry|support>@<verified domain>, plain text only. */
 export function buildComposeEmail(
   domainName: string,
   input: Omit<ComposeEmailInput, "domainId">,
 ): SendEmailInput {
   return {
-    from: `hello@${domainName}`,
+    from: fromAddress(input.fromLocal ?? "hello", domainName),
     to: input.to,
     subject: input.subject,
     text: input.text,

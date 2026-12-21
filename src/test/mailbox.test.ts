@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { groupThreads, inboundFolder, isValidInboundSecret, matchesSearch, replySubject, threadKeyFor, mailboxAllowance, mailboxDomainAllowed, type MailboxMessage } from "@/lib/mailbox";
+import { groupThreads, inboundFolder, isValidInboundSecret, mailboxSendSchema, matchesSearch, replySubject, threadKeyFor, mailboxAllowance, mailboxDomainAllowed, type MailboxMessage } from "@/lib/mailbox";
 const m=(p:Partial<MailboxMessage>):MailboxMessage=>({id:"1",folder:"inbox",thread_key:"subj:hi",message_id:null,from_address:"a@b.co",to_addresses:["hello@x.co"],subject:"Hi",body_text:"hello world",snippet:"hello",is_read:false,is_starred:false,created_at:"2026-12-21T00:00:00Z",...p});
 describe("mailbox",()=>{
+ it("from local defaults hello, enquiry allowed, free-form rejected",()=>{const base={to:"a@x.co",subject:"Hi",body:"x"};expect(mailboxSendSchema.parse(base).fromLocal).toBe("hello");expect(mailboxSendSchema.parse({...base,fromLocal:"enquiry"}).fromLocal).toBe("enquiry");expect(mailboxSendSchema.safeParse({...base,fromLocal:"admin"}).success).toBe(false)});
  it("secret check",()=>{expect(isValidInboundSecret("abc","abc")).toBe(true);expect(isValidInboundSecret("abd","abc")).toBe(false);expect(isValidInboundSecret(null,"abc")).toBe(false);expect(isValidInboundSecret("abc",undefined)).toBe(false)});
  it("thread key reply chain + subject normalize",()=>{expect(threadKeyFor("Re: Hi","<m1@x>")).toBe("ref:m1@x");expect(threadKeyFor("Re: Fwd: Hi")).toBe("subj:hi")});
  it("spam/virus verdict folder",()=>{expect(inboundFolder({spamVerdict:"FAIL"})).toBe("spam");expect(inboundFolder({virusVerdict:"FAIL"})).toBe("spam");expect(inboundFolder({spamVerdict:"PASS"})).toBe("inbox")});
