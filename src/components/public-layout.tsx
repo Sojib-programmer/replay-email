@@ -36,11 +36,19 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    void supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
-    const { data } = supabase.auth.onAuthStateChange((_e, session) =>
-      setSignedIn(Boolean(session)),
-    );
-    return () => data.subscription.unsubscribe();
+    try {
+      void supabase.auth
+        .getSession()
+        .then(({ data }) => setSignedIn(Boolean(data.session)))
+        .catch(() => setSignedIn(false));
+      const { data } = supabase.auth.onAuthStateChange((_e, session) =>
+        setSignedIn(Boolean(session)),
+      );
+      return () => data.subscription.unsubscribe();
+    } catch {
+      setSignedIn(false);
+      return undefined;
+    }
   }, []);
   useEffect(() => {
     if (!open) return;

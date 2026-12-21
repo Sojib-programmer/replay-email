@@ -23,7 +23,14 @@ export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
   beforeLoad: async () => {
-    const { data } = await supabase.auth.getUser();
+    // Auth client/network failure must land on /auth, not the root error
+    // page (21 Dec 2026 missing-env incident).
+    let data: Awaited<ReturnType<typeof supabase.auth.getUser>>["data"];
+    try {
+      ({ data } = await supabase.auth.getUser());
+    } catch {
+      throw redirect({ to: "/auth" });
+    }
     if (!data.user) throw redirect({ to: "/auth" });
     const meta = data.user.user_metadata ?? {};
     const userName =

@@ -315,6 +315,8 @@ function AuthPage() {
         return;
       }
       void navigate({ to: "/emails", replace: true });
+    }).catch(() => {
+      // Session read failed: stay on the sign-in form instead of crashing.
     });
   }, [navigate]);
 

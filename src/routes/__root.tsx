@@ -61,6 +61,14 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
+              // Stale-chunk / failed dynamic import after a deploy cannot
+              // recover by resetting the boundary — the old chunk URL is
+              // gone. Hard-reload once to fetch the current build.
+              const msg = error instanceof Error ? error.message : String(error);
+              if (/chunk|dynamically imported|importing a module|Loading CSS/i.test(msg)) {
+                window.location.reload();
+                return;
+              }
               router.invalidate();
               reset();
             }}
@@ -151,12 +159,26 @@ function RootComponent() {
   const router = useRouter();
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((event) => {
-      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
-      void router.invalidate();
-      if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
-    });
-    return () => data.subscription.unsubscribe();
+    // Never let auth-client construction/listener failure blank the whole
+    // site (21 Dec 2026: missing VITE_SUPABASE_* in the build threw here and
+    // every page showed the root error boundary). Public pages must render
+    // even if auth is unavailable; dashboard routes guard themselves.
+    try {
+      const { data } = supabase.auth.onAuthStateChange((event) => {
+        if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+        // Defer out of the auth callback: calling router/query invalidation
+        // synchronously inside onAuthStateChange can deadlock against
+        // Supabase's auth lock when beforeLoad calls getUser().
+        setTimeout(() => {
+          void router.invalidate();
+          if (event !== "SIGNED_OUT") void queryClient.invalidateQueries();
+        }, 0);
+      });
+      return () => data.subscription.unsubscribe();
+    } catch (err) {
+      console.error("[auth] listener unavailable", err);
+      return undefined;
+    }
   }, [router, queryClient]);
 
   return (
