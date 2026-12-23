@@ -183,10 +183,10 @@ function Page() {
         </div>
         <form className="mt-8 grid gap-4 rounded-2xl border bg-card p-6 sm:grid-cols-2" action="/contact" method="get">
           <label className="grid gap-1.5 text-sm font-medium">Startup name
-            <input name="startup" required className="min-h-11 rounded-lg border bg-background px-3" placeholder="Your startup" />
+            <input name="startup" autoComplete="organization" required className="min-h-11 rounded-lg border bg-background px-3 text-base" placeholder="Your startup" />
           </label>
           <label className="grid gap-1.5 text-sm font-medium">Work email
-            <input name="email" type="email" required className="min-h-11 rounded-lg border bg-background px-3" placeholder="you@startup.com" />
+            <input name="email" type="email" autoComplete="email" required className="min-h-11 rounded-lg border bg-background px-3 text-base" placeholder="you@startup.com" />
           </label>
           <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">What will you send?
             <textarea name="use" required rows={3} className="rounded-lg border bg-background px-3 py-2" placeholder="Welcome, receipts, sign-in codes…" />
