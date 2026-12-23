@@ -11,8 +11,15 @@
  * Residual risk, stated plainly: check-then-fetch is still TOCTOU — DNS
  * could change between our lookup and the platform's own resolution.
  * Closing that fully needs connect-to-validated-IP with SNI/Host pinning,
- * which the Workers fetch API does not expose. This guard removes the
- * practical attack (register name -> private IP) and fails closed.
+ * which the Workers fetch API does not expose (and TCP connect() cannot
+ * reach Cloudflare-fronted receivers). This guard removes the practical
+ * attack (register name -> private IP) and fails closed.
+ *
+ * The race itself is closed below us, at the connection: the hosting edge
+ * refuses fetch() to IP literals and to hostnames that resolve to private,
+ * loopback, link-local, broadcast or internal ranges at request time
+ * (Cloudflare docs, "Outbound fetch() IP protections"). Keep this guard
+ * anyway: it is what protects any non-edge runtime (dev, self-hosted).
  */
 
 function ipv4Parts(ip: string): number[] | null {
