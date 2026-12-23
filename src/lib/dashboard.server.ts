@@ -4,6 +4,7 @@ import { acceptEmail, domainHasVerificationRecord } from "./email-api.server";
 import {
   WEBHOOK_EVENTS,
   buildComposeEmail,
+  confirmedAccountEmail,
   generateApiKey,
   hashApiKey,
   randomToken,
@@ -39,6 +40,24 @@ export async function domainSetupFor(userId: string, id: string) {
   const { automationReady, provisionSesIdentity } = await import("./ses-identity.server");
   const { dnsRecordsFor, identityState, missingStep, sendingUnlocked } =
     await import("./ses-identity");
+  // Ownership first: never create an SES identity on our account for a
+  // domain the caller has not proven they control.
+  if (automationReady() && !ownership) {
+    return {
+      automation: true as const,
+      domain: domain.name,
+      ownership,
+      dkim: false,
+      mailFrom: false,
+      unlocked: false,
+      missing: "ownership",
+      records: dnsRecordsFor(domain.name, domain.verification_token).filter(
+        (r) => r.purpose === "ownership",
+      ),
+      error: null as string | null,
+      errorDetail: null as string | null,
+    };
+  }
   if (!automationReady()) {
     return {
       automation: false as const,
@@ -113,8 +132,8 @@ export async function addDomainFor(userId: string, name: string) {
   if (error?.code === "23505")
     return { ok: false as const, error: "You already added this domain." };
   if (error || !data) throw new Error("Could not add the domain");
-  // Provision SES identity now (no-op honest manual state when automation
-  // is off) so the UI can show the full DNS set immediately.
+  // Returns the ownership record only; the SES identity is provisioned
+  // once ownership is verified (verifyDomainFor / domainSetupFor).
   const setup = await domainSetupFor(userId, data.id).catch(() => null);
   return { ok: true as const, id: data.id, setup };
 }
@@ -170,13 +189,19 @@ async function getVerifiedDomain(userId: string, domainId?: string) {
 
 /** One test email: hello@<chosen verified domain, latest by default> to the
  *  signed-in user's own address. Goes through acceptEmail, so the
- *  verified-domain rule and trial cap apply exactly as for API sends. */
-export async function sendTestEmailFor(
-  userId: string,
-  email: string | undefined,
-  domainId?: string,
-) {
-  if (!email) return { ok: false as const, error: "Your account has no email address." };
+ *  verified-domain rule and trial cap apply exactly as for API sends.
+ *  The recipient is read from the auth record, never from token claims,
+ *  and only when that address is confirmed: an unproven address could
+ *  belong to someone else. */
+export async function sendTestEmailFor(userId: string, domainId?: string) {
+  const { data: account, error: accountError } = await supabaseAdmin.auth.admin.getUserById(userId);
+  if (accountError) return { ok: false as const, error: "Could not check your account address." };
+  const email = confirmedAccountEmail(account.user);
+  if (!email)
+    return {
+      ok: false as const,
+      error: "Confirm your account email address first, then send a test email.",
+    };
   const found = await getVerifiedDomain(userId, domainId);
   if (!found.ok) return found;
   const domain = found.domain;

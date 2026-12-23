@@ -371,6 +371,13 @@ export async function exchangeToken(
       }
       scopes = parsed.scopes;
     }
+    // Rotation retires the family's earlier access tokens too, so only the
+    // newly issued pair stays valid.
+    await db
+      .from("mcp_oauth_tokens")
+      .update({ revoked_at: new Date().toISOString() })
+      .eq("family_id", row["family_id"])
+      .is("revoked_at", null);
     return {
       ok: true,
       body: await issueTokens(String(row["user_id"]), client.client_id, scopes, String(row["family_id"])),
@@ -393,17 +400,14 @@ export async function revokeToken(
     .eq("token_hash", await sha256Hex(token))
     .maybeSingle();
   if (!row || row["client_id"] !== client.client_id) return;
-  if (row["kind"] === "refresh") {
-    await db
-      .from("mcp_oauth_tokens")
-      .update({ revoked_at: new Date().toISOString() })
-      .eq("family_id", row["family_id"]);
-  } else {
-    await db
-      .from("mcp_oauth_tokens")
-      .update({ revoked_at: new Date().toISOString() })
-      .eq("token_hash", await sha256Hex(token));
-  }
+  // Revoking either token ends the whole connection: an access-token
+  // revocation that left the refresh token alive could be undone by
+  // refreshing (23 Dec 2026 scan).
+  await db
+    .from("mcp_oauth_tokens")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("family_id", row["family_id"])
+    .is("revoked_at", null);
 }
 
 export type McpOAuthCaller = { userId: string; keyId: null; scopes: string[]; clientId: string };

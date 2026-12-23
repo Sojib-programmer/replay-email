@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { sendEmailSchema, webhookUrlSchema } from "@/lib/email-api";
-import { assertPublicWebhookUrl, isPublicIp } from "@/lib/ssrf";
+import { assertPublicWebhookUrl, createDohResolver, isPublicIp } from "@/lib/ssrf";
 import { createWebhookDispatcher } from "@/lib/webhook-dispatch";
 import { deliveryRow, replayDueRetries, type DueRetry, type RetryStore } from "@/lib/webhook-log";
 
@@ -166,5 +166,25 @@ describe("durable retry poller", () => {
     await replayDueRetries(t.store, t.replay, 50, at("2026-12-21T00:01:00Z"));
     expect(t.sent).toEqual([]);
     expect(t.rows[0]?.open).toBe(false);
+  });
+});
+
+describe("webhook DNS lookups are never cached", () => {
+  it("re-resolves on every check, so a host that flips to a private address is refused", async () => {
+    const answers = ["93.184.216.34", "10.0.0.5"];
+    let lookups = 0;
+    const fetchFn = (async (input: RequestInfo | URL) => {
+      const isA = String(input).includes("type=A&") || String(input).endsWith("type=A");
+      if (!isA) return Response.json({ Answer: [] });
+      const data = answers[Math.min(lookups, answers.length - 1)];
+      lookups += 1;
+      return Response.json({ Answer: [{ type: 1, data }] });
+    }) as typeof fetch;
+    const resolveHost = createDohResolver(fetchFn);
+    await expect(assertPublicWebhookUrl("https://hooks.example.com/x", resolveHost)).resolves.toBeUndefined();
+    await expect(assertPublicWebhookUrl("https://hooks.example.com/x", resolveHost)).rejects.toThrow(
+      "non-public",
+    );
+    expect(lookups).toBe(2);
   });
 });

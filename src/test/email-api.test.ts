@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  confirmedAccountEmail,
   TRIAL_EMAIL_LIMIT,
   buildComposeEmail,
   composeEmailSchema,
@@ -205,5 +206,16 @@ describe("dashboard compose", () => {
     });
     expect(parsed.html).toBe("<html><body><p>Hello</p></body></html>");
     expect(parsed.text).toBe("Hello");
+  });
+});
+
+describe("test email recipient", () => {
+  it("is the account address only when it is confirmed", () => {
+    expect(
+      confirmedAccountEmail({ email: "me@example.com", email_confirmed_at: "2026-12-01T00:00:00Z" }),
+    ).toBe("me@example.com");
+    expect(confirmedAccountEmail({ email: "victim@example.com", email_confirmed_at: null })).toBeNull();
+    expect(confirmedAccountEmail({ email: "victim@example.com" })).toBeNull();
+    expect(confirmedAccountEmail(null)).toBeNull();
   });
 });

@@ -762,6 +762,10 @@ export type Database = {
         }
         Returns: Json
       }
+      replay_redeem_coupon: {
+        Args: { p_coupon: string; p_domain: string; p_user: string }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

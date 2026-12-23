@@ -247,3 +247,12 @@ export async function signWebhook(
     await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${timestamp}.${body}`)),
   );
 }
+
+/** The account's own address, only when the auth record marks it confirmed.
+ *  Test emails go nowhere else: an unconfirmed address may be someone else's. */
+export function confirmedAccountEmail(
+  user: { email?: string | null | undefined; email_confirmed_at?: string | null | undefined } | null | undefined,
+): string | null {
+  const email = user?.email?.trim();
+  return email && user?.email_confirmed_at ? email : null;
+}

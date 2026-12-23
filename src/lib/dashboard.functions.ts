@@ -63,7 +63,7 @@ export const sendTestEmail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ domainId: z.string().uuid().optional() }).parse(d ?? {}))
   .handler(async ({ data, context }) =>
-    sendTestEmailFor(context.userId, context.claims.email as string | undefined, data.domainId),
+    sendTestEmailFor(context.userId, data.domainId),
   );
 
 /** Compose and send from the dashboard (verified domain, to/subject/text). */

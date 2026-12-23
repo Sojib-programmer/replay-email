@@ -151,25 +151,29 @@ export async function redeemCouponFor(userId: string, code: string) {
   if (!verdict.ok || !c)
     return { ok: false as const, error: verdict.ok ? "Invalid coupon." : verdict.message };
 
-  // Claim a redemption slot atomically (conditional increment), then record
-  // redemption + plan. Unique(user_id) and Unique(domain) are the race backstop.
-  if (coupon!.maxRedemptions !== null) {
-    const { data: claimed, error } = await db
-      .from("coupons")
-      .update({ redeemed_count: coupon!.redeemedCount + 1 })
-      .eq("id", c.id as string)
-      .lt("redeemed_count", coupon!.maxRedemptions)
-      .select("id");
-    if (error || !claimed?.length)
-      return { ok: false as const, error: "That coupon is fully redeemed." };
-  }
-  const { error: redeemError } = await db.from("coupon_redemptions").insert({
-    coupon_id: c.id,
-    user_id: userId,
-    domain: verifiedDomains[0],
+  // Slot claim + redemption record happen in one Postgres function: the
+  // count is incremented against the stored value under a row lock, so
+  // concurrent redeemers cannot both pass the cap. Unique(user_id) and
+  // Unique(domain) still reject repeats and hand the slot back.
+  const { data: claim, error: claimError } = await (
+    supabaseAdmin as unknown as {
+      rpc: (
+        fn: string,
+        args: Record<string, unknown>,
+      ) => Promise<{ data: string | null; error: { code?: string; message: string } | null }>;
+    }
+  ).rpc("replay_redeem_coupon", {
+    p_coupon: c.id,
+    p_user: userId,
+    p_domain: verifiedDomains[0],
   });
-  if (redeemError)
+  if (claimError) {
+    logCouponDbError("redeemCouponFor/claim", claimError);
+    return { ok: false as const, error: "Coupon redemption is not available yet." };
+  }
+  if (claim === "duplicate")
     return { ok: false as const, error: "Coupon already redeemed for this account or domain." };
+  if (claim !== "ok") return { ok: false as const, error: "That coupon is fully redeemed." };
 
   const { error: planError } = await db.from("account_plans").upsert(
     {

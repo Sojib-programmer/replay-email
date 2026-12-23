@@ -82,9 +82,10 @@ async function dohQuery(
   return payload.Answer ?? [];
 }
 
-/** Resolves A+AAAA via DoH, following CNAMEs (depth-capped). */
+/** Resolves A+AAAA via DoH, following CNAMEs (depth-capped). Never cached:
+ *  a cached "public" answer would let a host switch to a private address
+ *  and skip the check on later attempts. */
 export function createDohResolver(fetchFn: typeof fetch = fetch): HostResolver {
-  const cache = new Map<string, { ips: string[]; at: number }>();
   const resolve = async (hostname: string, depth: number): Promise<string[]> => {
     if (depth > 3) throw new Error("CNAME chain too deep");
     const [a, aaaa] = await Promise.all([
@@ -100,13 +101,7 @@ export function createDohResolver(fetchFn: typeof fetch = fetch): HostResolver {
     if (cname) return resolve(cname, depth + 1);
     return [];
   };
-  return async (hostname) => {
-    const hit = cache.get(hostname);
-    if (hit && Date.now() - hit.at < 60_000) return hit.ips;
-    const ips = await resolve(hostname, 0);
-    cache.set(hostname, { ips, at: Date.now() });
-    return ips;
-  };
+  return (hostname) => resolve(hostname, 0);
 }
 
 /**
