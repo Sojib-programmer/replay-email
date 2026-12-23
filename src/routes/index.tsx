@@ -105,8 +105,8 @@ const FEATURES = [
   },
   {
     icon: <Layers className="size-5" />,
-    title: "Self-hosted architecture",
-    body: "Run the app, database and mail engine on infrastructure you control.",
+    title: "Self-hosted architecture (roadmap)",
+    body: "Managed sending is live today; the tested Docker self-host pack is on the roadmap, not released yet.",
   },
   {
     icon: <Activity className="size-5" />,

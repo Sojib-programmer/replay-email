@@ -115,7 +115,9 @@ export function ProofWall() {
       <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
         Disclosure: the products above are MarketSync Global ecosystem products, not external
         customers. Replay is the email infrastructure they share — each sends from its own domain,
-        with a delivery log behind every message.
+        with a delivery log behind every message. Delivered means the receiving mail server
+        accepted the message; it does not prove inbox placement or that the recipient opened it.
+        Managed sending runs through Amazon SES today.
       </p>
     </section>
   );

@@ -327,9 +327,10 @@ function Page() {
           </p>
           <p>
             <strong className="text-foreground">Choose Replay</strong> if owning the stack matters
-            more: your server, your sending IP and reputation, your message data and logs, with flat
-            infrastructure cost instead of per-message pricing. The trade-off is real — you operate
-            the server and earn your own IP reputation.
+            more: managed sending through Amazon SES is live today with your domain, your message
+            data and logs, while the self-host path (your server, your sending IP and reputation)
+            is roadmap — the AGPL source is public, the tested Docker install pack is not released
+            yet.
           </p>
           <p>
             Start with the{" "}

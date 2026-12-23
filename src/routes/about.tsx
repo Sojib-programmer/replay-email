@@ -38,8 +38,9 @@ function Page() {
         <p>
           The platform provides an HTTP API, API keys, verified domains, signed webhooks and an
           email log and suppressions. SMTP submission, templates and team features are roadmap,
-          not live yet. Self-hosting keeps your sending IP, message data and infrastructure under
-          your control.
+          not live yet. Managed sending runs through Amazon SES today; self-hosting (your sending
+          IP and infrastructure under your control) is roadmap — AGPL source public, tested Docker
+          pack not released yet.
         </p>
       </div>
 

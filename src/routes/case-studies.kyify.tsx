@@ -147,7 +147,7 @@ const PROVES = [
 
 const NOT_PROVES = [
   "Inbox placement or deliverability at volume — three emails is the whole dataset.",
-  "Willingness to pay — no self-serve checkout yet; paid activation is manual via contact (coupon activation exists, payment does not).",
+  "Willingness to pay — billing routes are live in the dashboard, but no external customer payment is proven yet.",
   "Readiness for marketing campaigns — Kyify's GO was transactional pilot only.",
   "Automated customer onboarding — the tx.kyify.com pattern is proven manually, not yet automated.",
 ] as const;

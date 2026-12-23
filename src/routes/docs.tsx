@@ -67,7 +67,7 @@ const DOC_FAQS = [
   ],
   [
     "Where is my data processed?",
-    "Managed sending is processed in the EU (Amazon SES, eu-north-1). Self-hosted Replay processes everything in the region you deploy it in — your server, your database, your rules.",
+    "Managed sending is processed in the EU (Amazon SES, eu-north-1) today. Self-hosting is roadmap: the AGPL source is public, but the tested Docker install pack is not released yet, so there is no supported self-hosted deployment today.",
   ],
   [
     "What support do I get?",
@@ -187,9 +187,13 @@ export function isFromReplay(rawBody, headers, secret) {
             ]}
           />
           <p className="text-sm text-muted-foreground">
-            Add your domain in the dashboard and press Check sending setup: Replay provisions
-            the SES identity and shows the exact ownership, DKIM, SPF, DMARC and MAIL FROM
-            records to publish. Sending unlocks only when ownership, DKIM and MAIL FROM verify. One SPF record per host only; merge includes instead of adding a second record.
+            Add your domain in the dashboard and press Check sending setup: Replay automatically
+            provisions the SES identity and shows the exact ownership, DKIM, SPF, DMARC and MAIL FROM
+            records for you to publish in your DNS. One step is still assisted today: authorising a
+            new sending identity on our side, so a domain can show verified before sending is fully
+            unlocked — we confirm that step with you during onboarding. Sending unlocks only when
+            ownership, DKIM and MAIL FROM verify. One SPF record per host only; merge includes
+            instead of adding a second record.
           </p>
         </Section>
 
@@ -199,19 +203,22 @@ export function isFromReplay(rawBody, headers, secret) {
             characters) to make retries safe: a repeat with the same key within 24 hours returns the
             original id and status with{" "}
             <code className="font-mono text-foreground">deduplicated: true</code> and does not send
-            again. Keys are currently held in-process, so treat this as best-effort across restarts,
-            not a durable guarantee.
+            again. Keys are stored durably in the database with an atomic claim, so the guarantee
+            holds across restarts for the full 24 hours.
           </p>
           <p className="text-sm text-muted-foreground">
             Rate limit: 30 sends per minute per account (429 rate_limited; no Retry-After header yet
             — back off exponentially). Free trial: 200 recipients total (to+cc+bcc count), then 429
-            trial_limit_reached until a paid plan is activated via the contact page; there is no
-            self-serve checkout yet.
+            trial_limit_reached until a paid plan is activated. Paid plans and credit packs are
+            bought from Billing in the dashboard (Whop, Contra or EPS routes shown there) and
+            activate only after verified payment — never on a screenshot or redirect alone.
           </p>
           <p className="text-sm text-muted-foreground">
             Send returns 200 with status queued, sent or failed. Later outcomes — delivered,
             bounced, complained — arrive by signed webhook and update the email log; poll GET
-            /api/public/emails/{"{id}"} for the current status.
+            /api/public/emails/{"{id}"} for the current status. Delivered means the receiving mail
+            server accepted the message; it does not prove inbox placement or that the recipient
+            opened it.
           </p>
         </Section>
 
@@ -268,8 +275,10 @@ export function isFromReplay(rawBody, headers, secret) {
             a verified Gmail inbox. This is managed onboarding today, not a self-serve dashboard
             toggle: after your paid plan is activated in writing, we set up the routing with you
             (delegated inbound subdomain by default, so your existing DNS and mail stay untouched),
-            and each destination Gmail must click a verification link before mail flows. Aliases
-            only — no mailbox, inbox UI or storage in Replay, no catch-all, and replying from Gmail
+            and each destination Gmail must click a verification link before mail flows. Forwarding
+            aliases are separate from the Replay mailbox: the mailbox UI is live for composing,
+            sending, drafts and sent history from your verified domain, while receiving into the
+            mailbox is not live yet. Aliases have no catch-all, and replying from Gmail
             shows your Gmail address in this phase. Forwarding never uses your sending subdomain, so
             it cannot affect transactional deliverability. Not available on the free trial; request
             it via the contact page.
