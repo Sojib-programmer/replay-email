@@ -309,6 +309,8 @@ export type Database = {
         Row: {
           body: string
           created_at: string
+          from_domain: string | null
+          from_local: string
           id: string
           in_reply_to: string | null
           subject: string
@@ -320,6 +322,8 @@ export type Database = {
         Insert: {
           body?: string
           created_at?: string
+          from_domain?: string | null
+          from_local?: string
           id?: string
           in_reply_to?: string | null
           subject?: string
@@ -330,6 +334,8 @@ export type Database = {
         Update: {
           body?: string
           created_at?: string
+          from_domain?: string | null
+          from_local?: string
           id?: string
           in_reply_to?: string | null
           subject?: string
