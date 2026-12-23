@@ -3,7 +3,7 @@ import { FilePen, Inbox, Reply, Search, Send, Star } from "lucide-react";
 import { CtaBand, FeatureGrid, PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
 
-const d = "Replay Mailbox: read, write, reply and save drafts for your own domain, in plain words. Sending is live today; receiving is rolling out domain by domain.";
+const d = "Replay Mailbox: read, write, reply and save drafts for your own domain, in plain words. Sending is live today; receiving is not live yet.";
 export const Route = createFileRoute("/inbox")({
   head: () => seo("/inbox", "Mailbox — Replay", d),
   component: Page,
@@ -25,10 +25,7 @@ function Page() {
       <section className="mx-auto max-w-3xl px-4 py-10 text-sm leading-relaxed text-muted-foreground">
         <h2 className="mb-3 text-xl font-semibold text-foreground">Honest status</h2>
         <p>
-          Mailbox sending, drafts, search and threads are live in the dashboard. Receiving is
-          rolling out domain by domain while inbound setup completes — we do that technical
-          step for you, and we will not claim your inbox receives mail until a real message
-          lands in it. Free includes 1 mailbox for yourself, up to about 150 sends a day — paid plans add more mailboxes and space, which keeps abuse out. Start with a free trial, verify your domain, and{" "}
+          Mailbox sending, drafts, search and threads are live in the dashboard. Receiving is not live yet — inbound setup is still in progress, and we will not claim your inbox receives mail until a real message lands in it. Free includes 1 mailbox for yourself, up to about 150 sends a day — paid plans add more mailboxes and space, which keeps abuse out. Start with a free trial, verify your domain, and{" "}
           <Link to="/auth" className="text-primary underline">open your mailbox</Link>.
         </p>
       </section>

@@ -22,7 +22,7 @@ const RAILS = [
 
 const COMPARE: [string, string, string, string, string][] = [
   ["Monthly emails included", "200 total (trial)", "10,000", "50,000", "200,000"],
-  ["Over quota", "Trial cap", "Hard cap — pauses, no overage charge", "Hard cap — pauses, no overage charge", "Hard cap — pauses, no overage charge"],
+  ["Over quota", "Trial cap", "Hard cap at quota + prepaid credits — no surprise overage", "Hard cap at quota + prepaid credits — no surprise overage", "Hard cap at quota + prepaid credits — no surprise overage"],
   ["Free trial", "200 total, no card", "Included", "Included", "Included"],
   ["Verified domains + signed webhooks", "Yes", "Yes", "Yes", "Yes"],
   ["Full message log", "Yes", "Yes", "Yes", "Yes"],

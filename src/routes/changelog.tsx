@@ -21,7 +21,7 @@ const ENTRIES = [
   {
     date: "2026-12-10",
     title: "Postal delivery client",
-    body: "Replay can send through a configured Postal server and record sent or failed status with provider IDs. ",
+    body: "Replay includes a Postal client for a configured Postal server (no hosted Postal server; managed SES is the live engine) and record sent or failed status with provider IDs. ",
   },
   {
     date: "2026-12-09",

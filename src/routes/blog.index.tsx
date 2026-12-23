@@ -6,7 +6,7 @@ import { seo } from "@/lib/seo";
 import { POSTS } from "@/lib/site-content";
 
 const d =
-  "Guides on self-hosted transactional email, deliverability, observability and message recovery from Replay.";
+  "Guides on transactional email, self-hosting roadmap, deliverability, observability and message recovery from Replay.";
 export const Route = createFileRoute("/blog/")({
   head: () => seo("/blog", "Blog — Replay", d),
   component: Page,

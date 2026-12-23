@@ -85,8 +85,7 @@ function Page() {
           >
             hello@replay.email
           </a>{" "}
-          naming your Replay account email and the plan (Launch $9, Starter $19 or Growth $49) — we
-          confirm price, taxes and activation in writing before any payment. The trial cap applies
+          naming your Replay account email and the plan (Launch $9, Starter $19 or Growth $49) for invoice routes — activation follows verified payment. The trial cap applies
           until a paid plan is active.
         </p>
         <h2 className="text-xl font-semibold text-foreground">DPA and legal</h2>

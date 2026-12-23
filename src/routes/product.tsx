@@ -58,7 +58,7 @@ function Page() {
           {
             icon: <Activity className="size-5" />,
             title: "Observability",
-            body: "Delivery states, bounce and failure views as delivery comes online.",
+            body: "Delivery states, bounce and failure views from live delivery events.",
           },
           {
             icon: <RotateCcw className="size-5" />,

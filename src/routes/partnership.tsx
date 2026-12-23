@@ -38,7 +38,7 @@ const TYPES: { icon: LucideIcon; title: string; body: string; points: string[] }
     body: "Build on Replay's managed API and webhooks today (self-hosting on the roadmap), or bundle Replay into your platform.",
     points: [
       "API and webhook integration support",
-      "Self-hosting deployment guidance",
+      "Self-hosting deployment guidance (roadmap pack)",
       "Joint technical documentation",
     ],
   },

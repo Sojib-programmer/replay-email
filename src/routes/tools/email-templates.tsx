@@ -74,7 +74,7 @@ function Page() {
               <CopyButton label="Copy text" value={t.text} />
               <CopyButton label="Copy HTML · Minimal (free)" value={t.html} />
               <CopyButton label="Copy HTML · Enterprise (free)" value={t.htmlEnterprise} />
-              <CopyButton label="Copy HTML · Paid, no footer" value={t.htmlPaid} />
+              <Link to="/pricing" className="rounded-full border border-border px-3.5 py-1.5 text-sm hover:border-primary">Paid, no footer — see plans</Link>
               <CopyButton label="Copy subject" value={t.subject} />
             </div>
           </article>

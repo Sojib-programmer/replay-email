@@ -324,8 +324,7 @@ function Page() {
           </h2>
           <p className="mt-3 max-w-2xl leading-relaxed opacity-90">
             Verify a dedicated sending subdomain, publish the exact DNS records, and send your first
-            test email — free trial, 200 recipients, no card. Paid plans activate manually via
-            contact, confirmed in writing before payment.
+            test email — free trial, 200 recipients, no card. Paid plans activate after verified payment in Billing (Whop, Contra or EPS).
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Button asChild size="lg" variant="secondary">

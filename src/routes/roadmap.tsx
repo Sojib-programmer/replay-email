@@ -24,13 +24,15 @@ const COLUMNS = [
       "Suppressions (bounce/complaint) + pre-send check",
       "Dashboard test send",
       "Idempotency-Key + 30/min rate limit",
+      "Self-serve checkout (Whop) + verified-payment activation",
+      "Public open-source release (AGPL-3.0)",
+      "Mailbox sending, drafts, search and threads",
     ],
   },
   {
     title: "Shipping",
     live: false,
     items: [
-      "Self-serve checkout and paid-plan activation",
       "Automated SES domain setup (DKIM/MAIL FROM per customer domain)",
       "Self-hosting install pack (Postal client exists; no hosted Postal server)",
     ],
@@ -39,7 +41,6 @@ const COLUMNS = [
     title: "Next",
     live: false,
     items: [
-      "Public open-source release",
       "SMTP submission",
       "Templates",
       "Team members and roles",
