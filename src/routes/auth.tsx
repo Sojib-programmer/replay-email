@@ -428,7 +428,7 @@ function AuthPage() {
           {mode === "signup" ? "Create your Replay account" : "Sign in to Replay"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Your email. Your infrastructure. Your control.
+          Your domain. Your messages. Your visibility.
         </p>
         {plan ? (
           <p className="mt-3 rounded-lg border bg-muted px-3 py-2 text-sm">

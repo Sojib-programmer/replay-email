@@ -96,22 +96,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Replay — Email from your domain, with proof it arrived" },
+      { title: "Replay — Transactional email, with delivery visibility" },
       {
         name: "description",
         content:
-          "Replay runs the email behind a whole ecosystem of live products — sent from your own domain, with proof it arrived. Your email. Your infrastructure. Your control.",
+          "Send transactional email from your domain. Inspect message history, track delivery events, and connect signed webhooks to your app.",
       },
       { name: "author", content: "Replay" },
       { name: "theme-color", content: "#101B38" },
       { property: "og:site_name", content: "Replay" },
       { property: "og:image", content: "https://replay.email/og-image.png" },
       { name: "twitter:image", content: "https://replay.email/og-image.png" },
-      { property: "og:title", content: "Replay — Email from your domain, with proof it arrived" },
+      { property: "og:title", content: "Replay — Transactional email, with delivery visibility" },
       {
         property: "og:description",
         content:
-          "Replay runs the email behind a whole ecosystem of live products — sent from your own domain, with proof it arrived. Your email. Your infrastructure. Your control.",
+          "Send transactional email from your domain. Inspect message history, track delivery events, and connect signed webhooks to your app.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

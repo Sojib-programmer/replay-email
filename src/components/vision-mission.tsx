@@ -6,14 +6,14 @@ const CARDS = [
   {
     icon: Eye,
     eyebrow: "Vision",
-    title: "Every developer owns their email infrastructure",
-    body: "Sending email should not mean renting your IP reputation, your message data and your logs from a provider. We see a web where every product team operates its own sending stack — and answers for it.",
+    title: "Clearer email for every product team",
+    body: "Product teams should be able to see what they sent, understand delivery events, and investigate failures without piecing together disconnected records.",
   },
   {
     icon: Rocket,
     eyebrow: "Mission",
-    title: "Managed today, open self-hosting on the roadmap — no lock-in",
-    body: "Managed Replay is live today; the vision is an open self-hosted release on the roadmap (Docker pack not released yet) with control, transparency and no lock-in: HTTP API, verified domains, signed webhooks and a full message log.",
+    title: "Make sending simple. Make status visible.",
+    body: "Bring verified domains, a straightforward API, signed webhooks, and message history into one managed workspace.",
   },
 ] as const;
 

@@ -34,9 +34,9 @@ export const ORGANIZATION = {
   url: SITE,
   logo: `${SITE}/logo.png`,
   foundingDate: "2026-12-10",
-  slogan: "Your email. Your infrastructure. Your control.",
+  slogan: "Your domain. Your messages. Your visibility.",
   description:
-    "Replay (replay.email) is managed transactional email infrastructure for developers (open-source AGPL repo public; Docker self-host pack on the roadmap), a MarketSync Global product.",
+    "Replay is managed transactional email for apps and teams, with verified domains, message history, and signed webhooks. A MarketSync Global product.",
   founder: {
     "@type": "Person",
     name: "Sojib Ahmmed",

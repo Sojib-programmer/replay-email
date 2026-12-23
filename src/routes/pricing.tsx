@@ -8,7 +8,7 @@ import { seo } from "@/lib/seo";
 import { FAQS, PLANS } from "@/lib/site-content";
 
 const d =
-  "Replay pricing: $0 managed free trial (200 emails, no card), Launch $9/month for 10,000 emails/month (built for South Asia startups), Managed Starter $19/month for 50,000, Managed Growth $49/month for 200,000, monthly hard cap, no overage charge. Start a 30-day free trial — 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain.";
+  "Try Replay with 200 emails over 30 days, no card required. Monthly plans start at $9 for 10,000 emails, $19 for 50,000, or $49 for 200,000. No surprise overage charges.";
 export const Route = createFileRoute("/pricing")({
   head: () => seo("/pricing", "Pricing — Replay", d),
   component: Page,
@@ -29,13 +29,12 @@ const COMPARE: [string, string, string, string, string][] = [
   ["MCP for AI agents", "Yes", "Yes", "Yes", "Yes"],
   ["Mailboxes", "1", "2", "3", "10"],
   ["Inbound forwarding aliases", "—", "2 (paid)", "5 (paid)", "25 (paid)"],
-  ["Self-hosting", "AGPL repo public; Docker roadmap", "Roadmap", "Roadmap", "Roadmap"],
-];
+  ];
 
 function Page() {
   return (
     <PublicPage wide>
-      <PageHero eyebrow="Pricing" title="Pay for infrastructure, not permission" lead={d} />
+      <PageHero eyebrow="Pricing" title="Simple pricing. Clear limits." lead={d} />
       <div className="grid items-stretch gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {PLANS.map((p, i) => (
           <Reveal
@@ -49,8 +48,8 @@ function Page() {
             }
           >
             {i === 2 ? (
-              <span className="absolute -top-3 left-6 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white shadow-md">
-                Most popular
+              <span className="absolute -top-3 left-6 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground shadow-md">
+                For growing teams
               </span>
             ) : null}
             <h2 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">{p.name}</h2>
@@ -114,13 +113,12 @@ function Page() {
           $5 for 5,000 credits or $10 for 15,000 credits, one-time. Credits are used only after
           your monthly plan quota, stay valid 12 months, and sending hard-caps at quota + credits
           — no surprise overage bill. Verified domain required; rate limits and suppressions apply.
-          Pay via Whop in USD or EPS in BDT (৳610 / ৳1,220 at labelled ৳122/$); Contra adds its
-          $15 fee ($20 / $25 total), so Whop or EPS is better value for packs.
+          Payment options and the final total are shown in Billing before you pay.
         </p>
       </Reveal>
       <Reveal as="section" aria-label="Payment" className="border-t border-border/60 py-14 sm:py-16">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Payment</p>
-        <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Three honest ways to pay</h2>
+        <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Choose how you pay</h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
           No card is charged on Replay itself. Your plan activates after verified payment. Managed
           prices exclude taxes; any VAT or sales tax is shown before payment.

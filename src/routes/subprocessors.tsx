@@ -1,7 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
-const d = "Subprocessors that process data for managed Replay: purpose and region for each.";
+const d = "Providers used to operate managed Replay, with their purpose and available location information.";
 export const Route = createFileRoute("/subprocessors")({
   head: () => seo("/subprocessors", "Subprocessors — Replay", d),
   component: Page,
@@ -53,9 +53,7 @@ function Page() {
           </table>
         </div>
         <p>
-          The AGPL source repo is public; the Docker self-host pack is on the roadmap, so no self-hosted deployment uses
-          these today. Postal is the planned self-host engine and is not a managed subprocessor. We
-          update this page before adding a subprocessor that materially changes processing; see the{" "}
+          This list covers the managed service. Location descriptions are not a guarantee of country-specific residency. We update this page before adding a subprocessor that materially changes processing; see the{" "}
           <Link to="/dpa" className="text-primary underline-offset-4 hover:underline">
             DPA
           </Link>

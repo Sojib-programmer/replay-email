@@ -55,21 +55,21 @@ const MODES: Mode[] = [
         label: "Queue",
         icon: <Layers />,
         detail:
-          "Accepted mail is stored with its full payload and queued, so a failure later never means the message is lost.",
+          "Accepted mail is stored with its payload and status so your team can inspect it if sending fails.",
       },
       {
         id: "postal",
-        label: "Amazon SES (managed)",
+        label: "Delivery service",
         icon: <Server />,
         detail:
-          "Managed Replay delivers via Amazon SES (eu-north-1) with DKIM, SPF/DMARC alignment and SNS bounce/complaint feedback. Self-hosted Postal is the ownership path, not the managed engine.",
+          "The managed delivery service sends the message and returns delivery, bounce, and complaint events.",
       },
       {
         id: "inbox",
-        label: "Inbox",
+        label: "Receiving server",
         icon: <Inbox />,
         detail:
-          "The recipient inbox receives the message. Status flows back as signed webhooks, and the log keeps every state for inspection and replay.",
+          "The receiving mail server accepts the message. Delivery events return as signed webhooks; they do not confirm inbox placement or an open.",
       },
     ],
   },
@@ -104,17 +104,17 @@ const MODES: Mode[] = [
       },
       {
         id: "postal",
-        label: "Amazon SES (managed)",
+        label: "Delivery service",
         icon: <Server />,
         detail:
-          "Managed Replay delivers via Amazon SES (eu-north-1) with DKIM, SPF/DMARC alignment and SNS bounce/complaint feedback. Self-hosted Postal is the ownership path, not the managed engine.",
+          "The managed delivery service sends the message and returns delivery, bounce, and complaint events.",
       },
       {
         id: "inbox",
-        label: "Inbox",
+        label: "Receiving server",
         icon: <Inbox />,
         detail:
-          "The recipient inbox receives the message, with the same activity log, bounce handling and replay as API-sent mail.",
+          "Planned SMTP sends would use the same delivery events and activity log as API-sent messages.",
       },
     ],
   },
@@ -158,7 +158,7 @@ const MODES: Mode[] = [
         label: "Log · Replay",
         icon: <RotateCcw />,
         detail:
-          "Every event stays in the log. Inspect the payload, debug your handler, and replay the message when you are ready.",
+          "Inspect the stored message, check delivery status, and debug your webhook handler from the activity log.",
       },
     ],
   },
@@ -202,7 +202,7 @@ export function ArchitectureFlow() {
           role="tablist"
           aria-label="Architecture flow"
           onKeyDown={tablistKeyDown}
-          className="glass-card relative grid grid-cols-3 rounded-2xl border p-1.5 shadow-inner"
+          className="glass-card relative grid w-full grid-cols-3 rounded-2xl sm:w-auto border p-1.5 shadow-inner"
         >
           <span
             aria-hidden="true"
@@ -226,8 +226,8 @@ export function ArchitectureFlow() {
                 setActive(0);
               }}
               className={cn(
-                "relative z-10 flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-bold tracking-tight whitespace-nowrap transition-colors duration-300 sm:px-5 [&_svg]:size-4",
-                modeIndex === i ? "text-white" : "text-muted-foreground hover:text-foreground",
+                "relative z-10 flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl px-2 py-2.5 text-xs font-bold tracking-tight sm:gap-2 sm:text-sm sm:whitespace-nowrap transition-colors duration-300 sm:px-5 [&_svg]:size-4",
+                modeIndex === i ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
               )}
             >
               {m.icon}
@@ -255,7 +255,7 @@ export function ArchitectureFlow() {
           viewBox="0 0 1000 270"
           role="img"
           aria-label={`${mode.label} flow: ${steps.map((s) => s.label).join(", ")}`}
-          className="w-full"
+          className="hidden w-full sm:block"
         >
           <defs>
             <linearGradient id="arch-grad" x1="0" x2="1">
@@ -347,7 +347,7 @@ export function ArchitectureFlow() {
             </g>
           ))}
         </svg>
-        <ol className="mt-1 grid grid-cols-5 gap-1 sm:gap-2">
+        <ol className="mt-5 grid grid-cols-2 gap-2 sm:mt-1 sm:grid-cols-5">
           {steps.map((s, i) => (
             <li key={s.id}>
               <button

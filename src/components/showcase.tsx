@@ -36,11 +36,12 @@ const TABS = [
 export function DashboardMock() {
   return (
     <div className="glass rounded-2xl border p-5 shadow-2xl shadow-primary/15">
+      <p className="mb-3 text-xs font-medium uppercase tracking-widest text-muted-foreground">Example activity</p>
       <div className="flex items-center gap-2" aria-hidden="true">
         <span className="size-2.5 rounded-full bg-primary" />
         <span className="size-2.5 rounded-full bg-mint" />
         <span className="size-2.5 rounded-full bg-navy" />
-        <span className="ml-2 font-mono text-xs text-muted-foreground">replay.email/dashboard</span>
+        <span className="ml-2 font-mono text-xs text-muted-foreground">replay.email/overview</span>
       </div>
       <div className="mt-5 grid gap-3">
         {[
@@ -76,7 +77,7 @@ export function Showcase({ snippet }: { snippet: string }) {
       <div className="relative grid items-center gap-8 lg:grid-cols-2">
         <CodeBlock code={snippet} title="POST /api/public/emails" />
         <div>
-          <h2 className="text-3xl font-semibold">One stack, every sending surface</h2>
+          <h2 className="text-3xl font-semibold">One API. A clear delivery trail.</h2>
           <div
             role="tablist"
             aria-label="Sending surfaces"

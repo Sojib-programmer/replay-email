@@ -9,7 +9,7 @@ import { Reveal } from "@/components/reveal";
 import { AutomationShowcase } from "@/components/automation-showcase";
 import { seo } from "@/lib/seo";
 
-const d = "Replay features: HTTP email API, mailbox, verified domains, signed webhooks, suppressions and a full message log — managed today; open-source AGPL repo public; Docker self-host pack on the roadmap.";
+const d = "Send through the API or dashboard, verify your domain, and inspect delivery events. Explore Replay’s sending, security, and message history features.";
 export const Route = createFileRoute("/features")({
   head: () => seo("/features", "Features — Replay", d),
   component: Page,
@@ -32,7 +32,7 @@ function Section({ eyebrow, title, lead, items }: {
 function Page() {
   return (
     <PublicPage wide>
-      <PageHero eyebrow="Features" title="Everything Replay does" lead={d} />
+      <PageHero eyebrow="Features" title="The tools behind every send" lead={d} />
       <Section eyebrow="Send" title="Send from your own domain" lead="One API, verified senders, and a mailbox for humans — the same infrastructure behind both."
         items={[
           { icon: <Mail />, title: "HTTP sending API", body: "POST /api/public/emails with bearer API-key auth and validation errors you can act on." },
@@ -54,7 +54,7 @@ function Page() {
           { icon: <Activity />, title: "Delivery status", body: "Sent, delivered, bounced and complained states from real provider events." },
           { icon: <RotateCcw />, title: "Message inspection", body: "Open a stored message, see its timeline and payload, and fix the cause instead of guessing." },
         ]} />
-      <Section eyebrow="Roadmap" title="Honestly not live yet" lead="Labelled roadmap, never sold as available today."
+      <Section eyebrow="Roadmap" title="What’s next" lead="These features are planned or in setup, not currently available as self-serve features."
         items={[
           { icon: <Server />, title: "SMTP submission (roadmap)", body: "Credentials-based SMTP sending is on the roadmap — use the HTTP API today." },
           { icon: <LayoutTemplate />, title: "Dashboard templates (roadmap)", body: "Copy-ready HTML templates are live in Tools; saved dashboard templates with variables are on the roadmap." },

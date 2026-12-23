@@ -3,12 +3,12 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { Reveal } from "@/components/reveal";
 import { CASE_STUDIES } from "@/lib/case-studies";
-import { ArchitectureDiagram, EcosystemDiagram } from "@/components/proof-diagrams";
+import { ArchitectureDiagram } from "@/components/proof-diagrams";
 import { ProofWall } from "@/components/proof-wall";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 
 const d =
-  "Replay proof library: Kyify, Resale.bd, Marketplaces.bd and Cyber.bd Delivered; AffiLayer seed Sent, delivery pending — honest status, ranges only, no invented numbers.";
+  "Explore internal implementation studies: sending workflows, domain setup, and recorded message states. These are ecosystem examples, not independent customer endorsements.";
 
 export const Route = createFileRoute("/case-studies/")({
   head: () => ({
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/case-studies/")({
 function Page() {
   return (
     <PublicPage wide>
-      <PageHero eyebrow="Case studies" title="Real products. Real mail. Delivered." lead={d} />
+      <PageHero eyebrow="Case studies" title="Sending workflows in practice" lead={d} />
       <Reveal as="section" aria-label="Disclosure" className="pb-10">
         <div className="flex gap-4 rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
           <ShieldCheck aria-hidden="true" className="mt-1 size-6 shrink-0 text-primary" />
@@ -40,7 +40,7 @@ function Page() {
         </div>
       </Reveal>
       <ProofWall />
-      <div className="grid gap-5 pb-10"><EcosystemDiagram /><ArchitectureDiagram /></div>
+      <div className="grid gap-5 pb-10"><ArchitectureDiagram /></div>
       <section aria-label="All case studies" className="grid gap-5 pb-14 md:grid-cols-2">
         {CASE_STUDIES.map((study, i) => (
           <Reveal key={study.slug} as="article" delay={(i % 2) * 80} className="feature-card premium-card rounded-2xl border bg-card p-6">

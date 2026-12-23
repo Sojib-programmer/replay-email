@@ -5,24 +5,24 @@ import { Reveal } from "@/components/reveal";
  *  No invented metrics, customers or endorsements. */
 export function BrandStack() {
   return (
-    <Reveal as="section" aria-label="Built for founders and AI developers" className="border-t border-border/60 py-14 sm:py-16">
-      <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Your email. Your infrastructure. Your control.</p>
+    <Reveal as="section" aria-label="Built for founders and For your app and agents" className="border-t border-border/60 py-14 sm:py-16">
+      <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Your domain. Your messages. Your visibility.</p>
       <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
-        Simple for founders. Open for AI developers.
+        Simple for founders. Open for For your app and agents.
       </h2>
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         {[
           {
-            icon: <MousePointerClick />, title: "Non-technical founder",
-            body: "Create account, verify your domain, send from the mailbox. OTP, welcome and invoice email without touching code.",
+            icon: <MousePointerClick />, title: "For your team",
+            body: "Write and send messages from the dashboard using your verified domain. No code needed.",
           },
           {
-            icon: <Bot />, title: "AI developer",
-            body: "Same account through API, MCP, SDK or CLI. Your agent sends, lists and inspects — same sender rules, same log.",
+            icon: <Bot />, title: "For your app and agent",
+            body: "Send through the HTTP API or connect an MCP-compatible agent. Use the same domain rules and message log.",
           },
           {
-            icon: <Inbox />, title: "One stack, both sides",
-            body: "Mailbox for humans, automation for products. Every message stored, every state reported by signed webhook.",
+            icon: <Inbox />, title: "One shared workspace",
+            body: "Manual sends and automated messages share one activity log, with signed webhooks for delivery events.",
           },
         ].map((c, i) => (
           <Reveal key={c.title} as="article" delay={i * 80} className="premium-card rounded-2xl border bg-card p-6">
@@ -32,14 +32,7 @@ export function BrandStack() {
           </Reveal>
         ))}
       </div>
-      <Reveal delay={100} className="mt-5 rounded-2xl border bg-card p-6">
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          <strong className="text-foreground">Founder story, honestly.</strong> Replay launched
-          10 December 2026, founded by Sojib Ahmmed, Founder &amp; CEO of MarketSync Global.
-          It runs our own product stack first — managed sending today, self-host path on the
-          roadmap, no invented numbers. What is proven is labelled proven; what is not, is not sold as live.
-        </p>
-      </Reveal>
+
     </Reveal>
   );
 }

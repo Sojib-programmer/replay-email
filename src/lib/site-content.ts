@@ -1,15 +1,15 @@
 export const FAQS = [
   {
     q: "Is Replay available today?",
-    a: "Replay gives you the HTTP API, API keys, verified domains, signed webhooks and a full email log — managed by Replay today (the AGPL source repo is public; the Docker self-host pack is on the roadmap).",
+    a: "Yes. Send through the HTTP API or dashboard, use your verified domain, inspect message history, and receive signed webhooks. Replay operates the managed sending service.",
   },
   {
     q: "Is it open source?",
-    a: "Replay is built for self-hosting; the source repository is public under AGPL-3.0; the Docker install pack is on the roadmap. Managed Replay is live today — contact us for self-hosting access.",
+    a: "Yes. The source repository is public under AGPL-3.0. The managed service is available today; the Docker self-host install pack is not yet released.",
   },
   {
     q: "What does self-hosted mean here?",
-    a: "Roadmap only, not available yet: running the Replay app, its database, and a mail engine such as Postal on infrastructure you control. The Docker install pack is not released yet; the AGPL source repository is public; managed Replay is live today.",
+    a: "Self-hosting means operating the app, database, and mail engine on your own infrastructure. Replay’s Docker self-host pack is planned, not currently available. Use the managed service today.",
   },
   {
     q: "Does Replay support SMTP?",
@@ -17,15 +17,15 @@ export const FAQS = [
   },
   {
     q: "Can I buy a managed plan?",
-    a: "Launch is $9/month with 10,000 emails/month included (built for South Asia startups), Managed Starter is $19/month with 50,000, and Managed Growth is $49/month with 200,000. All plans are a monthly hard cap: sending pauses at the limit, with no overage charge. Pay via Whop or Contra in USD, or EPS in BDT (Bangladesh card, bKash, Nagad) from Billing; your plan activates after verified payment.",
+    a: "Yes. Launch is $9/month for 10,000 emails, Starter is $19/month for 50,000, and Growth is $49/month for 200,000. Sending pauses at your available limit, with no automatic overage charges. Choose a payment option in Billing; activation follows verified payment.",
   },
   {
     q: "Is there a free trial?",
-    a: "Yes — start a 30-day free trial with 200 emails total maximum per customer. No card required. A verified sending domain is required, and the trial is limited to one per workspace and domain, with suppression and rate-limit abuse controls.",
+    a: "Yes. You get 200 emails over 30 days, with no card required. Verify your sending domain first. The trial is limited to one per workspace and domain; rate limits and suppression rules apply.",
   },
   {
     q: "Is self-hosting available today?",
-    a: "No. The Docker install pack is on the roadmap; the AGPL source repository is public, so there is no self-hosted plan to buy or download today. Managed Replay is live: free trial, then $9, $19 or $49/month.",
+    a: "No. The source is public, but the Docker self-host pack has not been released. There is no self-hosted plan to buy today.",
   },
   {
     q: "How do I pay, and are taxes included?",
@@ -45,14 +45,13 @@ export const PLANS = [
   {
     name: "Free trial",
     price: "$0",
-    period: "30 days, managed",
+    period: "for 30 days",
 
     points: [
-      "200 emails total maximum per customer",
-      "No card, verified domain required",
-      "One trial per workspace/domain",
+      "200 emails total per customer",
+      "No card required; verify your domain",
+      "One trial per workspace and domain",
       "HTTP API, mailbox, domains, webhooks, email log",
-      "Open source AGPL repo public; Docker self-host pack roadmap",
     ],
     cta: "Start free trial",
   },
@@ -63,12 +62,12 @@ export const PLANS = [
     period: "/month",
     points: [
       "10,000 emails/month included",
-      "Built for South Asia startups — Bangladesh, India, Pakistan, Nepal, Sri Lanka",
-      "Monthly hard cap — no overage charge",
-      "Pay in BDT via EPS (৳1,098, labelled ৳122/$ assumption) or USD via Whop",
-      "HTTP API, mailbox (2), domains, signed webhooks, email log",
+      "For early-stage teams in South Asia",
+      "No automatic overage charges",
+      "USD and BDT payment options in Billing",
+      "HTTP API, 2 mailboxes, domains, webhooks, message log",
       "MCP server for AI agents (send, list, inspect)",
-      "Inbound forwarding: 2 aliases to verified Gmail (paid, managed onboarding)",
+      "2 forwarding aliases to verified Gmail; managed setup",
     ],
     cta: "Start 30-day free trial",
   },
@@ -80,14 +79,14 @@ export const PLANS = [
 
     points: [
       "50,000 emails/month included",
-      "Monthly hard cap — no overage charge",
-      "30-day free trial — 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain",
+      "No automatic overage charges",
+      "200-email, 30-day free trial; no card required",
       "Hosted Replay workspace",
       "Managed sending infrastructure",
       "Suppressions and bounce handling",
       "Verified domains and signed webhooks",
       "MCP server for AI agents (send, list, inspect)",
-      "Inbound forwarding: 5 aliases to verified Gmail (paid, managed onboarding)",
+      "5 forwarding aliases to verified Gmail; managed setup",
     ],
     cta: "Start 30-day free trial",
   },
@@ -99,12 +98,12 @@ export const PLANS = [
 
     points: [
       "200,000 emails/month included",
-      "Monthly hard cap — no overage charge",
-      "30-day free trial — 200 emails total maximum per customer, no card, verified domain required, one per workspace/domain",
+      "No automatic overage charges",
+      "200-email, 30-day free trial; no card required",
       "Everything in Starter",
       "Higher volume and limits",
       "Suppressions and bounce handling",
-      "Inbound forwarding: 25 aliases to verified Gmail (paid, managed onboarding)",
+      "25 forwarding aliases to verified Gmail; managed setup",
     ],
     cta: "Start 30-day free trial",
   },

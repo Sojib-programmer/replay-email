@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Download, FileArchive, X } from "lucide-react";
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
-import { ProofWall } from "@/components/proof-wall";
 import { Button } from "@/components/ui/button";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 
@@ -110,8 +109,6 @@ function Page() {
   return (
     <PublicPage wide>
       <PageHero eyebrow="Press" title="Replay press kit" lead={d} />
-
-      <ProofWall />
 
       <section aria-label="Download the press kit" className="pb-14">
         <div className="glass-cta bg-gradient-corporate rounded-3xl p-8 text-primary-foreground sm:p-10">
@@ -266,14 +263,9 @@ function Page() {
         <div className="glass-card mt-6 rounded-3xl border p-7">
           <p className="leading-relaxed text-muted-foreground">
             <strong className="text-foreground">Replay</strong> (replay.email) is email
-            infrastructure for apps and AI agents — API, MCP, mailbox and delivery logs — managed
-            by MarketSync Global. Launched 10 December 2026, Replay sends production email for a
-            growing ecosystem of live products, from identity and marketplaces to commerce and
-            services. The open-source AGPL repo is public; the Docker self-host pack is on the
-            roadmap. Replay is a product of{" "}
-            <strong className="text-foreground">MarketSync Global</strong>, founded by{" "}
-            <strong className="text-foreground">Sojib Ahmmed</strong>, Founder &amp; CEO. Your
-            email. Your infrastructure. Your control.
+            infrastructure for apps and teams, with an HTTP API, MCP connectivity, a mailbox,
+            verified sending domains, message history, and signed webhooks. Replay is a product of{" "}
+            <strong className="text-foreground">MarketSync Global</strong>. The source is public under AGPL-3.0; the Docker self-host pack is not yet available.
           </p>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             Media and partnership enquiries: use the{" "}

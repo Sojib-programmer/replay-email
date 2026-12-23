@@ -4,11 +4,8 @@ import {
   ArrowRight,
   Globe,
   KeyRound,
-  Layers,
   Mail,
-  RotateCcw,
   ScrollText,
-  Server,
   Webhook,
 } from "lucide-react";
 
@@ -20,18 +17,17 @@ import { Reveal } from "@/components/reveal";
 import { AutomationShowcase } from "@/components/automation-showcase";
 import { BrandStack } from "@/components/brand-stack";
 import { ProofWall } from "@/components/proof-wall";
-import { VisionMission } from "@/components/vision-mission";
 import { Button } from "@/components/ui/button";
 import { useOrigin } from "@/hooks/use-origin";
 import { ORGANIZATION, seo, SITE } from "@/lib/seo";
 import { FAQS, PLANS } from "@/lib/site-content";
 
 const description =
-  "Replay runs the email behind a whole ecosystem of live products — sent from your own domain, with proof it arrived. Start free, $9 when you grow. No card to try.";
+  "Send transactional email from your domain. Inspect message history, track delivery events, and connect signed webhooks to your app.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    ...seo("/", "Replay — Email from your domain, with proof it arrived", description),
+    ...seo("/", "Replay — Transactional email, with delivery visibility", description),
     scripts: [
       {
         src: "https://www.interactalk.com/widget.js",
@@ -99,16 +95,6 @@ const FEATURES = [
     body: "One endpoint to send email, authenticated by API key, with a verified-domain sender rule.",
   },
   {
-    icon: <Server className="size-5" />,
-    title: "SMTP submission (roadmap)",
-    body: "SMTP sending from existing apps is on the roadmap, not available yet — the HTTP API is live today.",
-  },
-  {
-    icon: <Layers className="size-5" />,
-    title: "Self-hosted architecture (roadmap)",
-    body: "Managed sending is live today; the tested Docker self-host pack is on the roadmap, not released yet.",
-  },
-  {
     icon: <Activity className="size-5" />,
     title: "Queue and delivery processing",
     body: "Accepted mail is stored, queued and handed to the delivery engine for sending.",
@@ -117,11 +103,6 @@ const FEATURES = [
     icon: <ScrollText className="size-5" />,
     title: "Email activity and observability",
     body: "A searchable log of every accepted email: sender, recipients, subject, body and status.",
-  },
-  {
-    icon: <RotateCcw className="size-5" />,
-    title: "Message replay and recovery",
-    body: "Inspect a stored message and replay it after a failure instead of losing it.",
   },
   {
     icon: <KeyRound className="size-5" />,
@@ -153,15 +134,14 @@ function Index() {
   }'`;
   return (
     <PublicPage wide>
-      <Reveal as="section" className="grid items-center gap-12 py-16 [&>*]:min-w-0 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
+      <Reveal as="section" className="grid items-center gap-8 py-12 [&>*]:min-w-0 sm:gap-12 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-semibold tracking-wide text-muted-foreground">
             <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
-            Your email. Your infrastructure. Your control.
+            Your domain. Your messages. Your visibility.
           </p>
-          <h1 className="mt-5 text-5xl leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-6xl">
-            Your product&rsquo;s email, sent from your domain — with{" "}
-            <span className="text-gradient">proof it arrived.</span>
+          <h1 className="mt-5 text-4xl leading-[1.08] font-semibold tracking-[-0.035em] text-balance sm:text-6xl">
+            Email from your domain. <span className="text-gradient">Clarity on every send.</span>
           </h1>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">{description}</p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -175,7 +155,7 @@ function Index() {
             </Button>
           </div>
           <p className="mt-4 text-sm text-muted-foreground">
-            Free trial 200 emails, no card · Launch $9/mo for 10,000 (South Asia startups) · Starter $19/mo for 50,000 · Growth $49/mo for 200,000
+            200 emails · 30-day free trial · No card required. Plans from $9/month.
           </p>
         </div>
         <DashboardMock />
@@ -183,28 +163,14 @@ function Index() {
 
       <ProofWall />
 
-      <section aria-label="Before and after" className="grid gap-5 pb-4 md:grid-cols-3">
-        {[
-          ["Before", "Rented black box", "Shared IPs, provider logs, per-message bills, no mailbox for your team."],
-          ["With Replay", "Your domain, your log", "Verified domain, mailbox + API, signed webhooks, every message stored."],
-          ["Next click", "Create free account", "Verify your domain, send one test, see it delivered in your log."],
-        ].map(([label, title, body], i) => (
-          <Reveal key={label} as="article" delay={i * 80} className="premium-card rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
-            <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">{label}</p>
-            <h2 className="mt-2 text-xl font-semibold tracking-tight">{title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
-          </Reveal>
-        ))}
-      </section>
       <Showcase snippet={snippet} />
       <Reveal as="section" aria-label="Capabilities" className="py-14 sm:py-20">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Capabilities</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
-          Built for developers who run their own stack
+          Everything behind a transactional send
         </h2>
         <p className="mt-3 max-w-2xl leading-[1.7] text-muted-foreground">
-          A developer-first alternative to hosted email APIs, designed to be operated by the team
-          that sends the mail.
+          Send, inspect, and respond to delivery events from one workspace.
         </p>
         <div className="mt-10">
           <FeatureGrid items={FEATURES} />
@@ -234,78 +200,31 @@ function Index() {
       <Reveal as="section" id="architecture" className="scroll-mt-24 border-t border-border/60 py-14 sm:py-20">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Architecture</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
-          Technical architecture
+          How a message moves
         </h2>
         <p className="mt-3 max-w-2xl leading-[1.7] text-muted-foreground">
           Your application calls the Replay API. Messages are validated, stored and queued, then
-          handed to Amazon SES for managed delivery (Postal is the planned self-host engine, roadmap only). Webhooks report each
-          state change back to your systems.
+          sent through the managed delivery service. Signed webhooks bring delivery events back to your app.
         </p>
-        <div className="mt-8">
-          <ArchitectureFlow />
-        </div>
+        <details className="mt-6 rounded-2xl border bg-card p-5">
+          <summary className="cursor-pointer font-semibold">Explore the delivery flow</summary>
+          <div className="mt-5"><ArchitectureFlow /></div>
+        </details>
         <p className="mt-4 text-sm text-muted-foreground">
-          Managed Replay delivers via Amazon SES from your verified domain; self-hosting (AGPL source public; Docker pack roadmap) would keep server and IP yours.{" "}
+          Managed delivery uses Amazon SES. SMTP and the Docker self-host pack are not available yet.{" "}
           <Link to="/self-hosting" className="text-primary underline-offset-4 hover:underline">
             Self-hosting roadmap
           </Link>
         </p>
       </Reveal>
 
-      <Reveal as="section" aria-label="Comparison" className="border-t border-border/60 py-14 sm:py-16">
-        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Compare</p>
-        <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
-          Hosted API vs Replay
-        </h2>
-        <div className="glass-panel mt-8 overflow-x-auto rounded-2xl border">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b">
-                <th scope="col" className="p-4">
-                  {" "}
-                </th>
-                <th scope="col" className="p-4">
-                  Hosted email API
-                </th>
-                <th scope="col" className="p-4">
-                  Replay
-                </th>
-              </tr>
-            </thead>
-            <tbody className="text-muted-foreground">
-              <tr className="border-b">
-                <th scope="row" className="p-4 text-foreground">
-                  Sending IP
-                </th>
-                <td className="p-4">Shared provider pools</td>
-                <td className="p-4">Managed today; own IP is self-host roadmap</td>
-              </tr>
-              <tr className="border-b">
-                <th scope="row" className="p-4 text-foreground">
-                  Data & logs
-                </th>
-                <td className="p-4">Provider dashboard</td>
-                <td className="p-4">Full message log you can inspect</td>
-              </tr>
-              <tr>
-                <th scope="row" className="p-4 text-foreground">
-                  Pricing
-                </th>
-                <td className="p-4">Per-message tiers</td>
-                <td className="p-4">$0 trial, then $9/$19/$49 managed</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </Reveal>
       <Reveal as="section" className="py-14 sm:py-16">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Pricing</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
-          Pricing
+          Start small. Scale when you need to.
         </h2>
         <p className="mt-3 leading-[1.7] text-muted-foreground">
-          Start with a $0 managed free trial. Managed plans start at $9/month. Self-hosting is
-          on the roadmap; AGPL source repo is public.
+          Start with 200 emails over 30 days. Choose a monthly plan when you need more volume. No surprise overage charges.
         </p>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {PLANS.map((p, i) => (
@@ -342,16 +261,12 @@ function Index() {
         </p>
       </Reveal>
 
-      <Reveal as="section" aria-label="Vision and mission" className="border-t border-border/60 py-14 sm:py-16">
-        <VisionMission />
-      </Reveal>
-
       <section className="py-14 sm:py-16">
         <h2 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
           Frequently asked questions
         </h2>
         <div className="glass-panel mt-8 divide-y rounded-2xl border">
-          {FAQS.slice(0, 4).map((f) => (
+          {FAQS.filter((f) => /available today|free trial|managed plan|API keys/.test(f.q)).map((f) => (
             <details key={f.q} className="group px-5 py-4">
               <summary className="cursor-pointer font-medium">{f.q}</summary>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
