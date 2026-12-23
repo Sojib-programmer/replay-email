@@ -4,6 +4,7 @@ import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { Reveal } from "@/components/reveal";
 import { CASE_STUDIES } from "@/lib/case-studies";
 import { ArchitectureDiagram, EcosystemDiagram } from "@/components/proof-diagrams";
+import { ProofWall } from "@/components/proof-wall";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 
 const d =
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/case-studies/")({
 function Page() {
   return (
     <PublicPage wide>
-      <PageHero eyebrow="Case studies" title="Real products, honest status" lead={d} />
+      <PageHero eyebrow="Case studies" title="Real products. Real mail. Delivered." lead={d} />
       <Reveal as="section" aria-label="Disclosure" className="pb-10">
         <div className="flex gap-4 rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
           <ShieldCheck aria-hidden="true" className="mt-1 size-6 shrink-0 text-primary" />
@@ -38,6 +39,7 @@ function Page() {
           </p>
         </div>
       </Reveal>
+      <ProofWall />
       <div className="grid gap-5 pb-10"><EcosystemDiagram /><ArchitectureDiagram /></div>
       <section aria-label="All case studies" className="grid gap-5 pb-14 md:grid-cols-2">
         {CASE_STUDIES.map((study, i) => (

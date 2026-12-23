@@ -96,22 +96,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Replay — The email API you own" },
+      { title: "Replay — Email from your domain, with proof it arrived" },
       {
         name: "description",
         content:
-          "Self-hosted transactional email infrastructure for developers. Your email. Your infrastructure. Your control.",
+          "Replay runs the email behind a whole ecosystem of live products — sent from your own domain, with proof it arrived. Your email. Your infrastructure. Your control.",
       },
       { name: "author", content: "Replay" },
       { name: "theme-color", content: "#101B38" },
       { property: "og:site_name", content: "Replay" },
       { property: "og:image", content: "https://replay.email/og-image.png" },
       { name: "twitter:image", content: "https://replay.email/og-image.png" },
-      { property: "og:title", content: "Replay — The email API you own" },
+      { property: "og:title", content: "Replay — Email from your domain, with proof it arrived" },
       {
         property: "og:description",
         content:
-          "Self-hosted transactional email infrastructure for developers. Your email. Your infrastructure. Your control.",
+          "Replay runs the email behind a whole ecosystem of live products — sent from your own domain, with proof it arrived. Your email. Your infrastructure. Your control.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

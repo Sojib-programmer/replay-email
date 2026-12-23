@@ -5,8 +5,19 @@
 <h1 align="center">Replay</h1>
 
 <p align="center">
-  <strong>Email infrastructure for apps and AI agents.</strong><br />
+  <strong>Your product's email, sent from your domain — with proof it arrived.</strong><br />
   Your email. Your infrastructure. Your control.
+</p>
+
+<p align="center">
+  The email behind our whole ecosystem — now yours.<br />
+  Live MarketSync ecosystem products sending today: Kyify · Cyber.bd ·
+  Marketplaces.bd · Resale.bd · Labour.bd · KYC.bd · Vehicle.bd · DropShop ·
+  Telecom.bd · Foods.bd — OTP, welcome, invoice, order, claim and enquiry
+  mail, delivered from each product's own domain.<br />
+  <a href="https://replay.email/case-studies">Real products. Real mail. Delivered.</a>
+  · <a href="https://replay.email/press">Press kit</a>
+  · <a href="https://replay.email/pricing">Pricing</a>
 </p>
 
 <p align="center">
@@ -17,11 +28,14 @@
   <img alt="Node 22+" src="https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js" />
 </p>
 
-Replay is a transactional email platform: HTTP API, OAuth MCP for AI
-tools, mailbox, verified sending domains, delivery logs, suppressions and
-HMAC-signed webhooks. Managed sending is live at
-[replay.email](https://replay.email) (Amazon SES, eu-north-1). A MarketSync
-Global product, launched 10 December 2026.
+Replay is email infrastructure for apps and AI agents — API, MCP, mailbox
+and delivery logs — managed by MarketSync Global. Launched 10 December 2026,
+Replay sends production email for a growing ecosystem of live products, from
+identity and marketplaces to commerce and services. The products named above
+are MarketSync Global ecosystem products, not external customers. Managed
+sending is live at [replay.email](https://replay.email) (Amazon SES,
+eu-north-1). For developers: one API, full delivery log, signed webhooks —
+the email API you own.
 
 > **Status, honestly:** the managed service is live and used in production
 > across the MarketSync ecosystem. Self-hosting is an ownership path in

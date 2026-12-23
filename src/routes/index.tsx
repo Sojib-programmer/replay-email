@@ -19,6 +19,7 @@ import { UseCaseCards } from "@/components/use-cases";
 import { Reveal } from "@/components/reveal";
 import { AutomationShowcase } from "@/components/automation-showcase";
 import { BrandStack } from "@/components/brand-stack";
+import { ProofWall } from "@/components/proof-wall";
 import { VisionMission } from "@/components/vision-mission";
 import { Button } from "@/components/ui/button";
 import { useOrigin } from "@/hooks/use-origin";
@@ -26,11 +27,11 @@ import { ORGANIZATION, seo, SITE } from "@/lib/seo";
 import { FAQS, PLANS } from "@/lib/site-content";
 
 const description =
-  "Send welcome, receipt and sign-in emails from your own domain — by API, mailbox, or your AI agent. Managed today; open-source AGPL repo public; Docker self-host pack on the roadmap.";
+  "Replay runs the email behind a whole ecosystem of live products — sent from your own domain, with proof it arrived. Start free, $9 when you grow. No card to try.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    ...seo("/", "Replay — The email API you own", description),
+    ...seo("/", "Replay — Email from your domain, with proof it arrived", description),
     scripts: [
       {
         src: "https://www.interactalk.com/widget.js",
@@ -156,10 +157,11 @@ function Index() {
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-semibold tracking-wide text-muted-foreground">
             <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
-            Replay — email API + mailbox
+            Your email. Your infrastructure. Your control.
           </p>
           <h1 className="mt-5 text-5xl leading-[1.02] font-semibold tracking-[-0.035em] text-balance sm:text-6xl">
-            The email API <span className="text-gradient">you own.</span>
+            Your product&rsquo;s email, sent from your domain — with{" "}
+            <span className="text-gradient">proof it arrived.</span>
           </h1>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-muted-foreground">{description}</p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -178,6 +180,8 @@ function Index() {
         </div>
         <DashboardMock />
       </Reveal>
+
+      <ProofWall />
 
       <section aria-label="Before and after" className="grid gap-5 pb-4 md:grid-cols-3">
         {[
