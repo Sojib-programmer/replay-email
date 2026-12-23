@@ -40,6 +40,7 @@ const RAIL_LABEL: Record<PaymentRail, string> = {
   whop: "Whop (international card; REPLAY product/payout setup pending)",
   contra: "Contra (international invoice; includes $15 Contra fee)",
   eps: "EPS via Pay Core (Bangladesh card / bKash / Nagad; monthly re-checkout, no auto-renew)",
+  airexpay: "Airexpay (internal verification — checkout not live for customers yet)",
 };
 
 export async function createPaymentRequestFor(userId: string, plan: Purchasable, rail: PaymentRail) {

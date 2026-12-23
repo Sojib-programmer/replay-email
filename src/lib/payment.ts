@@ -6,7 +6,10 @@ import { z } from "zod";
  *  Default 122 BDT/USD is a labelled pricing assumption (InboxNumber ৳781 ≈ $6.40 pattern; Launch ৳1,098, Starter ৳2,318, Growth ৳5,978), not a live FX quote —
  *  the exact BDT total is shown before payment and must match to activate. */
 export const DEFAULT_BDT_PER_USD = 122;
-export const PAYMENT_RAILS = ["whop", "contra", "eps"] as const;
+export const PAYMENT_RAILS = ["whop", "contra", "eps", "airexpay"] as const;
+/** Airexpay: gated internal rail. Env-configured hosted link only
+ *  (REPLAY_AIREXPAY_<PLAN>_URL); no customer-live claim until merchant
+ *  verification + $2 test + settlement proven. USD, no fee added. */
 export type PaymentRail = (typeof PAYMENT_RAILS)[number];
 export const PAID_PLANS = ["launch", "starter", "growth"] as const;
 export type PaidPlan = (typeof PAID_PLANS)[number];

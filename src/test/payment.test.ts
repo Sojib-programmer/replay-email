@@ -73,6 +73,12 @@ describe("payment activation", () => {
     expect(evaluatePaymentActivation(req, { ...event, status: "failed" }).ok).toBe(false);
     expect(evaluatePaymentActivation(null, event).ok).toBe(false);
   });
+  it("airexpay gated rail: USD price, env link only", () => {
+    expect(priceFor("launch", "airexpay")).toEqual({ amount: 9, currency: "USD" });
+    expect(priceFor("pack15k", "airexpay")).toEqual({ amount: 10, currency: "USD" });
+    expect(resolvePaymentLink("airexpay", "launch", {})).toBeNull();
+    expect(resolvePaymentLink("airexpay", "launch", { REPLAY_AIREXPAY_LAUNCH_URL: "https://pay.example/x" })).toBe("https://pay.example/x");
+  });
   it("state machine + secret", () => {
     expect(canPaymentTransition("requested", "paid")).toBe(true);
     expect(canPaymentTransition("activated", "requested")).toBe(false);

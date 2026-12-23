@@ -76,7 +76,7 @@ function Page() {
   const [payResult, setPayResult] = useState<string | null>(null);
   const [payLink, setPayLink] = useState<string | null>(null);
   const payMutation = useMutation({
-    mutationFn: (v: { plan: "launch" | "starter" | "growth" | "pack5k" | "pack15k"; rail: "whop" | "contra" | "eps" }) =>
+    mutationFn: (v: { plan: "launch" | "starter" | "growth" | "pack5k" | "pack15k"; rail: "whop" | "contra" | "eps" | "airexpay" }) =>
       pay({ data: v }),
     onSuccess: (r) => {
       if (!r.ok) return void toast.error(r.error);
@@ -158,6 +158,7 @@ function Page() {
                       ["whop", "Whop"],
                       ["contra", "Contra"],
                       ["eps", "EPS"],
+                      ["airexpay", "Airexpay (verification)"],
                     ] as const
                   ).map(([rail, railLabel]) => (
                     <Button
