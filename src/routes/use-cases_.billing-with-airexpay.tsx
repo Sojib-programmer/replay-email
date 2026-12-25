@@ -100,7 +100,7 @@ function Page() {
             className="rounded-md focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
           >
             <img
-              src="https://airexpay.com/airexpay-logo-white.png"
+              src="https://airexpay.com/airexpay-logo-navy.png"
               alt="Airexpay"
               width={1400}
               height={211}
@@ -231,7 +231,7 @@ function Page() {
             className="mt-5 inline-block rounded-md focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
           >
             <img
-              src="https://airexpay.com/airexpay-logo-white.png"
+              src="https://airexpay.com/airexpay-logo-navy.png"
               alt="Airexpay"
               width={1400}
               height={211}

@@ -24,7 +24,7 @@ describe("billing-with-airexpay use case honesty", () => {
   });
   it("uses the official Airexpay logo and pillar headline", () => {
     expect(page).toContain("Email that proves delivery. Billing that proves payment.");
-    expect(page).toContain('src="https://airexpay.com/airexpay-logo-white.png"');
+    expect(page).toContain('src="https://airexpay.com/airexpay-logo-navy.png"');
     expect(page).toContain('alt="Airexpay"');
   });
   it("is in the sitemap", () => {
