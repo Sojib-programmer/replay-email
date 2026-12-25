@@ -48,7 +48,7 @@ const HOW = [
   },
   {
     title: "Honest fallback, no fake checkout",
-    body: "Until verification, a test payment and settlement are proven, the Airexpay option in Billing is labelled as verification-stage. If a checkout link is not configured, Billing offers an invoice request instead of pretending checkout is live.",
+    body: "Until verification, a test payment and settlement are proven, the Airexpay option stays out of Billing unless its checkout link is configured, and is then labelled as verification-stage. Replay never shows a checkout that is not live.",
   },
   {
     title: "Email stays Replay's job",

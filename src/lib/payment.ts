@@ -67,6 +67,18 @@ export function resolvePaymentLink(
   return url && /^https:\/\//.test(url) ? url : null;
 }
 
+/** Rails that are not customer-live yet. A gated rail is offered for a
+ *  purchasable only once its hosted link is configured; otherwise it is
+ *  neither shown in Billing nor accepted by the server. */
+export const GATED_RAILS: readonly PaymentRail[] = ["airexpay"];
+export function isRailOffered(
+  rail: PaymentRail,
+  plan: Purchasable,
+  env: Record<string, string | undefined>,
+): boolean {
+  return !GATED_RAILS.includes(rail) || resolvePaymentLink(rail, plan, env) !== null;
+}
+
 export const paymentWebhookSchema = z.object({
   event_id: z.string().trim().min(1).max(200),
   request_id: z.string().uuid(),

@@ -20,7 +20,7 @@ import {
   webhookUrlSchema,
 } from "./email-api";
 import { draftSchema, mailboxSendSchema } from "./mailbox";
-import { paymentRequestSchema } from "./payment";
+import { PURCHASABLE, isRailOffered, paymentRequestSchema } from "./payment";
 import { couponCodeSchema } from "./plan";
 import { retentionSettingsSchema } from "./retention";
 
@@ -98,6 +98,8 @@ export const getPlanStatus = createServerFn({ method: "GET" })
       label: PLANS[plan?.plan ?? "trial"].label,
       paidActive: isPaidActive(plan),
       currentPeriodEnd: plan?.currentPeriodEnd ?? null,
+      // Purchasables for which the gated Airexpay rail has a configured link.
+      airexpayPlans: PURCHASABLE.filter((p) => isRailOffered("airexpay", p, process.env)),
     };
   });
 

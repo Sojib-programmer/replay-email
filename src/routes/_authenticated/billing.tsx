@@ -160,7 +160,9 @@ function Page() {
                       ["eps", "EPS"],
                       ["airexpay", "Airexpay (verification)"],
                     ] as const
-                  ).map(([rail, railLabel]) => (
+                  )
+                    .filter(([rail]) => rail !== "airexpay" || plan?.airexpayPlans.includes(planId))
+                    .map(([rail, railLabel]) => (
                     <Button
                       key={rail}
                       variant="outline"

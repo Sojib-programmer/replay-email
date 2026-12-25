@@ -7,6 +7,7 @@ import {
   isReversalEvent,
   priceFor,
   resolvePaymentLink,
+  isRailOffered,
   isCreditPack,
   type Purchasable,
   type PaymentRail,
@@ -46,6 +47,8 @@ const RAIL_LABEL: Record<PaymentRail, string> = {
 };
 
 export async function createPaymentRequestFor(userId: string, plan: Purchasable, rail: PaymentRail) {
+  if (!isRailOffered(rail, plan, process.env))
+    return { ok: false as const, error: "That payment option is not available." };
   if (!isCreditPack(plan) && isPaidActive(await getAccountPlan(userId)))
     return { ok: false as const, error: "A paid plan is already active." };
   const { data: domains } = await supabaseAdmin

@@ -8,6 +8,7 @@ import {
   isValidWebhookSecret,
   priceFor,
   resolvePaymentLink,
+  isRailOffered,
   type StoredPaymentRequest,
 } from "@/lib/payment";
 
@@ -80,6 +81,14 @@ describe("payment activation", () => {
     expect(priceFor("pack15k", "airexpay")).toEqual({ amount: 10, currency: "USD" });
     expect(resolvePaymentLink("airexpay", "launch", {})).toBeNull();
     expect(resolvePaymentLink("airexpay", "launch", { REPLAY_AIREXPAY_LAUNCH_URL: "https://pay.example/x" })).toBe("https://pay.example/x");
+  });
+  it("airexpay is offered only once its checkout link is configured", () => {
+    expect(isRailOffered("airexpay", "launch", {})).toBe(false);
+    expect(isRailOffered("airexpay", "launch", { REPLAY_AIREXPAY_LAUNCH_URL: "http://insecure.example" })).toBe(false);
+    expect(isRailOffered("airexpay", "launch", { REPLAY_AIREXPAY_LAUNCH_URL: "https://pay.example/x" })).toBe(true);
+    expect(isRailOffered("airexpay", "starter", { REPLAY_AIREXPAY_LAUNCH_URL: "https://pay.example/x" })).toBe(false);
+    expect(isRailOffered("whop", "launch", {})).toBe(true);
+    expect(isRailOffered("eps", "pack5k", {})).toBe(true);
   });
   it("state machine + secret", () => {
     expect(canPaymentTransition("requested", "paid")).toBe(true);
