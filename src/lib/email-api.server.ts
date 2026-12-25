@@ -14,6 +14,7 @@ import {
   type SendEmailInput,
 } from "./email-api";
 import { deliverEmail } from "./delivery.server";
+import { withPoweredByFooter } from "./powered-by";
 import { dispatchWebhooks } from "./webhook.server";
 import type { SesEvent } from "./ses.server";
 
@@ -49,9 +50,14 @@ type AcceptResult =
 
 export async function acceptEmail(
   caller: ApiCaller,
-  input: SendEmailInput,
+  rawInput: SendEmailInput,
   options: { idempotencyKey?: string | undefined } = {},
 ): Promise<AcceptResult> {
+  // Powered-by everywhere (Sojib 26 Dec 2026, supersedes no-footer):
+  // every send — API, MCP, Compose, Mailbox, test — carries the footer.
+  // Applied before storage so the audit row and retries match what was
+  // delivered; idempotent for already-branded templates.
+  const input = withPoweredByFooter(rawInput);
   // Account-deletion grace: sending stops from the request, not from
   // execution. Fail-open until the retention migration lands.
   const { isAccountDeletionOpen } = await import("./retention.server");
@@ -358,7 +364,9 @@ export async function retryDueDeliveries(limit = 20): Promise<{ attempted: numbe
       .select("id");
     if (!claimed?.length) continue; // another poller took it
     attempted += 1;
-    const input: SendEmailInput = {
+    // Footer again (idempotent): rows queued before 26 Dec 2026 also
+    // carry Powered by Replay when their retry finally delivers.
+    const input: SendEmailInput = withPoweredByFooter({
       from: String(row["from_address"]),
       to: row["to_addresses"] as string[],
       cc: (row["cc_addresses"] as string[]) ?? [],
@@ -366,7 +374,7 @@ export async function retryDueDeliveries(limit = 20): Promise<{ attempted: numbe
       subject: String(row["subject"]),
       html: (row["html"] as string | null) ?? undefined,
       text: (row["text_body"] as string | null) ?? undefined,
-    };
+    });
     const delivery = await deliverEmail(input);
     if (!delivery.configured) {
       // Engine still off: do not burn the attempt budget.

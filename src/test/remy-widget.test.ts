@@ -12,7 +12,10 @@ describe("Remy widget embed (homepage only)", () => {
     expect(index).toContain("async: true");
   });
 
-  it("carries no powered-by wording", () => {
-    expect(index.toLowerCase()).not.toContain("powered by");
+  it("homepage carries Powered by Replay in the shared site footer", () => {
+    // 26 Dec 2026: powered-by everywhere supersedes the old guard.
+    const layout = readFileSync("src/components/public-layout.tsx", "utf8");
+    expect(layout).toContain("Powered by Replay");
+    expect(index).toContain("PublicPage");
   });
 });

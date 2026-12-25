@@ -69,7 +69,9 @@ the email API you own.
 | Pay as you go | $5 / $10 | 5,000 / 15,000 credits |
 
 Monthly hard cap — no surprise overage charge. Paid plans have no daily
-plan limit.
+plan limit. Every email sent through Replay carries a small
+“Powered by Replay” footer linking to replay.email, on every plan
+(Sojib, 26 Dec 2026 — supersedes the earlier no-footer rule).
 
 ## Develop
 

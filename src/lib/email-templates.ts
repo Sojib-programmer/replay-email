@@ -1,32 +1,37 @@
 /** Free copy-paste email templates. Placeholders use {{name}} form.
  * No tracking pixels, no fake claims — replace placeholders, send.
- * Footer rule (Sojib 21 Dec): the free template HTML carries a small
- * logo + "Powered by Replay" footer; the paid variant removes it.
- * This exception applies ONLY inside these free templates — Replay
- * product/brand emails never carry a footer. */
+ * Footer rule (Sojib 26 Dec 2026, supersedes 20/21 Dec): Powered by
+ * Replay everywhere — every template variant, text and HTML, every
+ * plan. There is no paid removal. Sends through Replay get the same
+ * footer centrally in acceptEmail (idempotent, never doubled). */
+import { POWERED_BY_HTML, poweredByText } from "./powered-by";
 export interface EmailTemplate {
   id: string;
   name: string;
   use: string;
   subject: string;
   text: string;
-  /** Minimal design, free variant (footer included). */
+  /** Minimal design (footer included). */
   html: string;
-  /** Enterprise design, free variant (footer included). */
+  /** Enterprise design (footer included). */
   htmlEnterprise: string;
-  /** Minimal design, paid variant (no footer). */
+  /** Minimal design, legacy paid field — footer included like every
+   * variant since 26 Dec 2026; kept for existing importers. */
   htmlPaid: string;
 }
 
-export const FREE_TEMPLATE_FOOTER = `<p style="text-align:center;color:#888;font-size:12px;margin-top:24px"><a href="https://replay.email" style="color:#888;text-decoration:none"><img src="https://replay.email/logo-wordmark-black.png" alt="Replay" width="72" style="vertical-align:middle;border:0"> Powered by Replay</a></p>`;
-const shell = (inner: string, footer = true) =>
-  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;color:#111">\n${inner}\n<p style="color:#666;font-size:13px;margin-top:32px">Sent by {{product}} · {{company_address}}</p>${footer ? FREE_TEMPLATE_FOOTER : ""}\n</div>`;
+/** Back-compat alias; the one footer for all sends and templates. */
+export const FREE_TEMPLATE_FOOTER = POWERED_BY_HTML;
+// Second arg is the retired paid-removal flag: accepted, ignored —
+// the footer is unconditional since 26 Dec 2026.
+const shell = (inner: string, _legacyFooterFlag?: boolean) =>
+  `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;color:#111">\n${inner}\n<p style="color:#666;font-size:13px;margin-top:32px">Sent by {{product}} · {{company_address}}</p>${FREE_TEMPLATE_FOOTER}\n</div>`;
 const shellEnterprise = (inner: string) =>
   `<div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;background:#0b0b12;color:#f4f4f5;padding:40px 36px;border-radius:16px">\n<p style="letter-spacing:2px;font-size:12px;color:#a5b4fc">{{PRODUCT}}</p>\n${inner}\n<hr style="border:0;border-top:1px solid #27272a;margin:32px 0 16px"><p style="color:#a1a1aa;font-size:13px">{{company_address}}</p>${FREE_TEMPLATE_FOOTER}\n</div>`;
 const btn = (label: string) =>
   `<p><a href="{{action_url}}" style="display:inline-block;background:#4f46e5;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:bold">${label}</a></p>`;
 
-export const EMAIL_TEMPLATES: EmailTemplate[] = [
+const RAW_TEMPLATES: EmailTemplate[] = [
   {
     id: "otp",
     name: "OTP / verification code",
@@ -98,3 +103,10 @@ export const EMAIL_TEMPLATES: EmailTemplate[] = [
     htmlPaid: shell(`<h1 style="font-size:24px">{{headline}}</h1><p>{{body}}</p>${btn("Read more")}<p style="color:#666;font-size:13px"><a href="{{unsubscribe_url}}">Unsubscribe</a></p>`, false),
   },
 ];
+
+/** Every copy carries the footer: text too, htmlPaid identical to html. */
+export const EMAIL_TEMPLATES: EmailTemplate[] = RAW_TEMPLATES.map((t) => ({
+  ...t,
+  text: poweredByText(t.text),
+  htmlPaid: t.html,
+}));

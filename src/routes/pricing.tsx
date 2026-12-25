@@ -28,6 +28,7 @@ const COMPARE: [string, string, string, string, string][] = [
   ["Full message log", "Yes", "Yes", "Yes", "Yes"],
   ["MCP for AI agents", "Yes", "Yes", "Yes", "Yes"],
   ["Mailboxes", "1", "2", "3", "10"],
+  ["“Powered by Replay” footer on sent email", "Yes", "Yes", "Yes", "Yes"],
   ["Inbound forwarding aliases (managed setup, not mailboxes)", "—", "2 (paid)", "5 (paid)", "25 (paid)"],
   ["Self-hosting", "AGPL repo public; Docker roadmap", "Roadmap", "Roadmap", "Roadmap"],
 ];
@@ -76,6 +77,7 @@ function Page() {
       </div>
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Free trial: 200 emails total, no card, verified domain required. One trial per workspace and domain.
+        Every email sent through Replay carries a small “Powered by Replay” footer, on every plan.
       </p>
 
       <Reveal as="section" aria-label="Compare plans" className="py-14 sm:py-16">

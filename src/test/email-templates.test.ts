@@ -12,10 +12,12 @@ describe("email templates", () => {
       expect(t.subject.length).toBeGreaterThan(3);
       expect(t.text).toContain("{{");
       expect(t.html).toContain("{{");
-      // Free template exception only: footer in free variants, never paid.
+      // Powered by everywhere (26 Dec 2026): every variant, text too,
+      // no paid removal.
       expect(t.html).toContain("Powered by Replay");
       expect(t.htmlEnterprise).toContain("Powered by Replay");
-      expect(t.htmlPaid.toLowerCase()).not.toContain("powered by replay");
+      expect(t.htmlPaid).toContain("Powered by Replay");
+      expect(t.text).toContain("Powered by Replay");
     }
   });
   it("newsletter carries unsubscribe, reset carries expiry", () => {

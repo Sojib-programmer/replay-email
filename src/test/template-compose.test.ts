@@ -21,8 +21,10 @@ describe("template bridge into Compose", () => {
       expect(loaded.subject).toBe(t.subject);
       expect(loaded.text).toBe(t.text);
       expect(loaded.placeholders.length).toBeGreaterThan(0);
-      // Plain-text bridge adds no footer of any kind.
-      expect(loaded.text.toLowerCase()).not.toContain("powered by replay");
+      // Powered by everywhere: loaded text carries the footer once;
+      // acceptEmail is idempotent so sending never doubles it.
+      expect(loaded.text).toContain("Powered by Replay");
+      expect(loaded.text.match(/Powered by Replay/g)).toHaveLength(1);
       expect(loaded.subject.toLowerCase()).not.toContain("powered by replay");
     }
   });

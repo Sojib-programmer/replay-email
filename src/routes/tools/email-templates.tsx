@@ -72,16 +72,16 @@ function Page() {
             <pre className="mt-3 overflow-x-auto rounded-xl bg-background p-4 text-sm whitespace-pre-wrap">{t.text}</pre>
             <div className="mt-4 flex flex-wrap gap-2">
               <CopyButton label="Copy text" value={t.text} />
-              <CopyButton label="Copy HTML · Minimal (free)" value={t.html} />
-              <CopyButton label="Copy HTML · Enterprise (free)" value={t.htmlEnterprise} />
-              <Link to="/pricing" className="rounded-full border border-border px-3.5 py-1.5 text-sm hover:border-primary">Paid, no footer — see plans</Link>
+              <CopyButton label="Copy HTML · Minimal" value={t.html} />
+              <CopyButton label="Copy HTML · Enterprise" value={t.htmlEnterprise} />
+              <Link to="/pricing" className="rounded-full border border-border px-3.5 py-1.5 text-sm hover:border-primary">Send with Replay — see plans</Link>
               <CopyButton label="Copy subject" value={t.subject} />
             </div>
           </article>
         ))}
       </div>
       <p className="max-w-3xl pb-4 text-sm leading-relaxed text-muted-foreground">
-        Two designs each — Minimal and Enterprise. Free copies carry a small Replay logo footer; paid plans remove it. Replace the {"{{placeholders}}"}, then send from your own verified domain so the mail
+        Two designs each — Minimal and Enterprise. Every copy carries a small “Powered by Replay” footer, on every plan — the same footer Replay adds to every email it sends. Replace the {"{{placeholders}}"}, then send from your own verified domain so the mail
         actually arrives — check your setup with the free{" "}
         <Link to="/tools/email-auth-checker" className="text-primary underline">SPF, DKIM and DMARC checker</Link>,
         read the <Link to="/guides/email-deliverability" className="text-primary underline">deliverability guide</Link>,

@@ -8,8 +8,9 @@ import { EMAIL_TEMPLATES, type EmailTemplate } from "./email-templates";
  * {{placeholders}} for the sender to replace. The designed HTML
  * variants stay copy-paste in Tools / sendable via the API — this
  * bridge never silently drops them or claims HTML was loaded.
- * No footer is added: the free-template footer lives only in the
- * free HTML variants, never in product mail. */
+ * Powered by Replay everywhere (26 Dec 2026): template text already
+ * carries the footer; acceptEmail adds it centrally to every send and
+ * is idempotent, so a loaded template never gets it twice. */
 
 export interface LoadedTemplate {
   templateId: string;

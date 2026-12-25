@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import { acceptEmail } from "./email-api.server";
+import { poweredByText } from "./powered-by";
 import { fromAddress, parseAddress, type FromLocalPart } from "./email-api";
 import {
   inboundFolder,
@@ -238,7 +239,8 @@ export async function sendMailboxFor(
     from_address: from,
     to_addresses: to,
     subject: input.subject,
-    body_text: input.body,
+    // Sent copy matches what acceptEmail delivered, footer included.
+    body_text: poweredByText(input.body),
     snippet: snippetOf(input.body),
     is_read: true,
   });

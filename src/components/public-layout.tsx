@@ -244,7 +244,10 @@ export function SiteFooter() {
       <div className="border-t">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-5 py-6 text-sm text-muted-foreground sm:px-8">
           <p><span className="font-semibold text-foreground">Replay</span> — Your email. Your infrastructure. Your control.</p>
-          <p className="text-xs tracking-wide">Launched 10 December 2026</p>
+          <p className="text-xs tracking-wide">
+            <a href="https://replay.email" className="font-medium text-foreground underline-offset-4 hover:underline">Powered by Replay</a>
+            {" · "}Launched 10 December 2026
+          </p>
         </div>
       </div>
     </footer>

@@ -97,6 +97,7 @@ const DO = [
   "Use the reversed or mono white version on navy and other dark backgrounds.",
   "Keep clearspace around the wordmark equal to the height of the R.",
   "Write the name as “Replay” — “.email” belongs in the domain, not the name.",
+  "Carry “Powered by Replay” in your site footer and sent email, linked to replay.email — every Replay send includes it.",
 ] as const;
 
 const DONT = [

@@ -129,6 +129,11 @@ export function isFromReplay(rawBody, headers, secret) {
             <li>Send a request with the key as a bearer token.</li>
           </ol>
           <CodeBlock code={send} title="Send an email" />
+          <p className="text-sm text-muted-foreground">
+            Every email Replay sends — API, MCP, Compose, Mailbox and test sends, on every plan —
+            carries a small “Powered by Replay” footer linking to replay.email, appended to the
+            HTML and plain-text bodies. It is added once, centrally, so you do not add it yourself.
+          </p>
         </Section>
 
         <Section title="API reference">
