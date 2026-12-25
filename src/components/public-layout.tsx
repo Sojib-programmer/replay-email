@@ -168,7 +168,8 @@ const FOOTER: { title: string; links: { label: string; to?: string; href?: strin
     { label: "Self-hosting", to: "/self-hosting" }, { label: "Changelog", to: "/changelog" },
   ]},
   { title: "Company", links: [
-    { label: "About", to: "/about" },
+    { label: "About", to: "/about" }, { label: "Team", to: "/about" },
+    { label: "Careers", href: "https://labour.bd" }, { label: "Investors", to: "/contact" },
     { label: "Contact", to: "/contact" }, { label: "Press", to: "/press" },
   ]},
   { title: "Legal", links: [
@@ -201,7 +202,7 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Transactional email from your domain, with message history and signed delivery events.
+            Managed transactional email and mailbox infrastructure — live today; open-source AGPL repo public; Docker self-host pack on the roadmap.
           </p>
           <p className="mt-5 text-sm text-muted-foreground">
             A <a href="https://marketsyncglobal.com" target="_blank" rel="noreferrer" className="font-semibold text-foreground underline-offset-4 hover:underline">MarketSync Global</a> product
@@ -242,8 +243,8 @@ export function SiteFooter() {
       </div>
       <div className="border-t">
         <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-2 px-5 py-6 text-sm text-muted-foreground sm:px-8">
-          <p><span className="font-semibold text-foreground">Replay</span> — Your domain. Your messages. Your visibility.</p>
-          <p className="text-xs tracking-wide">Transactional email for apps and teams</p>
+          <p><span className="font-semibold text-foreground">Replay</span> — Your email. Your infrastructure. Your control.</p>
+          <p className="text-xs tracking-wide">Launched 10 December 2026</p>
         </div>
       </div>
     </footer>
@@ -284,7 +285,7 @@ export function PageHero({
   return (
     <section className="py-14 sm:py-20">
       <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">{eyebrow}</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-[3.25rem] sm:leading-[1.05]">{title}</h1>
+      <h1 className="mt-3 text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-[2.5rem] sm:leading-[1.1]">{title}</h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{lead}</p>
     </section>
   );
@@ -317,9 +318,9 @@ export function FeatureGrid({
 export function FinalCta() {
   return (
     <Reveal as="section" className="my-12 rounded-3xl border bg-card px-6 py-9 text-center shadow-[0_24px_50px_-32px_rgba(16,27,56,0.45)] sm:px-10">
-      <h2 className="text-3xl font-semibold tracking-[-0.03em] text-balance">Send your first email</h2>
+      <h2 className="text-3xl font-semibold tracking-[-0.03em] text-balance">Join Replay</h2>
       <p className="mx-auto mt-3 max-w-md leading-relaxed text-muted-foreground">
-        Verify your domain, send a test, and inspect its delivery status.
+        Your domain. Your log. Email you own.
       </p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
         <Button asChild size="lg">
@@ -347,8 +348,8 @@ export function AgentFlow() {
   ] as const;
   return (
     <section aria-label="Connect your AI agent" className="py-12">
-      <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Get started</p>
-      <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Connect your app or agent</h2>
+      <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">AI-era connect</p>
+      <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Your agent connects in four plain steps</h2>
       <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map(([label, body], i) => (
           <Reveal key={label} as="li" delay={i * 70} className="premium-card rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">

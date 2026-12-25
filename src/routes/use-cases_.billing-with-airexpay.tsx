@@ -78,7 +78,7 @@ function Page() {
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
           Pillar use case · Replay × Airexpay · Early access
         </p>
-        <h1 className="mt-3 max-w-4xl text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-[3.25rem] sm:leading-[1.05]">
+        <h1 className="mt-3 max-w-4xl text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-[2.5rem] sm:leading-[1.1]">
           Email that proves delivery. Billing that proves payment.
         </h1>
         <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">

@@ -54,7 +54,7 @@ function Page() {
               </span>
             ) : null}
             <h2 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">{p.name}</h2>
-            <p className="mt-3 text-[2.6rem] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+            <p className="mt-3 text-[2.25rem] leading-none font-semibold tracking-[-0.03em] tabular-nums">
               {p.price}
               <span className="ml-1 text-sm font-normal tracking-normal text-muted-foreground">{p.period}</span>
             </p>
