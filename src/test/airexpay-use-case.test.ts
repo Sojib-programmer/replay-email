@@ -13,6 +13,8 @@ describe("billing-with-airexpay use case honesty", () => {
   });
   it("links reciprocally to Airexpay, no powered-by branding", () => {
     expect(page).toContain('href="https://airexpay.com"');
+    expect(page).toContain('href="https://airexpay.com/case-studies/replay-email"');
+    expect(page).toContain("Airexpay case study");
     expect(page.toLowerCase()).not.toContain("powered by");
     expect(page.toLowerCase()).not.toContain("sponsored");
   });

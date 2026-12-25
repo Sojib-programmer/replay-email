@@ -198,7 +198,14 @@ function Page() {
             is Replay's billing rail in early access: hosted payment links, a read-first API, and
             settlement-gated activation. Airexpay's own transactional email domain is verified in
             Replay, so the two products already use each other — each under its own brand, with no
-            co-branding inside customer email.
+            co-branding inside customer email. Read the reciprocal{" "}
+            <a
+              href="https://airexpay.com/case-studies/replay-email"
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              Airexpay case study
+            </a>{" "}
+            for Airexpay's side of this integration, with the same early-access limits.
           </p>
         </div>
       </section>
