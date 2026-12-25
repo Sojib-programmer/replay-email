@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { format } from "date-fns";
 import { KeyRound, Plus, ShieldAlert, Trash2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { CopyButton } from "@/components/code-block";
@@ -32,6 +32,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { createApiKey } from "@/lib/dashboard.functions";
 
 export const Route = createFileRoute("/_authenticated/api-keys")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    create: search["create"] === "first" ? ("first" as const) : undefined,
+  }),
   head: () => ({
     meta: [{ title: "API keys — Replay" }, { name: "robots", content: "noindex" }],
   }),
@@ -44,6 +47,15 @@ function ApiKeysPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [name, setName] = useState("");
   const [newKey, setNewKey] = useState<string | null>(null);
+  const { create: createParam } = Route.useSearch();
+  // One-click first key from Overview: open the create dialog prefilled.
+  // Never auto-mint silently — the user confirms and copies the shown-once key.
+  useEffect(() => {
+    if (createParam === "first") {
+      setName((n) => n || "First key");
+      setDialogOpen(true);
+    }
+  }, [createParam]);
 
   const {
     data: keys = [],

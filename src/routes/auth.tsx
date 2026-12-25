@@ -190,7 +190,7 @@ function CountrySelect({
   );
 }
 
-function WaitlistPopup({
+function WelcomePopup({
   country,
   needsConfirmation,
   onClose,
@@ -219,7 +219,7 @@ function WaitlistPopup({
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="waitlist-title"
+        aria-labelledby="welcome-title"
         className="glass-card w-full max-w-md overflow-hidden rounded-3xl border shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -233,12 +233,12 @@ function WaitlistPopup({
             <X className="size-5" />
           </button>
           <CheckCircle2 aria-hidden="true" className="size-12" />
-          <h2 id="waitlist-title" className="mt-4 text-2xl font-extrabold tracking-tight">
-            Thanks for joining us — you are on the waitlist
+          <h2 id="welcome-title" className="mt-4 text-2xl font-extrabold tracking-tight">
+            Welcome to Replay — your account is ready
           </h2>
           <p className="mt-2 leading-relaxed text-white/85">
-            Welcome from {country.name}. Your Replay account is registered and your place is
-            reserved as we open sending capacity country by country.
+            Welcome from {country.name}. There is no queue: open your dashboard, verify your
+            sending domain, and send your first email on the free trial.
           </p>
         </div>
         <div className="px-7 py-6">
@@ -284,7 +284,7 @@ function AuthPage() {
   const [busy, setBusy] = useState<Provider | "email" | null>(null);
   const [country, setCountry] = useState<Country | null>(null);
   const [step, setStep] = useState(1);
-  const [waitlist, setWaitlist] = useState<{ country: Country; needsConfirmation: boolean } | null>(
+  const [welcome, setWelcome] = useState<{ country: Country; needsConfirmation: boolean } | null>(
     null,
   );
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
@@ -314,7 +314,7 @@ function AuthPage() {
         window.location.assign(back);
         return;
       }
-      void navigate({ to: "/emails", replace: true });
+      void navigate({ to: "/overview", replace: true });
     }).catch(() => {
       // Session read failed: stay on the sign-in form instead of crashing.
     });
@@ -335,7 +335,7 @@ function AuthPage() {
         window.location.assign(back);
         return;
       }
-      void navigate({ to: "/emails", replace: true });
+      void navigate({ to: "/overview", replace: true });
     } catch {
       setBusy(null);
       toast.error("Sign-in failed. Please try again.");
@@ -394,7 +394,6 @@ function AuthPage() {
               data: {
                 country: country?.code,
                 country_name: country?.name,
-                waitlist: true,
                 ...(plan ? { selected_plan: plan } : {}),
               },
             },
@@ -406,7 +405,7 @@ function AuthPage() {
       return void toast.error(error.message);
     }
     if (mode === "signup" && country) {
-      setWaitlist({ country, needsConfirmation: !data.session });
+      setWelcome({ country, needsConfirmation: !data.session });
       return;
     }
     const back = sessionStorage.getItem("replay:return-to");
@@ -428,7 +427,7 @@ function AuthPage() {
           {mode === "signup" ? "Create your Replay account" : "Sign in to Replay"}
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Your domain. Your messages. Your visibility.
+          Your email. Your infrastructure. Your control.
         </p>
         {plan ? (
           <p className="mt-3 rounded-lg border bg-muted px-3 py-2 text-sm">
@@ -609,14 +608,14 @@ function AuthPage() {
           By continuing you agree to Replay's <Link to="/terms" className="underline underline-offset-2">Terms</Link> and <Link to="/privacy" className="underline underline-offset-2">Privacy</Link>.
         </p>
       </div>
-      {waitlist ? (
-        <WaitlistPopup
-          country={waitlist.country}
-          needsConfirmation={waitlist.needsConfirmation}
-          onClose={() => setWaitlist(null)}
+      {welcome ? (
+        <WelcomePopup
+          country={welcome.country}
+          needsConfirmation={welcome.needsConfirmation}
+          onClose={() => setWelcome(null)}
           onContinue={() => {
-            if (waitlist.needsConfirmation) {
-              setWaitlist(null);
+            if (welcome.needsConfirmation) {
+              setWelcome(null);
               setMode("signin");
             } else {
               void navigate({ to: "/overview", replace: true });

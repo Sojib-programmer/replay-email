@@ -67,7 +67,7 @@ function EmailsPage() {
         e.to_addresses.join(" ").toLowerCase().includes(query.toLowerCase()) ||
         e.from_address.toLowerCase().includes(query.toLowerCase())),
   );
-  const { data: verifiedDomains = [] } = useQuery({
+  const { data: verifiedDomains = [], isPending: domainsPending } = useQuery({
     queryKey: ["verified-domains"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -161,7 +161,8 @@ function EmailsPage() {
               )}
             </NativeSelect>
             <Button
-              disabled={testSend.isPending}
+              disabled={testSend.isPending || verifiedDomains.length === 0}
+              title={verifiedDomains.length === 0 ? "Verify a sending domain first" : undefined}
               onClick={() => testSend.mutate()}
             >
               <Send aria-hidden />
@@ -174,6 +175,16 @@ function EmailsPage() {
           </div>
         }
       />
+      {!domainsPending && verifiedDomains.length === 0 ? (
+        <div role="status" className="mb-6 rounded-2xl border border-warning/30 bg-warning/[0.07] px-4 py-3.5 text-sm leading-relaxed">
+          <span className="font-semibold">Send test needs a verified domain.</span>{" "}
+          <span className="text-muted-foreground">
+            Replay never sends from an unverified domain.{" "}
+            <Link to="/domains" className="font-medium text-primary underline-offset-4 hover:underline">Connect your domain</Link>{" "}
+            — the guided wizard takes a few minutes — or validate a payload with the dry-run tester on Overview while DNS propagates.
+          </span>
+        </div>
+      ) : null}
       {delivery && !delivery.configured ? (
         <div className="mb-6 rounded-2xl border border-warning/30 bg-warning/[0.07] px-4 py-3.5 text-sm leading-relaxed">
           <span className="font-semibold">Sending setup:</span>{" "}

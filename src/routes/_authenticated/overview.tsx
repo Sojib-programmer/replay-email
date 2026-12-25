@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { DashIcon, SectionCard, StatusBadge } from "@/components/dashboard-ui";
+import { DryRunTester } from "@/components/dry-run-tester";
 import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -50,6 +51,25 @@ function Page() {
     queryKey: ["delivery-status"],
     queryFn: () => deliveryStatus(),
   });
+  const { data: verifiedDomains = [] } = useQuery({
+    queryKey: ["verified-domains"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("domains")
+        .select("id, name")
+        .eq("status", "verified");
+      if (error) throw error;
+      return data;
+    },
+  });
+  const { data: apiKeys = [] } = useQuery({
+    queryKey: ["api-keys"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("api_keys").select("id");
+      if (error) throw error;
+      return data;
+    },
+  });
   const by = (...statuses: string[]) =>
     emails.filter((e) => statuses.includes(e.status)).length;
   const stats = [
@@ -65,11 +85,13 @@ function Page() {
     },
   ];
   const steps = [
-    { to: "/domains", label: "Verify a sending domain", body: "Prove you control the From domain.", icon: Globe },
-    { to: "/api-keys", label: "Create an API key", body: "Authenticate requests from your app.", icon: KeyRound },
-    { to: "/emails", label: "Send a test or compose", body: "Check delivery from Email activity.", icon: PenLine },
-    { to: "/docs", label: "Read the quickstart", body: "Send with the API in a few lines.", icon: BookOpen },
+    { to: "/domains", search: undefined, done: verifiedDomains.length > 0, label: "Verify a sending domain", body: verifiedDomains.length > 0 ? `${verifiedDomains.length} verified — sending unlocked for those domains.` : "Prove you control the From domain.", icon: Globe },
+    { to: "/api-keys", search: apiKeys.length === 0 ? { create: "first" as const } : undefined, done: apiKeys.length > 0, label: apiKeys.length === 0 ? "Create your first API key" : "Create an API key", body: apiKeys.length > 0 ? `${apiKeys.length} key${apiKeys.length === 1 ? "" : "s"} created.` : "One click, shown once — copy it somewhere safe.", icon: KeyRound },
+    { to: "/emails", search: undefined, done: emails.length > 0, label: "Send a test or compose", body: emails.length > 0 ? "First send recorded — check its delivery state." : "Check delivery from Email activity.", icon: PenLine },
+    { to: "/docs", search: undefined, done: emails.length > 0, label: "Read the quickstart", body: "Send with the API in a few lines.", icon: BookOpen },
   ] as const;
+  const setupDone = steps.slice(0, 3).filter((step) => step.done).length;
+  const nextStep = steps.find((step) => !step.done);
 
   return (
     <>
@@ -169,18 +191,22 @@ function Page() {
 
             <SectionCard
               title="Getting started"
-              description="The shortest path to a first delivered email."
+              description={nextStep ? `Next: ${nextStep.label}. ${setupDone} of 3 setup steps done.` : "Setup complete — domain, key and first send are done."}
               icon={CheckCircle2}
             >
+              <div className="mb-3 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuenow={setupDone} aria-valuemin={0} aria-valuemax={3} aria-label="Setup progress">
+                <div className="h-full bg-primary transition-all" style={{ width: `${(setupDone / 3) * 100}%` }} />
+              </div>
               <ol className="grid gap-1">
                 {steps.map((step, i) => (
                   <li key={step.to}>
                     <Link
                       to={step.to}
+                      search={step.search ?? {}}
                       className="group flex items-start gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-primary/[0.05] focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                     >
-                      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-                        {i + 1}
+                      <span className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${step.done ? "bg-success/15 text-success" : "bg-primary/10 text-primary"}`}>
+                        {step.done ? <CheckCircle2 aria-label="Done" className="size-4" /> : i + 1}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-semibold tracking-[-0.01em]">
@@ -201,6 +227,7 @@ function Page() {
               </ol>
             </SectionCard>
           </div>
+          <DryRunTester verifiedDomains={verifiedDomains.map((d) => d.name)} />
         </>
       )}
     </>
