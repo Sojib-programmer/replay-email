@@ -57,7 +57,7 @@ function Page() {
       <Section eyebrow="Roadmap" title="What’s next" lead="These features are planned or in setup, not currently available as self-serve features."
         items={[
           { icon: <Server />, title: "SMTP submission (roadmap)", body: "Credentials-based SMTP sending is on the roadmap — use the HTTP API today." },
-          { icon: <LayoutTemplate />, title: "Dashboard templates (roadmap)", body: "Copy-ready HTML templates are live in Tools; saved dashboard templates with variables are on the roadmap." },
+          { icon: <LayoutTemplate />, title: "Saved templates (roadmap)", body: "Seven starter templates load into Compose today and copy-ready HTML templates are live in Tools; saved dashboard templates with a template ID and variables are on the roadmap." },
           { icon: <Server />, title: "Public self-host pack (roadmap)", body: "Managed Replay is live today. The Docker self-host install pack is on the roadmap; the source repository is public under AGPL-3.0." },
           { icon: <Inbox />, title: "Inbound receiving (setup)", body: "Mailbox UI and the signed inbound endpoint exist; SES receiving and MX are not live yet, so incoming mail does not arrive today. Forwarding aliases are managed onboarding, not self-serve." },
           { icon: <CalendarClock />, title: "Schedule & batch sending (roadmap)", body: "No scheduled-send or batch endpoint yet — send now via API, or queue in your own app. Up to 50 recipients per email across to/cc/bcc." },
