@@ -61,7 +61,7 @@ export function RouteProgress() {
 
 /**
  * Branded splash for the initial page load only (root mounts once).
- * CSS-driven: fades out by ~600ms, pointer-events none so it never blocks
+ * CSS-driven: fades out by ~300ms, pointer-events none so it never blocks
  * interaction, content stays in the DOM for SEO, hidden entirely under
  * prefers-reduced-motion.
  */
@@ -70,14 +70,13 @@ export function SplashLoader() {
     <div aria-hidden="true" className="splash-loader">
       <span className="splash-mark">
         <img
-          src="/logo.png"
+          src="/logo-wordmark-black.svg"
           alt=""
-          width={56}
-          height={56}
+          width={856}
+          height={176}
           decoding="async"
-          className="size-14 rounded-2xl object-cover"
+          className="h-10 w-auto object-contain"
         />
-        <span className="splash-word">Replay</span>
       </span>
       <span className="splash-bar">
         <span className="splash-bar-fill" />

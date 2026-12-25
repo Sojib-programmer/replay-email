@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Download, FileArchive, X } from "lucide-react";
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
+import { ProofWall } from "@/components/proof-wall";
 import { Button } from "@/components/ui/button";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 
 const d =
-  "Replay press kit: official envelope logo downloads, typography, brand colors, usage rules and company boilerplate for media and partners.";
+  "Replay press kit: official REPLAY wordmark downloads, typography, brand colors, usage rules and company boilerplate for media and partners.";
 
 export const Route = createFileRoute("/press")({
   head: () => ({
@@ -32,52 +33,52 @@ const LOGOS: {
 }[] = [
   {
     title: "Primary lockup",
-    body: "Envelope icon with the Replay wordmark. Use this first, on light backgrounds.",
-    file: "/press/replay-horizontal.png",
-    width: 1334,
-    height: 380,
+    body: "Black REPLAY wordmark, transparent background. Use this first, on light backgrounds.",
+    file: "/press/replay-horizontal.svg",
+    width: 856,
+    height: 176,
   },
   {
     title: "Stacked lockup",
-    body: "Icon above the wordmark, for square placements and social profiles.",
-    file: "/press/replay-stacked.png",
-    width: 907,
-    height: 812,
+    body: "Wordmark centred on a transparent square, for square placements and social profiles.",
+    file: "/press/replay-stacked.svg",
+    width: 1024,
+    height: 1024,
   },
   {
     title: "Reversed on navy",
     body: "White wordmark on Replay navy, for dark headers, footers and slides.",
-    file: "/press/replay-reversed-on-navy.png",
+    file: "/press/replay-reversed-on-navy.svg",
     width: 1334,
     height: 380,
     dark: true,
   },
   {
     title: "Icon only",
-    body: "The envelope mark on its own, transparent background, for avatars and app icons.",
-    file: "/press/replay-icon.png",
-    width: 1024,
-    height: 691,
+    body: "The R from the wordmark, black on transparent, for favicons, avatars and app icons.",
+    file: "/press/replay-icon.svg",
+    width: 143,
+    height: 176,
   },
   {
     title: "Mono black",
-    body: "Single-colour black lockup for print and one-colour reproduction.",
-    file: "/press/replay-mono-black.png",
-    width: 1334,
-    height: 380,
+    body: "Single-colour black wordmark, transparent, for print and one-colour reproduction.",
+    file: "/press/replay-mono-black.svg",
+    width: 856,
+    height: 176,
   },
   {
     title: "Mono white",
-    body: "Single-colour white lockup for dark or photographic backgrounds.",
-    file: "/press/replay-mono-white.png",
-    width: 1334,
-    height: 380,
+    body: "Single-colour white wordmark, transparent, for dark or photographic backgrounds.",
+    file: "/press/replay-mono-white.svg",
+    width: 856,
+    height: 176,
     dark: true,
   },
   {
     title: "Social card",
     body: "1200 × 630 card for link previews and social posts.",
-    file: "/press/replay-social-card-1200x630.png",
+    file: "/press/replay-social-card-1200x630.svg",
     width: 1200,
     height: 630,
   },
@@ -85,7 +86,7 @@ const LOGOS: {
 
 const COLORS = [
   { name: "Navy", hex: "#101B38", role: "Primary — wordmark, headers, dark surfaces" },
-  { name: "Indigo", hex: "#635BFF", role: "Accent — links, actions, envelope body" },
+  { name: "Indigo", hex: "#635BFF", role: "Accent — links and actions" },
   { name: "Mint", hex: "#28C9A8", role: "Highlight — small accents only" },
   { name: "Ink", hex: "#111827", role: "Body text" },
   { name: "Background", hex: "#F8FAFC", role: "Page background" },
@@ -94,7 +95,7 @@ const COLORS = [
 const DO = [
   "Use the supplied files as they are, keeping the original proportions.",
   "Use the reversed or mono white version on navy and other dark backgrounds.",
-  "Keep clearspace around the logo equal to the height of the envelope arrow.",
+  "Keep clearspace around the wordmark equal to the height of the R.",
   "Write the name as “Replay” — “.email” belongs in the domain, not the name.",
 ] as const;
 
@@ -110,6 +111,8 @@ function Page() {
     <PublicPage wide>
       <PageHero eyebrow="Press" title="Replay press kit" lead={d} />
 
+      <ProofWall />
+
       <section aria-label="Download the press kit" className="pb-14">
         <div className="glass-cta bg-gradient-corporate rounded-3xl p-8 text-primary-foreground sm:p-10">
           <div className="flex flex-wrap items-center justify-between gap-6">
@@ -118,15 +121,15 @@ function Page() {
                 <FileArchive aria-hidden="true" className="size-4" /> Full kit
               </p>
               <h2 className="mt-3 text-3xl font-semibold tracking-tight text-balance">
-                Logos, icons, social card and brand sheet in one zip
+                Official wordmark, icon and social card — SVG downloads
               </h2>
               <p className="mt-3 leading-relaxed opacity-90">
-                Every asset on this page, plus favicons and app icons, in a single download.
+                Black wordmark on transparent, white for dark surfaces, R icon for favicons and app icons.
               </p>
             </div>
             <Button asChild size="lg" variant="secondary">
-              <a href="/press/replay-press-kit.zip" download>
-                <Download aria-hidden="true" /> Download press kit (.zip)
+              <a href="/press/replay-wordmark-black.svg" download>
+                <Download aria-hidden="true" /> Download black wordmark (SVG)
               </a>
             </Button>
           </div>
@@ -136,7 +139,7 @@ function Page() {
       <section aria-label="Logo downloads" className="pb-14">
         <h2 className="text-3xl font-semibold tracking-tight">Logo downloads</h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-          The Replay mark is a navy and indigo envelope with a replay arrow. Download the PNG you
+          The Replay mark is the black REPLAY wordmark on a transparent background. Download the SVG you
           need — previews below are the actual files.
         </p>
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
@@ -163,28 +166,28 @@ function Page() {
                   download
                   className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline"
                 >
-                  <Download aria-hidden="true" className="size-4" /> Download PNG
+                  <Download aria-hidden="true" className="size-4" /> Download SVG
                 </a>
               </p>
             </article>
           ))}
         </div>
         <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
-          One-page brand sheet:{" "}
+          Also: white wordmark · R icon —{" "}
           <a
-            href="/press/replay-brand-sheet.pdf"
+            href="/press/replay-wordmark-white.svg"
             download
             className="font-semibold text-primary underline-offset-4 hover:underline"
           >
-            PDF
+            SVG
           </a>{" "}
           ·{" "}
           <a
-            href="/press/replay-brand-sheet.png"
+            href="/press/replay-icon.svg"
             download
             className="font-semibold text-primary underline-offset-4 hover:underline"
           >
-            PNG
+            SVG
           </a>
         </p>
       </section>
@@ -228,7 +231,7 @@ function Page() {
       <section aria-label="Logo usage rules" className="pb-14">
         <h2 className="text-3xl font-semibold tracking-tight">Usage rules</h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-          Clearspace: keep space around the logo equal to the height of the envelope arrow on all
+          Clearspace: keep space around the wordmark equal to the height of the R on all
           sides. Minimum size: lockup 24&nbsp;mm in print or 96&nbsp;px on screen; icon alone
           16&nbsp;px.
         </p>
@@ -263,9 +266,14 @@ function Page() {
         <div className="glass-card mt-6 rounded-3xl border p-7">
           <p className="leading-relaxed text-muted-foreground">
             <strong className="text-foreground">Replay</strong> (replay.email) is email
-            infrastructure for apps and teams, with an HTTP API, MCP connectivity, a mailbox,
-            verified sending domains, message history, and signed webhooks. Replay is a product of{" "}
-            <strong className="text-foreground">MarketSync Global</strong>. The source is public under AGPL-3.0; the Docker self-host pack is not yet available.
+            infrastructure for apps and AI agents — API, MCP, mailbox and delivery logs — managed
+            by MarketSync Global. Launched 10 December 2026, Replay sends production email for a
+            growing ecosystem of live products, from identity and marketplaces to commerce and
+            services. The open-source AGPL repo is public; the Docker self-host pack is on the
+            roadmap. Replay is a product of{" "}
+            <strong className="text-foreground">MarketSync Global</strong>, founded by{" "}
+            <strong className="text-foreground">Sojib Ahmmed</strong>, Founder &amp; CEO. Your
+            email. Your infrastructure. Your control.
           </p>
           <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
             Media and partnership enquiries: use the{" "}

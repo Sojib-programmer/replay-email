@@ -18,7 +18,7 @@ export interface EmailTemplate {
   htmlPaid: string;
 }
 
-export const FREE_TEMPLATE_FOOTER = `<p style="text-align:center;color:#888;font-size:12px;margin-top:24px"><a href="https://replay.email" style="color:#888;text-decoration:none"><img src="https://replay.email/logo.png" alt="Replay" width="18" height="18" style="vertical-align:middle;border:0"> Powered by Replay</a></p>`;
+export const FREE_TEMPLATE_FOOTER = `<p style="text-align:center;color:#888;font-size:12px;margin-top:24px"><a href="https://replay.email" style="color:#888;text-decoration:none"><img src="https://replay.email/logo-wordmark-black.png" alt="Replay" width="72" style="vertical-align:middle;border:0"> Powered by Replay</a></p>`;
 const shell = (inner: string, footer = true) =>
   `<div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;color:#111">\n${inner}\n<p style="color:#666;font-size:13px;margin-top:32px">Sent by {{product}} · {{company_address}}</p>${footer ? FREE_TEMPLATE_FOOTER : ""}\n</div>`;
 const shellEnterprise = (inner: string) =>

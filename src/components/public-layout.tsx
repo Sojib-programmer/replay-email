@@ -64,7 +64,7 @@ export function SiteHeader() {
   return (
     <header className="glass-header sticky top-0 z-40">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-6 px-5 py-3">
-        <Link to="/" aria-label="Replay home" className="shrink-0">
+        <Link to="/" aria-label="Replay home" className="inline-flex min-h-11 shrink-0 items-center rounded-md">
           <Logo />
         </Link>
         <nav aria-label="Public" className="hidden items-center gap-1 lg:flex">

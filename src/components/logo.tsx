@@ -2,29 +2,24 @@ import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
+/** Official REPLAY wordmark: black, transparent background (no envelope icon,
+ * no duplicate text). Height scales with the surrounding font size. */
 export function Logo({ className }: { className?: string }) {
   const [loaded, setLoaded] = useState(false);
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-2 font-display text-lg font-semibold tracking-[-0.02em]",
-        className,
-      )}
-    >
+    <span className={cn("inline-flex items-center text-lg", className)}>
       <img
-        src="/logo.png"
-        alt=""
-        aria-hidden="true"
-        width={32}
-        height={32}
+        src="/logo-wordmark-black.svg"
+        alt="Replay"
+        width={856}
+        height={176}
         decoding="async"
         ref={(img) => {
           if (img?.complete) setLoaded(true);
         }}
         onLoad={() => setLoaded(true)}
-        className={cn("img-fade size-8 object-contain", loaded && "img-fade-loaded")}
+        className={cn("img-fade h-[1.35em] w-auto object-contain", loaded && "img-fade-loaded")}
       />
-      Replay
     </span>
   );
 }

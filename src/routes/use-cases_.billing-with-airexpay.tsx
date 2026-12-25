@@ -88,8 +88,7 @@ function Page() {
         </p>
         <div className="glass-card mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl border px-6 py-5">
           <span className="flex items-center gap-2.5">
-            <img src="/logo.png" alt="" width={36} height={36} className="size-9" />
-            <span className="text-2xl font-bold tracking-tight">Replay</span>
+            <img src="/logo-wordmark-black.svg" alt="Replay" width={856} height={176} className="h-8 w-auto" />
           </span>
           <span aria-hidden="true" className="text-xl font-light text-muted-foreground">
             ×

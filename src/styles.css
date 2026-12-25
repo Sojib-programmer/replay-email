@@ -698,7 +698,7 @@
     animation: splash-pulse 300ms ease-in-out;
   }
   .splash-mark img {
-    box-shadow: var(--shadow-chip);
+    filter: drop-shadow(0 2px 6px rgb(0 0 0 / 0.12));
   }
   .splash-bar {
     width: 132px;
