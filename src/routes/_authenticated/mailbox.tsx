@@ -12,10 +12,11 @@ import {
   Star,
   Trash2,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { NativeSelect } from "@/components/dashboard-ui";
+import { TemplatePicker } from "@/components/template-picker";
 import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -36,7 +37,10 @@ import {
   updateMailboxMessage,
 } from "@/lib/dashboard.functions";
 import {
+  foldThread,
   groupThreads,
+  INBOUND_BANNER,
+  shouldShowInboundBanner,
   inFolder,
   matchesSearch,
   replySubject,
@@ -44,6 +48,8 @@ import {
   type MailboxMessage,
 } from "@/lib/mailbox";
 import { FROM_LOCAL_PARTS, type FromLocalPart } from "@/lib/email-api";
+import { useSelectedDomain } from "@/lib/selected-domain";
+import { placeholderBlockMessage, unreplacedPlaceholders } from "@/lib/template-compose";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/mailbox")({
@@ -96,7 +102,6 @@ function MailboxPage() {
   }>({ to: "", subject: "", body: "" });
   const [fromLocal, setFromLocal] = useState<FromLocalPart>("hello");
   const [composeError, setComposeError] = useState<string | null>(null);
-  const [domainId, setDomainId] = useState("");
   const { data: verifiedDomains = [] } = useQuery({
     queryKey: ["verified-domains"],
     queryFn: async () => {
@@ -110,7 +115,8 @@ function MailboxPage() {
       return data;
     },
   });
-  const selectedDomainId = domainId || verifiedDomains[0]?.id || "";
+  const [selectedDomainId, setDomainId] = useSelectedDomain(verifiedDomains);
+  const [expandedThread, setExpandedThread] = useState<string | null>(null);
 
   const messagesQ = useQuery({
     queryKey: ["mailbox-messages"],
@@ -237,7 +243,7 @@ function MailboxPage() {
         icon={Inbox}
         eyebrow="Workspace"
         title="Mailbox"
-        description="Your email, in one place. Free includes 1 mailbox for you, up to 150 sends a day. Paid plans add more mailboxes and space."
+        description="Webmail for people: write, draft and read here. Email activity is the developer audit log. Free includes 1 mailbox, up to 150 sends a day."
         action={
           <Button
             onClick={() => {
@@ -252,8 +258,14 @@ function MailboxPage() {
       <ol className="dash-card mb-4 grid gap-3 p-4 text-sm sm:grid-cols-3 sm:p-5" aria-label="Getting started">
         <li><strong>1. Your domain</strong><span className="block text-muted-foreground">Add it under Domains. We show one simple record to copy.</span></li>
         <li><strong>2. Write and send</strong><span className="block text-muted-foreground">Tap Compose. Save a draft anytime, send when ready.</span></li>
-        <li><strong>3. Receive mail here</strong><span className="block text-muted-foreground">We switch receiving on for you — no settings to learn.</span></li>
+        <li><strong>3. Receiving</strong><span className="block text-muted-foreground">Not self-serve yet — outbound only until we enable receiving (MX + relay) for your domain.</span></li>
       </ol>
+      {shouldShowInboundBanner(messages) ? (
+        <div role="status" className="mb-4 rounded-2xl border border-warning/30 bg-warning/[0.07] px-4 py-3.5 text-sm leading-relaxed">
+          <span className="font-semibold">Outbound only.</span>{" "}
+          <span className="text-muted-foreground">{INBOUND_BANNER}</span>
+        </div>
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-[180px_minmax(0,1fr)]">
         <nav aria-label="Mailbox folders" className="flex gap-1 overflow-x-auto lg:flex-col">
           {FOLDERS.map(({ id, label, icon: Icon }) => (
@@ -364,8 +376,19 @@ function MailboxPage() {
                 {open.subject}
               </h2>
               <div className="mt-4 grid gap-4">
-                {open.messages.map((m) => (
-                  <div key={m.id} className="rounded-xl border border-border p-4">
+                {foldThread(open.messages, expandedThread === open.key).visible.map((m, idx) => (
+                  <Fragment key={m.id}>
+                    {idx === 1 && foldThread(open.messages, expandedThread === open.key).hidden > 0 ? (
+                      <button
+                        type="button"
+                        className="min-h-11 rounded-xl border border-dashed border-border px-4 text-sm font-medium text-muted-foreground hover:text-foreground"
+                        aria-expanded={expandedThread === open.key}
+                        onClick={() => setExpandedThread(open.key)}
+                      >
+                        Show {foldThread(open.messages, expandedThread === open.key).hidden} earlier message{foldThread(open.messages, expandedThread === open.key).hidden === 1 ? "" : "s"} in this thread
+                      </button>
+                    ) : null}
+                  <div className="rounded-xl border border-border p-4">
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                       <span className="font-semibold">{m.from_address}</span>
                       <span className="text-muted-foreground">
@@ -412,11 +435,12 @@ function MailboxPage() {
                     </div>
                     <p className="mt-3 text-sm whitespace-pre-wrap">{m.body_text}</p>
                   </div>
+                  </Fragment>
                 ))}
               </div>
             </article>
           ) : threads.length === 0 ? (
-            <EmptyState title={`No mail in ${folder}`}>{folder === "inbox" ? "No mail yet. Receiving is being switched on for your domain — we handle the technical part. You can already write, send and save drafts." : "Nothing here yet."}</EmptyState>
+            <EmptyState title={`No mail in ${folder}`}>{folder === "inbox" ? "No mail yet — receiving is not switched on for this mailbox (see banner above). You can already write, send and save drafts." : "Nothing here yet."}</EmptyState>
           ) : (
             <ul className="divide-y divide-border">
               {threads.map((t) => {
@@ -503,6 +527,13 @@ function MailboxPage() {
                 </NativeSelect>
               </div>
             </div>
+            <TemplatePicker
+              disabled={send.isPending}
+              onLoad={(loaded) => {
+                setCompose((c) => ({ ...c, subject: loaded.subject, body: loaded.text }));
+                setComposeError(null);
+              }}
+            />
             <div className="grid gap-1.5">
               <Label htmlFor="mb-to">To</Label>
               <Input
@@ -542,6 +573,11 @@ function MailboxPage() {
                 onClick={() => {
                   if (!compose.to.trim() || !compose.subject.trim() || !compose.body.trim()) {
                     setComposeError("To, Subject and Message are all required before sending.");
+                    return;
+                  }
+                  const placeholders = unreplacedPlaceholders(compose.subject, compose.body);
+                  if (placeholders.length > 0) {
+                    setComposeError(placeholderBlockMessage(placeholders));
                     return;
                   }
                   setComposeError(null);

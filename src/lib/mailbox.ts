@@ -132,6 +132,25 @@ export function groupThreads(messages: readonly MailboxMessage[]): ThreadGroup[]
     .sort((a, b) => b.latest.localeCompare(a.latest));
 }
 
+/** Honest inbound state: receiving is managed setup, not self-serve
+ * live. Banner shows until inbound mail has actually arrived for the
+ * account (inbox/spam rows prove the relay works for them). */
+export function shouldShowInboundBanner(messages: readonly MailboxMessage[]): boolean {
+  return !messages.some((m) => m.folder === "inbox" || m.folder === "spam");
+}
+
+export const INBOUND_BANNER =
+  "Receiving is not switched on for this mailbox yet — outbound only today. Replies to mail you send here will not arrive in this inbox until receiving (MX + relay) is set up for your domain. Ask us to enable it; sending and drafts work now.";
+
+/** Fold long threads: keep first + last two, hide the middle. */
+export function foldThread<T>(messages: readonly T[], expanded: boolean): { visible: T[]; hidden: number } {
+  if (expanded || messages.length <= 3) return { visible: [...messages], hidden: 0 };
+  return {
+    visible: [messages[0]!, ...messages.slice(-2)],
+    hidden: messages.length - 3,
+  };
+}
+
 export function replySubject(subject: string): string {
   return /^re\s*:/i.test(subject.trim()) ? subject : `Re: ${subject || "(no subject)"}`;
 }

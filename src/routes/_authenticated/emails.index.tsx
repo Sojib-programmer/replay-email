@@ -6,6 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { NativeSelect, StatusBadge } from "@/components/dashboard-ui";
+import { TemplatePicker } from "@/components/template-picker";
 import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +30,8 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { deliveryStatus, sendComposeEmail, sendTestEmail } from "@/lib/dashboard.functions";
 import { FROM_LOCAL_PARTS, composeEmailSchema, type FromLocalPart } from "@/lib/email-api";
+import { useSelectedDomain } from "@/lib/selected-domain";
+import { placeholderBlockMessage, unreplacedPlaceholders } from "@/lib/template-compose";
 
 export const Route = createFileRoute("/_authenticated/emails/")({
   head: () => ({
@@ -80,8 +83,7 @@ function EmailsPage() {
       return data;
     },
   });
-  const [domainId, setDomainId] = useState("");
-  const selectedDomainId = domainId || verifiedDomains[0]?.id || "";
+  const [selectedDomainId, setDomainId] = useSelectedDomain(verifiedDomains);
   const queryClient = useQueryClient();
   const testSend = useMutation({
     mutationFn: () =>
@@ -123,6 +125,9 @@ function EmailsPage() {
     onError: () => setComposeError("Could not send the email. Try again."),
   });
   function submitCompose() {
+    const placeholders = unreplacedPlaceholders(compose.subject, compose.text);
+    if (placeholders.length > 0)
+      return void setComposeError(placeholderBlockMessage(placeholders));
     const parsed = composeEmailSchema.safeParse({
       ...(selectedDomainId ? { domainId: selectedDomainId } : {}),
       fromLocal,
@@ -140,7 +145,7 @@ function EmailsPage() {
         icon={Mail}
         eyebrow="Workspace"
         title="Email activity"
-        description="The latest 100 emails accepted by the API. Select a message for detail."
+        description="Developer audit log: latest 100 emails accepted by the API. Mailbox is the webmail for people. Select a message for detail."
         action={
           <div className="flex flex-wrap items-center gap-2">
             <NativeSelect
@@ -345,6 +350,13 @@ function EmailsPage() {
                 </p>
               ) : null}
             </div>
+            <TemplatePicker
+              disabled={composeSend.isPending}
+              onLoad={(loaded) => {
+                setCompose((c) => ({ ...c, subject: loaded.subject, text: loaded.text }));
+                setComposeError("");
+              }}
+            />
             <div className="grid gap-2">
               <Label htmlFor="compose-to">To</Label>
               <Input
