@@ -12,8 +12,14 @@ describe("REPLAY wordmark", () => {
     expect(logo).toContain('alt="Replay"');
     expect(logo).not.toContain("/logo.png");
   });
-  it("wordmark PNG is transparent (RGBA, corner alpha 0 in IHDR colour type 6)", () => {
-    const buf = readFileSync(join(root, "public/logo-wordmark-black.png"));
+  it("wordmark SVG embeds a transparent RGBA PNG (856x176, colour type 6)", () => {
+    // The binary PNG is not in the text-only GitHub sync; the shipped
+    // asset is the SVG with the transparent PNG embedded as a data URI.
+    const svg = read("public/logo-wordmark-black.svg");
+    expect(svg).toContain('viewBox="0 0 856 176"');
+    const match = svg.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/);
+    expect(match).toBeTruthy();
+    const buf = Buffer.from(match?.[1] ?? "", "base64");
     expect(buf.subarray(1, 4).toString()).toBe("PNG");
     expect(buf[25]).toBe(6); // RGBA
     expect(buf.readUInt32BE(16)).toBe(856);
