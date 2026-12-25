@@ -152,7 +152,7 @@ function Index() {
     "html": "<p>Glad you are here.</p>"
   }'`;
   return (
-    <PublicPage wide>
+    <PublicPage wide mainClassName="home-glass-cards">
       <Reveal as="section" className="grid items-center gap-12 py-16 [&>*]:min-w-0 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-semibold tracking-wide text-muted-foreground">

@@ -251,7 +251,15 @@ export function SiteFooter() {
   );
 }
 
-export function PublicPage({ children, wide }: { children: ReactNode; wide?: boolean }) {
+export function PublicPage({
+  children,
+  wide,
+  mainClassName,
+}: {
+  children: ReactNode;
+  wide?: boolean;
+  mainClassName?: string;
+}) {
   return (
     <div className="gradient-wash flex min-h-screen flex-col">
       <a
@@ -264,7 +272,7 @@ export function PublicPage({ children, wide }: { children: ReactNode; wide?: boo
       <main
         id="main-content"
         tabIndex={-1}
-        className={cn("mx-auto w-full flex-1 px-5", wide ? "max-w-6xl" : "max-w-3xl")}
+        className={cn("mx-auto w-full flex-1 px-5", wide ? "max-w-6xl" : "max-w-3xl", mainClassName)}
       >
         {children}
       </main>
