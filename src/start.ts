@@ -1,9 +1,18 @@
 import { createStart, createCsrfMiddleware, createMiddleware } from "@tanstack/react-start";
 
 import { renderErrorPage } from "./lib/error-page";
+import { isApiPath, withAcceptFallback } from "./lib/api-accept";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
-const errorMiddleware = createMiddleware().server(async ({ next }) => {
+// OAuth/MCP clients send Accept: application/json only. Start 406s
+// (HTML) requests whose Accept names neither text/html nor */*, which
+// broke token exchange. Widen Accept on API routes before routing.
+const apiAcceptMiddleware = createMiddleware().server(async ({ next, request }) => {
+  withAcceptFallback(request.headers, new URL(request.url).pathname);
+  return next();
+});
+
+const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
   try {
     return await next();
   } catch (error) {
@@ -11,6 +20,13 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
       throw error;
     }
     console.error(error);
+    // API routes (OAuth token, MCP, public API) must never return HTML.
+    if (isApiPath(new URL(request.url).pathname)) {
+      return Response.json(
+        { error: "server_error", error_description: "Internal server error." },
+        { status: 500, headers: { "cache-control": "no-store" } },
+      );
+    }
     return new Response(renderErrorPage(), {
       status: 500,
       headers: { "content-type": "text/html; charset=utf-8" },
@@ -33,5 +49,5 @@ const csrfMiddleware = createCsrfMiddleware({
 // project did not intentionally replace it.
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [errorMiddleware, csrfMiddleware],
+  requestMiddleware: [apiAcceptMiddleware, errorMiddleware, csrfMiddleware],
 }));
