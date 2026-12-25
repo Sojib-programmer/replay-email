@@ -187,9 +187,14 @@ export function isFromReplay(rawBody, headers, secret) {
             ]}
           />
           <p className="text-sm text-muted-foreground">
-            Add your domain in the dashboard and press Check sending setup: Replay automatically
-            provisions the SES identity and shows the exact ownership, DKIM, SPF, DMARC and MAIL FROM
-            records for you to publish in your DNS. One step is still assisted today: authorising a
+            Add your domain in the dashboard: the guided connection system asks where your DNS is
+            managed — Cloudflare, GoDaddy, Namecheap, Route 53, Squarespace, Hostinger, Porkbun,
+            IONOS, OVHcloud, Gandi, cPanel hosts and other registrars worldwide — then formats every
+            host the way that provider expects (full name or relative to your root domain), with
+            copy buttons, copy-all, a downloadable zone file, per-record status and automatic
+            rechecks. Replay automatically provisions the SES identity and shows the exact
+            ownership, DKIM, SPF, DMARC and MAIL FROM records for you to publish. One step is still
+            assisted today: authorising a
             new sending identity on our side, so a domain can show verified before sending is fully
             unlocked — we confirm that step with you during onboarding. Sending unlocks only when
             ownership, DKIM and MAIL FROM verify. One SPF record per host only; merge includes
