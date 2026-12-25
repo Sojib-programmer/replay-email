@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, ArrowRight, Check, ShieldCheck, X } from "lucide-react";
-import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
+import { CtaBand, PublicPage } from "@/components/public-layout";
 import { Button } from "@/components/ui/button";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 
@@ -9,7 +9,11 @@ const d =
 
 export const Route = createFileRoute("/use-cases_/billing-with-airexpay")({
   head: () => ({
-    ...seo("/use-cases/billing-with-airexpay", "Billing with Airexpay — Replay use case", d),
+    ...seo(
+      "/use-cases/billing-with-airexpay",
+      "Email that proves delivery. Billing that proves payment. — Replay × Airexpay",
+      d,
+    ),
     scripts: [
       jsonLd(
         breadcrumbSchema([
@@ -70,11 +74,44 @@ const LIMITS = [
 function Page() {
   return (
     <PublicPage wide>
-      <PageHero
-        eyebrow="Use case · Billing with Airexpay · Early access"
-        title="Billing without building billing"
-        lead={d}
-      />
+      <section className="py-14 sm:py-20">
+        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">
+          Pillar use case · Replay × Airexpay · Early access
+        </p>
+        <h1 className="mt-3 max-w-4xl text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-[3.25rem] sm:leading-[1.05]">
+          Email that proves delivery. Billing that proves payment.
+        </h1>
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+          Replay sends your product email from your domain, with proof it arrived. Airexpay bills
+          Replay's plans through hosted payment links, activating only on verified payment. Two
+          products, one ecosystem — in controlled early access, with every pending step named.
+        </p>
+        <div className="glass-card mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl border px-6 py-5">
+          <span className="flex items-center gap-2.5">
+            <img src="/logo.png" alt="" width={36} height={36} className="size-9" />
+            <span className="text-2xl font-bold tracking-tight">Replay</span>
+          </span>
+          <span aria-hidden="true" className="text-xl font-light text-muted-foreground">
+            ×
+          </span>
+          <a
+            href="https://airexpay.com"
+            aria-label="Airexpay"
+            className="rounded-md focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+          >
+            <img
+              src="https://airexpay.com/airexpay-logo-white.png"
+              alt="Airexpay"
+              width={1400}
+              height={211}
+              className="h-8 w-auto sm:h-9"
+            />
+          </a>
+          <span className="text-sm text-muted-foreground">
+            Email partner × billing partner — each brand stands alone.
+          </span>
+        </div>
+      </section>
 
       <section aria-label="Disclosure" className="pb-10">
         <div className="glass-card flex gap-4 rounded-3xl border p-6">
@@ -188,6 +225,20 @@ function Page() {
       <section aria-label="Partner" className="pb-14">
         <div className="glass-card rounded-3xl border p-7">
           <h2 className="text-2xl font-semibold tracking-tight">The billing partner</h2>
+          <a
+            href="https://airexpay.com"
+            aria-label="Airexpay"
+            className="mt-5 inline-block rounded-md focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+          >
+            <img
+              src="https://airexpay.com/airexpay-logo-white.png"
+              alt="Airexpay"
+              width={1400}
+              height={211}
+              loading="lazy"
+              className="h-9 w-auto"
+            />
+          </a>
           <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
             <a
               href="https://airexpay.com"
