@@ -34,6 +34,17 @@ function Page() {
           </p>
         </section>
         <section>
+          <h2 className="text-lg font-semibold text-foreground">Mailbox and forwarding</h2>
+          <p className="mt-2">
+            Mailbox messages and drafts you create in Replay are retained while your account is
+            active, on the same basis as the email log above; there is no automatic expiry
+            schedule yet. Inbound receiving is not live today, so no incoming mail is stored for
+            a mailbox. Paid forwarding aliases are managed setup to a verified Gmail inbox —
+            aliases, not mailboxes — and the alias and destination records are retained while
+            the alias is active.
+          </p>
+        </section>
+        <section>
           <h2 className="text-lg font-semibold text-foreground">Suppressions</h2>
           <p className="mt-2">
             Suppressed addresses (permanent bounce, complaint, manual) are retained until you remove
@@ -50,6 +61,7 @@ function Page() {
             </Link>{" "}
             referencing your account email. On account closure or written request we delete account
             and email-log data, except records required for security, abuse prevention or law.
+            We do not publish a fixed deletion timeline yet; we confirm completion in writing.
             Backups, where they exist with our providers, expire on provider cycles.
           </p>
         </section>

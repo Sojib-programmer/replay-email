@@ -28,12 +28,13 @@ function Page() {
         <section className="rounded-xl border bg-card p-6">
           <h2 className="font-semibold">Self-host Replay</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Managed Replay is live today. The public self-host install pack is on the roadmap —
-            read the self-hosting guide, or request access and we will confirm in writing.
+            Managed Replay is live today. The public self-host install pack is on the roadmap and
+            there is no early-access or self-host access to grant yet — read the self-hosting
+            guide for the current state.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <Button asChild variant="outline"><Link to="/self-hosting">Self-hosting guide</Link></Button>
-            <Button asChild variant="ghost"><Link to="/contact">Request access</Link></Button>
+            <Button asChild variant="ghost"><Link to="/contact">Contact us</Link></Button>
           </div>
         </section>
         <p className="text-sm text-muted-foreground">

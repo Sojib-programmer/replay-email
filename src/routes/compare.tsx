@@ -63,12 +63,12 @@ const PROVIDERS = [
       "Flat plan pricing: $9/10k, $19/50k, $49/200k",
       "Message log with replay and recovery",
       "MCP server: your AI agent connects and tests for you",
-      "Paid forwarding aliases to your Gmail (managed onboarding)",
+      "Paid forwarding aliases to your Gmail (managed setup)",
     ],
     weaknesses: [
       "Public self-host pack not released yet",
       "Smaller ecosystem than hosted incumbents",
-      "Forwarding is managed onboarding, not a toggle",
+      "Forwarding is managed setup, not a toggle",
     ],
   },
   {
@@ -177,11 +177,11 @@ const TRADITIONAL: { label: string; traditional: string; replay: string }[] = [
       "Send from your verified domain (dedicated subdomain, SPF/DKIM/DMARC, custom MAIL FROM). Your verified domain and message log stay visible to you on managed Replay today; self-hosting is on the roadmap.",
   },
   {
-    label: "Inbound mail (hello@, support@)",
+    label: "Inbound mail (hello@, team@)",
     traditional:
       "Buy Google Workspace seats per address, or juggle a separate forwarding service and its DNS.",
     replay:
-      "Paid plans add forwarding aliases to the Gmail you already read (Launch 2, Starter 5, Growth 25) via managed onboarding — no extra seats. Honest limits: aliases not mailboxes, no catch-all or reply-from in phase 1, not on the free trial.",
+      "Paid plans add forwarding aliases to the Gmail you already read (Launch 2, Starter 5, Growth 25) via managed setup — no extra seats. Honest limits: aliases not mailboxes, no catch-all or reply-from in phase 1, reserved names such as support@ and billing@ are not available as aliases, and not on the free trial.",
   },
   {
     label: "Trying it",

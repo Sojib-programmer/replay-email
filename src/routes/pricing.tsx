@@ -15,9 +15,9 @@ export const Route = createFileRoute("/pricing")({
 });
 
 const RAILS = [
-  { name: "Whop", body: "International card subscription in USD. Launch $9/month, Starter $19/month, Growth $49/month." },
-  { name: "Contra", body: "International invoice in USD. Contra's fee is shown before you pay; activation is manual after verified payment." },
-  { name: "EPS", body: "Bangladesh card, bKash and Nagad in BDT from Billing. No auto-renew promise on EPS." },
+  { name: "Whop", body: "International card payment in USD. Launch $9/month, Starter $19/month, Growth $49/month, one 30-day billing period per verified payment; any renewal terms are shown at Whop checkout before you pay." },
+  { name: "Contra", body: "International invoice in USD. Contra's fee is shown before you pay; activation is manual after verified payment, with no auto-renew." },
+  { name: "EPS", body: "Bangladesh card, bKash and Nagad in BDT from Billing. Manual re-checkout each period — no auto-renew on EPS." },
 ] as const;
 
 const COMPARE: [string, string, string, string, string][] = [
@@ -28,8 +28,9 @@ const COMPARE: [string, string, string, string, string][] = [
   ["Full message log", "Yes", "Yes", "Yes", "Yes"],
   ["MCP for AI agents", "Yes", "Yes", "Yes", "Yes"],
   ["Mailboxes", "1", "2", "3", "10"],
-  ["Inbound forwarding aliases", "—", "2 (paid)", "5 (paid)", "25 (paid)"],
-  ];
+  ["Inbound forwarding aliases (managed setup, not mailboxes)", "—", "2 (paid)", "5 (paid)", "25 (paid)"],
+  ["Self-hosting", "AGPL repo public; Docker roadmap", "Roadmap", "Roadmap", "Roadmap"],
+];
 
 function Page() {
   return (
@@ -113,15 +114,19 @@ function Page() {
           $5 for 5,000 credits or $10 for 15,000 credits, one-time. Credits are used only after
           your monthly plan quota, stay valid 12 months, and sending hard-caps at quota + credits
           — no surprise overage bill. Verified domain required; rate limits and suppressions apply.
-          Payment options and the final total are shown in Billing before you pay.
+          Payment options and the final total are shown in Billing before you pay; where a
+          checkout link is not shown yet, Billing starts an invoice request instead — credits
+          activate only after verified payment.
         </p>
       </Reveal>
       <Reveal as="section" aria-label="Payment" className="border-t border-border/60 py-14 sm:py-16">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Payment</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Choose how you pay</h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
-          No card is charged on Replay itself. Your plan activates after verified payment. Managed
-          prices exclude taxes; any VAT or sales tax is shown before payment.
+          No card is charged on Replay itself. Your plan activates after verified payment, for
+          one 30-day billing period; where a checkout link is not shown yet, Billing starts an
+          invoice request instead of a checkout. Managed prices exclude taxes; any VAT or sales
+          tax is shown before payment.
         </p>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {RAILS.map((r, i) => (
@@ -146,8 +151,9 @@ function Page() {
         </div>
         <p className="mt-5 text-sm text-muted-foreground">
           The AGPL source repo is public; the Docker self-host pack is on the roadmap, so there is no self-hosted plan or
-          price today. Inbound forwarding is paid-only, managed onboarding, destination
-          verification required.
+          price today. Inbound forwarding is paid-only, managed setup (not a mailbox or live
+          receiving inbox), destination verification required; reserved names such as support@
+          and billing@ are not available as forwarding aliases in phase 1.
         </p>
       </Reveal>
       <AutomationShowcase />

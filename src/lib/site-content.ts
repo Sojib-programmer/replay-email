@@ -17,7 +17,7 @@ export const FAQS = [
   },
   {
     q: "Can I buy a managed plan?",
-    a: "Yes. Launch is $9/month for 10,000 emails, Starter is $19/month for 50,000, and Growth is $49/month for 200,000. Sending pauses at your available limit, with no automatic overage charges. Choose a payment option in Billing; activation follows verified payment.",
+    a: "Yes. Launch is $9/month for 10,000 emails, Starter is $19/month for 50,000, and Growth is $49/month for 200,000. Sending pauses at your available limit, with no automatic overage charges. Choose a payment option in Billing — where a checkout link is not shown yet, Billing starts an invoice request instead; activation follows verified payment, for one 30-day billing period.",
   },
   {
     q: "Is there a free trial?",
@@ -29,11 +29,11 @@ export const FAQS = [
   },
   {
     q: "How do I pay, and are taxes included?",
-    a: "No card is charged on Replay itself: payment happens on Whop, Contra or EPS, and activation follows verified payment. Managed plan prices are in USD and exclude taxes; VAT or sales tax may apply depending on your country and will be shown before any payment is taken. The free trial needs no card.",
+    a: "No card is charged on Replay itself: payment happens on Whop, Contra or EPS, and activation follows verified payment — never on a screenshot or redirect alone. Managed plan prices are in USD and exclude taxes; VAT or sales tax may apply depending on your country and will be shown before any payment is taken. The free trial needs no card.",
   },
   {
-    q: "Can I cancel anytime?",
-    a: "Yes. Cancel anytime; a paid managed plan stays active until the end of the current billing period and does not renew after that. Your data export and deletion rights are described in the privacy policy and DPA.",
+    q: "Does a paid plan auto-renew, and can I cancel?",
+    a: "A paid plan runs for one 30-day billing period from verified activation. EPS and Contra are manual re-checkout with no auto-renew; any Whop renewal terms are shown at Whop checkout before you pay, and Replay itself never charges your card. Not renewing simply lets the period end. Your data export and deletion rights are described in the privacy policy and DPA.",
   },
   {
     q: "How are API keys stored?",
@@ -52,6 +52,7 @@ export const PLANS = [
       "No card required; verify your domain",
       "One trial per workspace and domain",
       "HTTP API, mailbox, domains, webhooks, email log",
+      "Open source AGPL repo public; Docker self-host pack roadmap",
     ],
     cta: "Start free trial",
   },
@@ -67,7 +68,7 @@ export const PLANS = [
       "USD and BDT payment options in Billing",
       "HTTP API, 2 mailboxes, domains, webhooks, message log",
       "MCP server for AI agents (send, list, inspect)",
-      "2 forwarding aliases to verified Gmail; managed setup",
+      "2 forwarding aliases to verified Gmail; managed setup (aliases, not mailboxes; reserved names such as support@ unavailable)",
     ],
     cta: "Start 30-day free trial",
   },
@@ -86,7 +87,7 @@ export const PLANS = [
       "Suppressions and bounce handling",
       "Verified domains and signed webhooks",
       "MCP server for AI agents (send, list, inspect)",
-      "5 forwarding aliases to verified Gmail; managed setup",
+      "5 forwarding aliases to verified Gmail; managed setup (aliases, not mailboxes; reserved names such as support@ unavailable)",
     ],
     cta: "Start 30-day free trial",
   },
@@ -103,7 +104,7 @@ export const PLANS = [
       "Everything in Starter",
       "Higher volume and limits",
       "Suppressions and bounce handling",
-      "25 forwarding aliases to verified Gmail; managed setup",
+      "25 forwarding aliases to verified Gmail; managed setup (aliases, not mailboxes; reserved names such as support@ unavailable)",
     ],
     cta: "Start 30-day free trial",
   },

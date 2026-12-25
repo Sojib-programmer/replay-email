@@ -59,7 +59,7 @@ const ERRORS = [
 const DOC_FAQS = [
   [
     "How does deliverability work?",
-    "Managed sending runs through Amazon SES with SPF, DKIM and DMARC on your verified domain, a custom MAIL FROM domain, and Google Postmaster Tools monitoring. No provider can guarantee inbox placement — authentication, consent and list hygiene decide it, and the email log shows every outcome.",
+    "Managed sending runs through Amazon SES with SPF and DKIM on your verified sending subdomain, a DMARC record you publish (the starting record we show is monitor-only p=none, not enforcement), and a custom MAIL FROM domain. No provider can guarantee inbox placement — authentication, consent and list hygiene decide it, and the email log shows every outcome.",
   ],
   [
     "What happens on bounces and complaints?",
@@ -171,7 +171,7 @@ export function isFromReplay(rawBody, headers, secret) {
               [
                 "TXT (DMARC)",
                 "_dmarc.send.example.com",
-                "v=DMARC1; p=none; (tighten to quarantine/reject after alignment)",
+                "v=DMARC1; p=none; (monitor-only starting point — add rua=mailto: reporting you control, then tighten to quarantine/reject after alignment)",
               ],
               [
                 "CNAME ×3 (DKIM)",
@@ -193,7 +193,10 @@ export function isFromReplay(rawBody, headers, secret) {
             new sending identity on our side, so a domain can show verified before sending is fully
             unlocked — we confirm that step with you during onboarding. Sending unlocks only when
             ownership, DKIM and MAIL FROM verify. One SPF record per host only; merge includes
-            instead of adding a second record.
+            instead of adding a second record. DMARC p=none only monitors — it does not tell
+            receivers to quarantine or reject spoofed mail. If your root domain already publishes
+            a stricter DMARC policy, do not weaken it for Replay: keep the stricter policy and
+            confirm alignment with us before changing any DMARC record.
           </p>
         </Section>
 
@@ -272,7 +275,7 @@ export function isFromReplay(rawBody, headers, secret) {
           <p className="text-sm text-muted-foreground">
             Paid Launch (2 aliases), Starter (5 aliases) and Growth (25 aliases) can add forwarding addresses such as{" "}
             <code className="font-mono text-foreground">hello@yourdomain.com</code> that deliver to
-            a verified Gmail inbox. This is managed onboarding today, not a self-serve dashboard
+            a verified Gmail inbox. This is managed setup today, not a self-serve dashboard
             toggle: after your paid plan is activated in writing, we set up the routing with you
             (delegated inbound subdomain by default, so your existing DNS and mail stay untouched),
             and each destination Gmail must click a verification link before mail flows. Forwarding

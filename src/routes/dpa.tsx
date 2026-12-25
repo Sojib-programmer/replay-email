@@ -29,8 +29,12 @@ function Page() {
           <p className="mt-2">
             We process sender/recipient addresses, subject, body, delivery status and
             bounce/complaint events to deliver mail, maintain the email log, apply suppressions,
-            sign webhooks and prevent abuse. Managed sending is processed via Amazon SES in
+            sign webhooks and prevent abuse. Mailbox messages and drafts you create, and paid
+            forwarding alias/destination records, are processed to provide those features;
+            inbound receiving is not live today. Managed sending is processed via Amazon SES in
             eu-north-1 (EU). We do not sell personal data or use message content for advertising.
+            Payment providers (Whop, Contra or EPS, as shown in Billing) process payment data
+            under their own terms; no card is charged on Replay itself.
           </p>
         </section>
         <section>

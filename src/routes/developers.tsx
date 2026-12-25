@@ -141,8 +141,9 @@ function Page() {
         />
       </div>
       <p className="mt-8 text-muted-foreground">
-        Paid plans can also add inbound forwarding aliases (hello@, support@) to a verified Gmail
-        inbox — managed onboarding, not a self-serve toggle yet. See{" "}
+        Paid plans can also add inbound forwarding aliases (for example hello@ or team@) to a
+        verified Gmail inbox — managed setup, not a self-serve toggle or a mailbox yet, and
+        reserved names such as support@ are not available as aliases in phase 1. See{" "}
         <Link
           to="/pricing"
           className="font-semibold text-primary underline-offset-4 hover:underline"

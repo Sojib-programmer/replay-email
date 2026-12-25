@@ -326,11 +326,11 @@ const USE_CASES: UseCase[] = [
     id: "forwarding",
     icon: Forward,
     title: "Inbound forwarding to Gmail",
-    headline: "hello@ and support@ on your domain, read in Gmail",
+    headline: "hello@ and team@ on your domain, read in Gmail",
     forWhom: "For paid customers who live in Gmail",
     replayDoes:
       "Paid plans include forwarding aliases on your domain delivered to a verified Gmail inbox — no extra Workspace seats.",
-    pain: "Customers write to hello@, support@ and billing@ on your domain. Without forwarding, those messages go nowhere — or you pay for a full mailbox seat for every alias.",
+    pain: "Customers write to hello@ and team@ on your domain. Without forwarding, those messages go nowhere — or you pay for a full mailbox seat for every alias.",
     painPoints: [
       "Professional addresses on your domain, without buying a seat per alias",
       "Inbound mail and outbound sending reputation must not collide",
@@ -349,16 +349,16 @@ const USE_CASES: UseCase[] = [
       "Mail forwards to Gmail",
     ],
     example:
-      "support@yourapp.com forwards to the Gmail inbox your team already reads, set up through managed onboarding after your plan is activated in writing.",
+      "team@yourapp.com forwards to the Gmail inbox your team already reads, set up through managed setup after your plan is activated in writing.",
     proofStatus: "Paid pilot",
     proof:
       "The plan, pricing and abuse rules are published on the pricing page, and the sending side it pairs with is production-proven. Forwarding itself starts as a managed pilot, not a self-serve toggle.",
     notYet:
-      "Not on the free trial, no catch-all and no reply-from address in phase 1. Self-serve alias management is phase 2, after the concierge pilot proves demand.",
-    snippetTitle: "Managed onboarding",
+      "Not on the free trial, no catch-all and no reply-from address in phase 1, and reserved names such as support@ and billing@ are not available as forwarding aliases. Self-serve alias management is phase 2, after the concierge pilot proves demand.",
+    snippetTitle: "Managed setup",
     snippet: `hello@yourapp.com    -> you@gmail.com (verified)
-support@yourapp.com  -> you@gmail.com (verified)
-billing@yourapp.com  -> you@gmail.com (verified)
+team@yourapp.com     -> you@gmail.com (verified)
+sales@yourapp.com    -> you@gmail.com (verified)
 # Launch: 2 aliases · Starter: 5 · Growth: 25 · +10 for $5/month`,
   },
 ];

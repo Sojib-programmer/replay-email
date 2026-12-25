@@ -228,9 +228,9 @@ const SCENES: Record<string, React.ReactNode> = {
   ),
   forwarding: (
     <Shell label="Inbound forwarding" status="paid pilot">
-      <Sender from="support@yourapp.com" subject="Question about my invoice" time="now" />
+      <Sender from="team@yourapp.com" subject="Question about my invoice" time="now" />
       <div className="mt-3 space-y-2 text-[13px]">
-        {["hello@yourapp.com", "support@yourapp.com", "billing@yourapp.com"].map((alias, i) => (
+        {["hello@yourapp.com", "team@yourapp.com", "sales@yourapp.com"].map((alias, i) => (
           <p
             key={alias}
             className="uc-row flex items-center gap-2 rounded-xl bg-[#F8FAFC] px-3 py-2"

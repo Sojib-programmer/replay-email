@@ -48,11 +48,15 @@
   the cap: 429 trial_limit_reached until a paid plan is active.
 - Payment via Whop/Contra (USD) or EPS (BDT, Bangladesh card/bKash/Nagad)
   from Billing; no card is charged on Replay itself; activation after
-  verified payment. Prices exclude taxes.
+  verified payment for one 30-day billing period. EPS/Contra are manual
+  re-checkout with no auto-renew; any Whop renewal terms are shown at Whop
+  checkout. Where a checkout link is not shown yet, Billing starts an
+  invoice request instead of a checkout. Prices exclude taxes.
 - Inbound forwarding to Gmail (paid plans only): Launch 2 aliases, Starter 5, Growth 25
-  aliases, +10 aliases $5/month — hello@/support@ on your domain delivered to
-  a verified Gmail inbox, set up through managed onboarding. Aliases, not
-  mailboxes; no catch-all, no reply-from in phase 1; not on the free trial.
+  aliases, +10 aliases $5/month — for example hello@/team@ on your domain
+  delivered to a verified Gmail inbox, set up through managed setup. Aliases,
+  not mailboxes; no catch-all, no reply-from in phase 1; reserved names such
+  as support@ and billing@ are not available as aliases; not on the free trial.
 
 ## Connect an AI agent (copy-paste prompt)
 
@@ -70,7 +74,8 @@ Idempotency-Key, handle 422/429 errors, verify webhook signatures.
 
 - No marketing campaigns, no attachments, no SMTP submission for customers.
 - SDK/CLI not on npm; AGPL source repository public; Docker install pack on the roadmap.
-- Forwarding is managed onboarding, not a self-serve toggle.
+- Forwarding is managed setup, not a self-serve toggle or a live receiving
+  inbox. DMARC starting record is monitor-only p=none, not enforcement.
 - No inbox-placement guarantee — authentication, consent and list hygiene
   decide deliverability. No published support SLA;
 
