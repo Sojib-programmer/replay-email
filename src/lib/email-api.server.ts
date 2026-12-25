@@ -52,6 +52,17 @@ export async function acceptEmail(
   input: SendEmailInput,
   options: { idempotencyKey?: string | undefined } = {},
 ): Promise<AcceptResult> {
+  // Account-deletion grace: sending stops from the request, not from
+  // execution. Fail-open until the retention migration lands.
+  const { isAccountDeletionOpen } = await import("./retention.server");
+  if (await isAccountDeletionOpen(caller.userId))
+    return {
+      ok: false,
+      status: 403,
+      name: "account_deletion_pending",
+      message:
+        "This account is scheduled for deletion and sending is disabled. Cancel the deletion in Settings to resume.",
+    };
 
   const { data: domains, error: domainError } = await supabaseAdmin
     .from("domains")
@@ -163,8 +174,7 @@ export async function acceptEmail(
     p_quota_end: window.end,
     p_rate_max: RATE_LIMIT.max,
   });
-  if (claimError || !claim)
-    return { ok: false, status: 500, message: "Could not store the email" };
+  if (claimError || !claim) return { ok: false, status: 500, message: "Could not store the email" };
   if (claim.verdict === "duplicate" && claim.id)
     return {
       ok: true,
@@ -286,10 +296,22 @@ export async function retryDueDeliveries(limit = 20): Promise<{ attempted: numbe
   const db = supabaseAdmin as unknown as {
     from: (t: string) => {
       select: (c: string) => {
-        in: (c: string, v: string[]) => {
-          lte: (c: string, v: string) => {
-            lt: (c: string, v: number) => {
-              order: (c: string, o: object) => {
+        in: (
+          c: string,
+          v: string[],
+        ) => {
+          lte: (
+            c: string,
+            v: string,
+          ) => {
+            lt: (
+              c: string,
+              v: number,
+            ) => {
+              order: (
+                c: string,
+                o: object,
+              ) => {
                 limit: (n: number) => Promise<{ data: Record<string, unknown>[] | null }>;
               };
             };
@@ -297,8 +319,14 @@ export async function retryDueDeliveries(limit = 20): Promise<{ attempted: numbe
         };
       };
       update: (v: Record<string, unknown>) => {
-        eq: (c: string, v: string) => {
-          lte: (c: string, v: string) => {
+        eq: (
+          c: string,
+          v: string,
+        ) => {
+          lte: (
+            c: string,
+            v: string,
+          ) => {
             select: (c: string) => Promise<{ data: { id: string }[] | null }>;
           };
         };
@@ -539,8 +567,14 @@ export async function listSuppressions(caller: ApiCaller, limit = 20) {
   const db = supabaseAdmin as unknown as {
     from: (t: string) => {
       select: (c: string) => {
-        eq: (c: string, v: string) => {
-          order: (c: string, o: object) => {
+        eq: (
+          c: string,
+          v: string,
+        ) => {
+          order: (
+            c: string,
+            o: object,
+          ) => {
             limit: (n: number) => Promise<{
               data: { address: string; reason: string; created_at: string }[] | null;
             }>;

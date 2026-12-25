@@ -47,8 +47,11 @@ async function allowanceFor(userId: string) {
   return mailboxAllowance(plan?.plan ?? "trial", isPaidActive(plan));
 }
 async function verifiedDomains(userId: string): Promise<string[]> {
-  const { data } = await supabaseAdmin.from("domains").select("name")
-    .eq("user_id", userId).eq("status", "verified")
+  const { data } = await supabaseAdmin
+    .from("domains")
+    .select("name")
+    .eq("user_id", userId)
+    .eq("status", "verified")
     .order("verified_at", { ascending: true, nullsFirst: false })
     .order("created_at", { ascending: true });
   return (data ?? []).map((d) => d.name as string);
@@ -88,10 +91,16 @@ export async function saveDraftFor(userId: string, input: DraftInput) {
     const allow = await allowanceFor(userId);
     const { data: existing } = await db.from("mailbox_drafts").select("id").eq("user_id", userId);
     if (((existing as unknown[] | null)?.length ?? 0) >= allow.drafts)
-      return { ok: false as const, error: `Draft limit reached (${allow.drafts}). Upgrade for more.` };
+      return {
+        ok: false as const,
+        error: `Draft limit reached (${allow.drafts}). Upgrade for more.`,
+      };
   }
   if (input.fromDomain && !(await verifiedDomains(userId)).includes(input.fromDomain))
-    return { ok: false as const, error: `From domain ${input.fromDomain} is not verified on your account.` };
+    return {
+      ok: false as const,
+      error: `From domain ${input.fromDomain} is not verified on your account.`,
+    };
   const row = {
     user_id: userId,
     from_local: input.fromLocal,
@@ -114,8 +123,7 @@ export async function saveDraftFor(userId: string, input: DraftInput) {
     return { ok: true as const, id: data["id"] as string };
   }
   const { data, error } = await db.from("mailbox_drafts").insert(row).select("id").single();
-  if (error || !data)
-    return { ok: false as const, error: "Mailbox storage is not available yet." };
+  if (error || !data) return { ok: false as const, error: "Mailbox storage is not available yet." };
   return { ok: true as const, id: data["id"] as string };
 }
 
@@ -127,19 +135,34 @@ export async function deleteDraftFor(userId: string, id: string) {
 export async function updateMessageFor(
   userId: string,
   id: string,
-  patch: { isRead?: boolean | undefined; isStarred?: boolean | undefined; folder?: "inbox" | "trash" | "spam" | undefined },
+  patch: {
+    isRead?: boolean | undefined;
+    isStarred?: boolean | undefined;
+    folder?: "inbox" | "trash" | "spam" | undefined;
+  },
 ) {
   const row: Row = {};
   if (patch.isRead !== undefined) row["is_read"] = patch.isRead;
   if (patch.isStarred !== undefined) row["is_starred"] = patch.isStarred;
-  if (patch.folder) row["folder"] = patch.folder;
-  const { data, error } = await db
-    .from("mailbox_messages")
-    .update(row)
-    .eq("id", id)
-    .eq("user_id", userId)
-    .select("id")
-    .maybeSingle();
+  if (patch.folder) {
+    row["folder"] = patch.folder;
+    // Trash retention counts from when it entered trash, not created_at
+    // (retention migration adds trashed_at; retry without it pre-migration).
+    row["trashed_at"] = patch.folder === "trash" ? new Date().toISOString() : null;
+  }
+  const attempt = (values: Row) =>
+    db
+      .from("mailbox_messages")
+      .update(values)
+      .eq("id", id)
+      .eq("user_id", userId)
+      .select("id")
+      .maybeSingle();
+  let { data, error } = await attempt(row);
+  if (error && "trashed_at" in row && /trashed_at/.test(error.message)) {
+    const { trashed_at: _dropped, ...withoutTrashedAt } = row;
+    ({ data, error } = await attempt(withoutTrashedAt));
+  }
   if (error || !data) return { ok: false as const, error: "Message not found." };
   return { ok: true as const };
 }
@@ -147,7 +170,15 @@ export async function updateMessageFor(
 /** Send from mailbox via existing acceptEmail; save Sent copy; drop draft. */
 export async function sendMailboxFor(
   userId: string,
-  input: { domainId?: string | undefined; fromLocal?: FromLocalPart | undefined; draftId?: string | undefined; to: string; subject: string; body: string; inReplyTo?: string | undefined },
+  input: {
+    domainId?: string | undefined;
+    fromLocal?: FromLocalPart | undefined;
+    draftId?: string | undefined;
+    to: string;
+    subject: string;
+    body: string;
+    inReplyTo?: string | undefined;
+  },
 ) {
   let q = supabaseAdmin
     .from("domains")
@@ -162,13 +193,25 @@ export async function sendMailboxFor(
   if (!domain) return { ok: false as const, error: "Verify a domain under Domains first." };
   const allow = await allowanceFor(userId);
   const used = await usedMailboxDomains(userId);
-  if (!mailboxDomainAllowed(used, domain.name, allow)) return allowanceError(allow, used, domain.name);
-  const dayStart = new Date(); dayStart.setUTCHours(0,0,0,0);
-  const { data: sentToday } = await db.from("mailbox_messages").select("id")
-    .eq("user_id", userId).eq("folder", "sent").gte("created_at", dayStart.toISOString());
+  if (!mailboxDomainAllowed(used, domain.name, allow))
+    return allowanceError(allow, used, domain.name);
+  const dayStart = new Date();
+  dayStart.setUTCHours(0, 0, 0, 0);
+  const { data: sentToday } = await db
+    .from("mailbox_messages")
+    .select("id")
+    .eq("user_id", userId)
+    .eq("folder", "sent")
+    .gte("created_at", dayStart.toISOString());
   if (((sentToday as unknown[] | null)?.length ?? 0) >= allow.sendsPerDay)
-    return { ok: false as const, error: `Daily sending limit reached (${allow.sendsPerDay}/day). Try tomorrow or upgrade.` };
-  const to = input.to.split(/[,;]/).map((s) => parseAddress(s)).filter(Boolean) as string[];
+    return {
+      ok: false as const,
+      error: `Daily sending limit reached (${allow.sendsPerDay}/day). Try tomorrow or upgrade.`,
+    };
+  const to = input.to
+    .split(/[,;]/)
+    .map((s) => parseAddress(s))
+    .filter(Boolean) as string[];
   if (!to.length) return { ok: false as const, error: "Enter a valid recipient." };
   const from = fromAddress(input.fromLocal ?? "hello", domain.name);
   const result = await acceptEmail(
@@ -177,7 +220,14 @@ export async function sendMailboxFor(
   );
   if (!result.ok) return { ok: false as const, error: result.message };
   const outcome = mailboxSendOutcome(result.status);
-  if (!outcome.ok) return { ok: false as const, error: outcome.error!, id: result.id, status: result.status, from };
+  if (!outcome.ok)
+    return {
+      ok: false as const,
+      error: outcome.error!,
+      id: result.id,
+      status: result.status,
+      from,
+    };
   const key = threadKeyFor(input.subject, input.inReplyTo);
   await db.from("mailbox_messages").insert({
     user_id: userId,

@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { captureClientError, initSentryClient } from "../lib/sentry-client";
 import { Logo } from "@/components/logo";
 import { RouteProgress, SplashLoader } from "@/components/loading";
 import { Toaster } from "@/components/ui/sonner";
@@ -47,6 +48,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    // No-op unless VITE_SENTRY_DSN is set; scrubbed + noise-capped in sentry.ts.
+    void captureClientError(error, { source: "react_error_boundary" });
   }, [error]);
 
   return (
@@ -96,22 +99,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Replay — Transactional email, with delivery visibility" },
+      { title: "Replay — Email from your domain, with proof it arrived" },
       {
         name: "description",
         content:
-          "Send transactional email from your domain. Inspect message history, track delivery events, and connect signed webhooks to your app.",
+          "Replay runs the email behind a whole ecosystem of live products — sent from your own domain, with proof it arrived. Your email. Your infrastructure. Your control.",
       },
       { name: "author", content: "Replay" },
       { name: "theme-color", content: "#101B38" },
       { property: "og:site_name", content: "Replay" },
       { property: "og:image", content: "https://replay.email/og-image.png" },
       { name: "twitter:image", content: "https://replay.email/og-image.png" },
-      { property: "og:title", content: "Replay — Transactional email, with delivery visibility" },
+      { property: "og:title", content: "Replay — Email from your domain, with proof it arrived" },
       {
         property: "og:description",
         content:
-          "Send transactional email from your domain. Inspect message history, track delivery events, and connect signed webhooks to your app.",
+          "Replay runs the email behind a whole ecosystem of live products — sent from your own domain, with proof it arrived. Your email. Your infrastructure. Your control.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -157,6 +160,10 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+
+  useEffect(() => {
+    initSentryClient();
+  }, []);
 
   useEffect(() => {
     // Never let auth-client construction/listener failure blank the whole

@@ -34,7 +34,6 @@ import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductRouteImport } from './routes/product'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RoadmapRouteImport } from './routes/roadmap'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SelfHostingRouteImport } from './routes/self-hosting'
@@ -72,6 +71,7 @@ import { Route as AuthenticatedEmailsIndexRouteImport } from './routes/_authenti
 import { Route as AuthenticatedEmailsIdRouteImport } from './routes/_authenticated/emails.$id'
 import { Route as ApiPublicMcpRouteImport } from './routes/api/public/mcp'
 import { Route as ApiPublicPaymentWebhookRouteImport } from './routes/api/public/payment-webhook'
+import { Route as ApiPublicRetentionWorkerRouteImport } from './routes/api/public/retention-worker'
 import { Route as ApiPublicRetryWorkerRouteImport } from './routes/api/public/retry-worker'
 import { Route as ApiPublicSesEventsRouteImport } from './routes/api/public/ses-events'
 import { Route as ApiPublicSesInboundRouteImport } from './routes/api/public/ses-inbound'
@@ -204,11 +204,6 @@ const ProductRoute = ProductRouteImport.update({
 const RefundPolicyRoute = RefundPolicyRouteImport.update({
   id: '/refund-policy',
   path: '/refund-policy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RoadmapRoute = RoadmapRouteImport.update({
@@ -403,6 +398,12 @@ const ApiPublicPaymentWebhookRoute = ApiPublicPaymentWebhookRouteImport.update({
   path: '/api/public/payment-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicRetentionWorkerRoute =
+  ApiPublicRetentionWorkerRouteImport.update({
+    id: '/api/public/retention-worker',
+    path: '/api/public/retention-worker',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicRetryWorkerRoute = ApiPublicRetryWorkerRouteImport.update({
   id: '/api/public/retry-worker',
   path: '/api/public/retry-worker',
@@ -475,7 +476,6 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/product': typeof ProductRoute
   '/refund-policy': typeof RefundPolicyRoute
-  '/reset-password': typeof ResetPasswordRoute
   '/roadmap': typeof RoadmapRoute
   '/security': typeof SecurityRoute
   '/self-hosting': typeof SelfHostingRoute
@@ -512,6 +512,7 @@ export interface FileRoutesByFullPath {
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/api/public/payment-webhook': typeof ApiPublicPaymentWebhookRoute
+  '/api/public/retention-worker': typeof ApiPublicRetentionWorkerRoute
   '/api/public/retry-worker': typeof ApiPublicRetryWorkerRoute
   '/api/public/ses-events': typeof ApiPublicSesEventsRoute
   '/api/public/ses-inbound': typeof ApiPublicSesInboundRoute
@@ -548,7 +549,6 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/product': typeof ProductRoute
   '/refund-policy': typeof RefundPolicyRoute
-  '/reset-password': typeof ResetPasswordRoute
   '/roadmap': typeof RoadmapRoute
   '/security': typeof SecurityRoute
   '/self-hosting': typeof SelfHostingRoute
@@ -585,6 +585,7 @@ export interface FileRoutesByTo {
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/api/public/payment-webhook': typeof ApiPublicPaymentWebhookRoute
+  '/api/public/retention-worker': typeof ApiPublicRetentionWorkerRoute
   '/api/public/retry-worker': typeof ApiPublicRetryWorkerRoute
   '/api/public/ses-events': typeof ApiPublicSesEventsRoute
   '/api/public/ses-inbound': typeof ApiPublicSesInboundRoute
@@ -623,7 +624,6 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/product': typeof ProductRoute
   '/refund-policy': typeof RefundPolicyRoute
-  '/reset-password': typeof ResetPasswordRoute
   '/roadmap': typeof RoadmapRoute
   '/security': typeof SecurityRoute
   '/self-hosting': typeof SelfHostingRoute
@@ -660,6 +660,7 @@ export interface FileRoutesById {
   '/_authenticated/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/api/public/payment-webhook': typeof ApiPublicPaymentWebhookRoute
+  '/api/public/retention-worker': typeof ApiPublicRetentionWorkerRoute
   '/api/public/retry-worker': typeof ApiPublicRetryWorkerRoute
   '/api/public/ses-events': typeof ApiPublicSesEventsRoute
   '/api/public/ses-inbound': typeof ApiPublicSesInboundRoute
@@ -698,7 +699,6 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/product'
     | '/refund-policy'
-    | '/reset-password'
     | '/roadmap'
     | '/security'
     | '/self-hosting'
@@ -735,6 +735,7 @@ export interface FileRouteTypes {
     | '/emails/$id'
     | '/api/public/mcp'
     | '/api/public/payment-webhook'
+    | '/api/public/retention-worker'
     | '/api/public/retry-worker'
     | '/api/public/ses-events'
     | '/api/public/ses-inbound'
@@ -771,7 +772,6 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/product'
     | '/refund-policy'
-    | '/reset-password'
     | '/roadmap'
     | '/security'
     | '/self-hosting'
@@ -808,6 +808,7 @@ export interface FileRouteTypes {
     | '/emails/$id'
     | '/api/public/mcp'
     | '/api/public/payment-webhook'
+    | '/api/public/retention-worker'
     | '/api/public/retry-worker'
     | '/api/public/ses-events'
     | '/api/public/ses-inbound'
@@ -845,7 +846,6 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/product'
     | '/refund-policy'
-    | '/reset-password'
     | '/roadmap'
     | '/security'
     | '/self-hosting'
@@ -882,6 +882,7 @@ export interface FileRouteTypes {
     | '/_authenticated/emails/$id'
     | '/api/public/mcp'
     | '/api/public/payment-webhook'
+    | '/api/public/retention-worker'
     | '/api/public/retry-worker'
     | '/api/public/ses-events'
     | '/api/public/ses-inbound'
@@ -920,7 +921,6 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ProductRoute: typeof ProductRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
-  ResetPasswordRoute: typeof ResetPasswordRoute
   RoadmapRoute: typeof RoadmapRoute
   SecurityRoute: typeof SecurityRoute
   SelfHostingRoute: typeof SelfHostingRoute
@@ -946,6 +946,7 @@ export interface RootRouteChildren {
   CaseStudiesIndexRoute: typeof CaseStudiesIndexRoute
   ApiPublicMcpRoute: typeof ApiPublicMcpRoute
   ApiPublicPaymentWebhookRoute: typeof ApiPublicPaymentWebhookRoute
+  ApiPublicRetentionWorkerRoute: typeof ApiPublicRetentionWorkerRoute
   ApiPublicRetryWorkerRoute: typeof ApiPublicRetryWorkerRoute
   ApiPublicSesEventsRoute: typeof ApiPublicSesEventsRoute
   ApiPublicSesInboundRoute: typeof ApiPublicSesInboundRoute
@@ -1131,13 +1132,6 @@ declare module '@tanstack/react-router' {
       path: '/refund-policy'
       fullPath: '/refund-policy'
       preLoaderRoute: typeof RefundPolicyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/roadmap': {
@@ -1399,6 +1393,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/retention-worker': {
+      id: '/api/public/retention-worker'
+      path: '/api/public/retention-worker'
+      fullPath: '/api/public/retention-worker'
+      preLoaderRoute: typeof ApiPublicRetentionWorkerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/retry-worker': {
       id: '/api/public/retry-worker'
       path: '/api/public/retry-worker'
@@ -1539,7 +1540,6 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ProductRoute: ProductRoute,
   RefundPolicyRoute: RefundPolicyRoute,
-  ResetPasswordRoute: ResetPasswordRoute,
   RoadmapRoute: RoadmapRoute,
   SecurityRoute: SecurityRoute,
   SelfHostingRoute: SelfHostingRoute,
@@ -1567,6 +1567,7 @@ const rootRouteChildren: RootRouteChildren = {
   CaseStudiesIndexRoute: CaseStudiesIndexRoute,
   ApiPublicMcpRoute: ApiPublicMcpRoute,
   ApiPublicPaymentWebhookRoute: ApiPublicPaymentWebhookRoute,
+  ApiPublicRetentionWorkerRoute: ApiPublicRetentionWorkerRoute,
   ApiPublicRetryWorkerRoute: ApiPublicRetryWorkerRoute,
   ApiPublicSesEventsRoute: ApiPublicSesEventsRoute,
   ApiPublicSesInboundRoute: ApiPublicSesInboundRoute,

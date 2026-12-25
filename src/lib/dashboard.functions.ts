@@ -22,6 +22,7 @@ import {
 import { draftSchema, mailboxSendSchema } from "./mailbox";
 import { paymentRequestSchema } from "./payment";
 import { couponCodeSchema } from "./plan";
+import { retentionSettingsSchema } from "./retention";
 
 export const createApiKey = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -63,7 +64,7 @@ export const sendTestEmail = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ domainId: z.string().uuid().optional() }).parse(d ?? {}))
   .handler(async ({ data, context }) =>
-    sendTestEmailFor(context.userId, data.domainId),
+    sendTestEmailFor(context.userId, context.claims.email as string | undefined, data.domainId),
   );
 
 /** Compose and send from the dashboard (verified domain, to/subject/text). */
@@ -209,4 +210,64 @@ export const mcpOAuthDecision = createServerFn({ method: "POST" })
     }
     const redirect = await createAuthorizationCode(context.userId, result.value, data.scopes);
     return { redirect };
+  });
+
+/**
+ * Retention settings + account export/deletion (owner-scoped).
+ * Not in force until the retention migration is applied and the daily
+ * purge cron is enabled — server functions report that honestly.
+ */
+export const getRetentionState = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { getRetentionSettingsFor, getAccountDeletionStatusFor } =
+      await import("./retention.server");
+    const [settings, deletion] = await Promise.all([
+      getRetentionSettingsFor(context.userId),
+      getAccountDeletionStatusFor(context.userId),
+    ]);
+    return { ...settings, deletion: deletion.deletion };
+  });
+
+export const updateRetentionSettings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => retentionSettingsSchema.parse(d))
+  .handler(async ({ data, context }) => {
+    const { updateRetentionSettingsFor } = await import("./retention.server");
+    return updateRetentionSettingsFor(context.userId, data);
+  });
+
+/** JSON export of the account's data (secrets/hashes never included).
+ *  Returned as a string so the client downloads it byte-for-byte. */
+export const exportAccountData = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { exportAccountDataFor } = await import("./retention.server");
+    const data = await exportAccountDataFor(
+      context.userId,
+      (context.claims.email as string | undefined) ?? null,
+    );
+    return { filename: "replay-account-export.json", json: JSON.stringify(data, null, 2) };
+  });
+
+/** Start the 30-day deletion grace period; sending stops immediately. */
+export const requestAccountDeletion = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({ phrase: z.string().max(20), email: z.string().trim().max(320) }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { requestAccountDeletionFor } = await import("./retention.server");
+    return requestAccountDeletionFor(
+      context.userId,
+      context.claims.email as string | undefined,
+      data,
+    );
+  });
+
+export const cancelAccountDeletion = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { cancelAccountDeletionFor } = await import("./retention.server");
+    return cancelAccountDeletionFor(context.userId);
   });
