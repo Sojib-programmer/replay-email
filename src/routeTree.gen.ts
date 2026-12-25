@@ -68,6 +68,7 @@ import { Route as GuidesTransactionalEmailApiRouteImport } from './routes/guides
 import { Route as OauthAuthorizeRouteImport } from './routes/oauth.authorize'
 import { Route as ToolsEmailAuthCheckerRouteImport } from './routes/tools/email-auth-checker'
 import { Route as ToolsEmailTemplatesRouteImport } from './routes/tools/email-templates'
+import { Route as UseCasesAuthAndOtpRouteImport } from './routes/use-cases_.auth-and-otp'
 import { Route as UseCasesBillingWithAirexpayRouteImport } from './routes/use-cases_.billing-with-airexpay'
 import { Route as AuthenticatedEmailsIndexRouteImport } from './routes/_authenticated/emails.index'
 import { Route as AuthenticatedEmailsIdRouteImport } from './routes/_authenticated/emails.$id'
@@ -384,6 +385,11 @@ const ToolsEmailTemplatesRoute = ToolsEmailTemplatesRouteImport.update({
   path: '/tools/email-templates',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UseCasesAuthAndOtpRoute = UseCasesAuthAndOtpRouteImport.update({
+  id: '/use-cases_/auth-and-otp',
+  path: '/use-cases/auth-and-otp',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const UseCasesBillingWithAirexpayRoute =
   UseCasesBillingWithAirexpayRouteImport.update({
     id: '/use-cases_/billing-with-airexpay',
@@ -521,6 +527,7 @@ export interface FileRoutesByFullPath {
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/tools/email-auth-checker': typeof ToolsEmailAuthCheckerRoute
   '/tools/email-templates': typeof ToolsEmailTemplatesRoute
+  '/use-cases/auth-and-otp': typeof UseCasesAuthAndOtpRoute
   '/use-cases/billing-with-airexpay': typeof UseCasesBillingWithAirexpayRoute
   '/blog/': typeof BlogIndexRoute
   '/case-studies/': typeof CaseStudiesIndexRoute
@@ -596,6 +603,7 @@ export interface FileRoutesByTo {
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/tools/email-auth-checker': typeof ToolsEmailAuthCheckerRoute
   '/tools/email-templates': typeof ToolsEmailTemplatesRoute
+  '/use-cases/auth-and-otp': typeof UseCasesAuthAndOtpRoute
   '/use-cases/billing-with-airexpay': typeof UseCasesBillingWithAirexpayRoute
   '/blog': typeof BlogIndexRoute
   '/case-studies': typeof CaseStudiesIndexRoute
@@ -673,6 +681,7 @@ export interface FileRoutesById {
   '/oauth/authorize': typeof OauthAuthorizeRoute
   '/tools/email-auth-checker': typeof ToolsEmailAuthCheckerRoute
   '/tools/email-templates': typeof ToolsEmailTemplatesRoute
+  '/use-cases_/auth-and-otp': typeof UseCasesAuthAndOtpRoute
   '/use-cases_/billing-with-airexpay': typeof UseCasesBillingWithAirexpayRoute
   '/blog/': typeof BlogIndexRoute
   '/case-studies/': typeof CaseStudiesIndexRoute
@@ -750,6 +759,7 @@ export interface FileRouteTypes {
     | '/oauth/authorize'
     | '/tools/email-auth-checker'
     | '/tools/email-templates'
+    | '/use-cases/auth-and-otp'
     | '/use-cases/billing-with-airexpay'
     | '/blog/'
     | '/case-studies/'
@@ -825,6 +835,7 @@ export interface FileRouteTypes {
     | '/oauth/authorize'
     | '/tools/email-auth-checker'
     | '/tools/email-templates'
+    | '/use-cases/auth-and-otp'
     | '/use-cases/billing-with-airexpay'
     | '/blog'
     | '/case-studies'
@@ -901,6 +912,7 @@ export interface FileRouteTypes {
     | '/oauth/authorize'
     | '/tools/email-auth-checker'
     | '/tools/email-templates'
+    | '/use-cases_/auth-and-otp'
     | '/use-cases_/billing-with-airexpay'
     | '/blog/'
     | '/case-studies/'
@@ -968,6 +980,7 @@ export interface RootRouteChildren {
   OauthAuthorizeRoute: typeof OauthAuthorizeRoute
   ToolsEmailAuthCheckerRoute: typeof ToolsEmailAuthCheckerRoute
   ToolsEmailTemplatesRoute: typeof ToolsEmailTemplatesRoute
+  UseCasesAuthAndOtpRoute: typeof UseCasesAuthAndOtpRoute
   UseCasesBillingWithAirexpayRoute: typeof UseCasesBillingWithAirexpayRoute
   BlogIndexRoute: typeof BlogIndexRoute
   CaseStudiesIndexRoute: typeof CaseStudiesIndexRoute
@@ -1399,6 +1412,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsEmailTemplatesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/use-cases_/auth-and-otp': {
+      id: '/use-cases_/auth-and-otp'
+      path: '/use-cases/auth-and-otp'
+      fullPath: '/use-cases/auth-and-otp'
+      preLoaderRoute: typeof UseCasesAuthAndOtpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/use-cases_/billing-with-airexpay': {
       id: '/use-cases_/billing-with-airexpay'
       path: '/use-cases/billing-with-airexpay'
@@ -1605,6 +1625,7 @@ const rootRouteChildren: RootRouteChildren = {
   OauthAuthorizeRoute: OauthAuthorizeRoute,
   ToolsEmailAuthCheckerRoute: ToolsEmailAuthCheckerRoute,
   ToolsEmailTemplatesRoute: ToolsEmailTemplatesRoute,
+  UseCasesAuthAndOtpRoute: UseCasesAuthAndOtpRoute,
   UseCasesBillingWithAirexpayRoute: UseCasesBillingWithAirexpayRoute,
   BlogIndexRoute: BlogIndexRoute,
   CaseStudiesIndexRoute: CaseStudiesIndexRoute,

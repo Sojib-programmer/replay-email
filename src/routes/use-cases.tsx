@@ -50,6 +50,23 @@ function Page() {
           </p>
         </div>
       </section>
+      <section aria-label="Authentication email use case" className="pb-10">
+        <div className="glass-card rounded-3xl border p-6 leading-relaxed text-muted-foreground">
+          <p>
+            <strong className="text-foreground">Authentication email and OTP.</strong> Send login
+            codes, password resets and magic links from your exact verified domain, with an email
+            log and signed webhooks your support team can check. Controlled early access, with no
+            delivery-time or inbox-placement guarantee.{" "}
+            <Link
+              to="/use-cases/auth-and-otp"
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              Read the authentication email use case
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
       <UseCaseDetails />
       <section aria-label="Billing use case" className="pb-10">
         <div className="glass-card rounded-3xl border p-6 leading-relaxed text-muted-foreground">
