@@ -51,6 +51,22 @@ function Page() {
         </div>
       </section>
       <UseCaseDetails />
+      <section aria-label="Billing use case" className="pb-10">
+        <div className="glass-card rounded-3xl border p-6 leading-relaxed text-muted-foreground">
+          <p>
+            <strong className="text-foreground">Billing without building billing.</strong> How
+            Replay is wiring plan billing through Airexpay in controlled early access — hosted
+            payment links, verified-payment activation, and what is not proven yet.{" "}
+            <Link
+              to="/use-cases/billing-with-airexpay"
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              Read the Airexpay billing use case
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
       <CtaBand />
     </PublicPage>
   );

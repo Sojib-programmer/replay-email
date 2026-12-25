@@ -1,0 +1,26 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const page = readFileSync("src/routes/use-cases_.billing-with-airexpay.tsx", "utf8");
+const sitemap = readFileSync("public/sitemap.xml", "utf8");
+
+describe("billing-with-airexpay use case honesty", () => {
+  it("discloses ecosystem + early access + no settled payment", () => {
+    expect(page).toContain("both MarketSync Global products");
+    expect(page).toContain("controlled early");
+    expect(page).toContain("No customer payment has settled through Airexpay yet");
+    expect(page).toContain("Customer-live");
+  });
+  it("links reciprocally to Airexpay, no powered-by branding", () => {
+    expect(page).toContain('href="https://airexpay.com"');
+    expect(page.toLowerCase()).not.toContain("powered by");
+    expect(page.toLowerCase()).not.toContain("sponsored");
+  });
+  it("makes no live-checkout or revenue claim", () => {
+    expect(page.toLowerCase()).not.toContain("pay now with airexpay");
+    expect(page.toLowerCase()).not.toContain("customers pay through airexpay");
+  });
+  it("is in the sitemap", () => {
+    expect(sitemap).toContain("https://replay.email/use-cases/billing-with-airexpay");
+  });
+});
