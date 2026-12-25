@@ -946,9 +946,84 @@
       0 2px 4px color-mix(in oklab, var(--navy) 6%, transparent),
       0 30px 54px -28px color-mix(in oklab, var(--primary) 58%, transparent);
   }
+  /* Use-case cards, premium pass (Sojib, 25 Dec 2026): floating dark-glass
+     scene inset inside the frosted shell, gradient hairline, sheen sweep. */
+  .home-glass-cards .uc-shell {
+    position: relative;
+    isolation: isolate;
+    border-radius: 1.5rem;
+  }
+  .home-glass-cards .uc-shell::before {
+    content: "";
+    position: absolute;
+    inset: 0 1.25rem auto;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--primary) 55%, oklch(1 0 0 / 80%)),
+      color-mix(in oklab, var(--mint) 55%, oklch(1 0 0 / 80%)),
+      transparent
+    );
+    z-index: 2;
+    pointer-events: none;
+  }
+  .home-glass-cards .uc-shell::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 32%, oklch(1 0 0 / 32%) 50%, transparent 68%);
+    transform: translateX(-130%);
+    transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .home-glass-cards .uc-shell:hover::after {
+    transform: translateX(130%);
+  }
+  .home-glass-cards .uc-shell:focus-within {
+    border-color: color-mix(in oklab, var(--primary) 45%, oklch(1 0 0 / 72%));
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 98%),
+      0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent),
+      0 30px 54px -28px color-mix(in oklab, var(--primary) 58%, transparent);
+  }
+  .home-glass-cards .uc-scene {
+    margin: 0.75rem 0.75rem 0;
+    border-radius: 1.125rem;
+    border: 1px solid oklch(1 0 0 / 16%);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 22%),
+      inset 0 -18px 32px -22px oklch(0 0 0 / 55%),
+      0 18px 34px -20px color-mix(in oklab, var(--navy) 70%, transparent);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .home-glass-cards .uc-shell:hover .uc-scene {
+    transform: translateY(-2px);
+  }
+  .home-glass-cards .uc-card {
+    background: linear-gradient(160deg, oklch(1 0 0 / 96%), oklch(1 0 0 / 88%));
+    border: 1px solid oklch(1 0 0 / 65%);
+    box-shadow:
+      inset 0 1px 0 oklch(1 0 0 / 95%),
+      0 14px 30px -16px oklch(0 0 0 / 55%);
+    backdrop-filter: blur(10px) saturate(1.4);
+    -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home-glass-cards .uc-shell::after {
+      display: none;
+    }
+    .home-glass-cards .uc-shell:hover .uc-scene {
+      transform: none;
+    }
+  }
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .home-glass-cards .premium-card,
     .home-glass-cards .uc-shell {
+      background: var(--card);
+    }
+    .home-glass-cards .uc-card {
       background: var(--card);
     }
   }

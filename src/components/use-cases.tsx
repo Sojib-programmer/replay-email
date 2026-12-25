@@ -399,7 +399,13 @@ export function UseCaseCards() {
         >
           <UseCaseScene id={u.id} />
           <div className="flex flex-1 flex-col p-6 sm:p-7">
-            <p className="text-[11px] leading-relaxed font-semibold tracking-[0.08em] text-primary uppercase lg:min-h-[2.125rem]">
+            <div className="flex items-start justify-between gap-3">
+              <span className="icon-chip grid size-9 shrink-0 place-items-center rounded-xl text-white">
+                <u.icon aria-hidden="true" className="size-4" />
+              </span>
+              <ProofBadge status={u.proofStatus} />
+            </div>
+            <p className="mt-4 text-[11px] leading-relaxed font-semibold tracking-[0.08em] text-primary uppercase lg:min-h-[2.125rem]">
               {u.forWhom}
             </p>
             <h3 className="mt-2.5 text-[1.1875rem] leading-[1.35] font-semibold tracking-[-0.015em] text-balance text-foreground">
@@ -411,13 +417,12 @@ export function UseCaseCards() {
             <Link
               to="/use-cases"
               hash={u.id}
-              className="mt-auto inline-flex min-h-11 items-center gap-1.5 pt-4 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+              className="mt-auto inline-flex min-h-11 items-center justify-between gap-3 border-t border-primary/10 pt-4 text-sm font-semibold text-primary underline-offset-4 hover:underline"
             >
               See the {u.title.toLowerCase()} study{" "}
-              <ArrowRight
-                aria-hidden="true"
-                className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
-              />
+              <span className="grid size-8 shrink-0 place-items-center rounded-full border border-primary/20 bg-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none">
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </span>
             </Link>
           </div>
         </article>
