@@ -40,10 +40,25 @@ it in the footer. Ecosystem product sites add it to their site footer
 - Forbidden-leftover search: no paid-removal / no-footer promise left
   in `src/` (only the guard regex in narrative test).
 
+## Live proof
+
+- GitHub commit `c43f036d99e627e03afb730f710776b98fd3d670` (19 files),
+  Lovable `latest_commit_sha` matched, deployment
+  `fe62dfd8-44a1-5462-b161-4d430dd1e81f`.
+- Live: `/tools/email-templates` SSR contains "Powered by Replay" ×9,
+  `/press` ×2; home/pricing/docs JS chunks contain it (public-layout
+  chunk ×1, pricing chunk ×2, docs chunk ×1). All 200.
+- MCP unauthenticated POST/GET correctly 401, OPTIONS 204, emails API
+  401 — after a brief deploy-settling 500 that cleared on recheck.
+
 ## Unproven / next
 
-- Live rendered footer + a real delivered email carrying it: verify
-  after deploy (internal test send only, named scope).
+- A real delivered email carrying the footer: internal MCP test send
+  blocked — connector access token expired (1h; reconnect was 00:41
+  Dhaka) and refresh is rejected through the egress proxy (HTTP 500
+  from helper). Needs reconnect approval or a dashboard test send in
+  Sojib's Chrome, then Gmail arrival check. Code path is central and
+  test-covered; do not claim delivered proof until that lands.
 - Ecosystem product **sites** footer rollout is per-lane work; sent
   email from those products is already covered centrally.
 - Memory: parent agent records the supersession in MEMORY.md
