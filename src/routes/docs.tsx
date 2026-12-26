@@ -46,7 +46,7 @@ const ERRORS = [
   ["422", "validation_error", "A field is missing or malformed; the message names it."],
   ["403", "domain_not_verified", "The from domain is not verified on your account."],
   ["422", "suppressed_recipient", "A recipient is on your suppression list; nothing is sent."],
-  ["429", "rate_limited", "Over 30 sends/minute per account. Wait and retry with backoff."],
+  ["429", "rate_limited", "Over your plan rate limit (trial 30, Launch 120, Starter 300, Growth 600 sends/minute). Wait and retry with backoff."],
   [
     "429",
     "trial_limit_reached",
@@ -220,7 +220,7 @@ export function isFromReplay(rawBody, headers, secret) {
             holds across restarts for the full 24 hours.
           </p>
           <p className="text-sm text-muted-foreground">
-            Rate limit: 30 sends per minute per account (429 rate_limited; no Retry-After header yet
+            Rate limit by plan: trial 30, Launch 120, Starter 300, Growth 600 sends per minute per account (429 rate_limited; no Retry-After header yet
             — back off exponentially). Free trial: 200 recipients total (to+cc+bcc count), then 429
             trial_limit_reached until a paid plan is activated. Paid plans and credit packs are
             bought from Billing in the dashboard (Whop, Contra or EPS routes shown there) and

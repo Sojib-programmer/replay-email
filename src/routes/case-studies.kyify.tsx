@@ -99,7 +99,7 @@ const SOLUTION = [
   },
   {
     title: "Guardrails before volume",
-    body: "Suppression pre-check, 200-recipient trial cap with no card, 30 sends/minute rate limit, idempotency keys, and selectable delivered/bounced/complained webhooks.",
+    body: "Suppression pre-check, 200-recipient trial cap with no card, tiered sends/minute rate limit, idempotency keys, and selectable delivered/bounced/complained webhooks.",
   },
 ] as const;
 

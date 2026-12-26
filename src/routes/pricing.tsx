@@ -27,9 +27,10 @@ const COMPARE: [string, string, string, string, string][] = [
   ["Verified domains + signed webhooks", "Yes", "Yes", "Yes", "Yes"],
   ["Full message log", "Yes", "Yes", "Yes", "Yes"],
   ["MCP for AI agents", "Yes", "Yes", "Yes", "Yes"],
-  ["Mailboxes", "1", "2", "3", "10"],
+  ["Send rate limit", "30/minute", "120/minute", "300/minute", "600/minute"],
+  ["Mailboxes (outbound + drafts; receiving is a managed pilot)", "1", "2", "3", "10"],
   ["“Powered by Replay” footer on sent email", "Yes", "Yes", "Yes", "Yes"],
-  ["Inbound forwarding aliases (managed setup, not mailboxes)", "—", "2 (paid)", "5 (paid)", "25 (paid)"],
+  ["Inbound forwarding aliases (concierge pilot — managed setup, not mailboxes, not self-serve)", "—", "2 (paid)", "5 (paid)", "25 (paid)"],
   ["Self-hosting", "AGPL repo public; Docker roadmap", "Roadmap", "Roadmap", "Roadmap"],
 ];
 
@@ -153,7 +154,7 @@ function Page() {
         </div>
         <p className="mt-5 text-sm text-muted-foreground">
           The AGPL source repo is public; the Docker self-host pack is on the roadmap, so there is no self-hosted plan or
-          price today. Inbound forwarding is paid-only, managed setup (not a mailbox or live
+          price today. Inbound forwarding is a paid-only concierge pilot: managed setup by us, not self-serve (not a mailbox or live
           receiving inbox), destination verification required; reserved names such as support@
           and billing@ are not available as forwarding aliases in phase 1.
         </p>

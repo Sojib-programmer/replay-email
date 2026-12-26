@@ -28,7 +28,7 @@
   email.complained. Permanent bounces and complaints auto-suppress the address;
   sending to a suppressed recipient returns 422 suppressed_recipient.
 - Idempotency-Key header (1–255 chars, 24h dedupe, best-effort in-process),
-  rate limit 30 sends/minute/account (429 rate_limited).
+  rate limit by plan: trial 30, Launch 120, Starter 300, Growth 600 sends/minute/account (429 rate_limited).
 - Dashboard: email log, API keys (shown once, stored hashed), domains,
   webhooks, suppressions, settings. Google and Microsoft sign-in, plus
   email/password. No GitHub sign-in.
@@ -54,7 +54,7 @@
   invoice request instead of a checkout. Prices exclude taxes.
 - Inbound forwarding to Gmail (paid plans only): Launch 2 aliases, Starter 5, Growth 25
   aliases, +10 aliases $5/month — for example hello@/team@ on your domain
-  delivered to a verified Gmail inbox, set up through managed setup. Aliases,
+  delivered to a verified Gmail inbox, as a concierge pilot set up with us (managed setup, not self-serve). Aliases,
   not mailboxes; no catch-all, no reply-from in phase 1; reserved names such
   as support@ and billing@ are not available as aliases; not on the free trial.
 

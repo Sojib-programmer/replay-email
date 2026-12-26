@@ -142,7 +142,7 @@ function Page() {
       </div>
       <p className="mt-8 text-muted-foreground">
         Paid plans can also add inbound forwarding aliases (for example hello@ or team@) to a
-        verified Gmail inbox — managed setup, not a self-serve toggle or a mailbox yet, and
+        verified Gmail inbox — a concierge pilot with managed setup by us, not a self-serve toggle or a mailbox yet, and
         reserved names such as support@ are not available as aliases in phase 1. See{" "}
         <Link
           to="/pricing"
@@ -152,6 +152,16 @@ function Page() {
         </Link>
         .
       </p>
+      <section aria-label="Reliability engineering" className="mt-8 rounded-3xl border p-7">
+        <h2 className="text-2xl font-semibold tracking-tight">Built like infrastructure, not a wrapper</h2>
+        <ul className="mt-4 grid gap-3 leading-relaxed text-muted-foreground">
+          <li><strong className="text-foreground">Atomic idempotency.</strong> Send claims run in Postgres under a per-account advisory lock with a 24-hour Idempotency-Key window, so a client retry after a timeout returns the original record instead of sending twice — quota, rate limit and credit debit are decided in the same transaction.</li>
+          <li><strong className="text-foreground">SSRF-guarded webhooks.</strong> Every webhook dispatch first resolves the target over DNS-over-HTTPS and refuses private, loopback, link-local and metadata addresses, so a customer endpoint cannot be turned into a probe of internal networks. Payloads are HMAC-SHA256 signed.</li>
+          <li><strong className="text-foreground">Dead-letter circuit breaker.</strong> Failed webhook deliveries retry with backoff and stay inspectable in the log; an endpoint that keeps failing is auto-disabled instead of being hammered forever.</li>
+          <li><strong className="text-foreground">Tiered rate limits.</strong> 30 sends/minute on the trial, 120 on Launch, 300 on Starter, 600 on Growth — enforced in the same atomic claim, not a best-effort counter.</li>
+          <li><strong className="text-foreground">Local rails.</strong> Pay in USD, or in Bangladesh taka via EPS (bKash, Nagad, local cards) from Billing — no dual-currency card needed. Activation follows verified payment.</li>
+        </ul>
+      </section>
       <p className="mt-8 text-muted-foreground">
         Full endpoint reference in the{" "}
         <Link to="/docs" className="font-semibold text-primary underline-offset-4 hover:underline">

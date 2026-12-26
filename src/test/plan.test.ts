@@ -7,6 +7,7 @@ import {
   isPaidActive,
   isWithinMonthlyQuota,
   monthlyQuota,
+  rateLimitForPlan,
   quotaWindow,
   type Coupon,
   type RedeemContext,
@@ -55,6 +56,20 @@ describe("paid exemption", () => {
     expect(monthlyQuota(starter, now)).toBe(50_000);
     expect(monthlyQuota({ plan: "launch", status: "active", currentPeriodEnd: null }, now)).toBe(10_000);
     expect(monthlyQuota(null, now)).toBe(200);
+  });
+  it("rate limit is tiered by active plan, trial cap otherwise", () => {
+    const active = (plan: "launch" | "starter" | "growth") => ({
+      plan,
+      status: "active" as const,
+      currentPeriodEnd: null,
+    });
+    expect(rateLimitForPlan(null, now)).toBe(30);
+    expect(rateLimitForPlan(active("launch"), now)).toBe(120);
+    expect(rateLimitForPlan(active("starter"), now)).toBe(300);
+    expect(rateLimitForPlan(active("growth"), now)).toBe(600);
+    expect(
+      rateLimitForPlan({ plan: "growth", status: "expired", currentPeriodEnd: null }, now),
+    ).toBe(30);
   });
   it("monthly quota window is UTC calendar month; hard cap at quota", () => {
     expect(quotaWindow(new Date("2026-12-19T20:15:00Z"))).toEqual({

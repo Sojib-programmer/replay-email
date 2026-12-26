@@ -21,10 +21,13 @@ export function classifyCouponDbError(
 }
 
 export const PLANS = {
-  trial: { monthlyQuota: 200, label: "Free trial" },
-  launch: { monthlyQuota: 10_000, label: "Launch" },
-  starter: { monthlyQuota: 50_000, label: "Managed Starter" },
-  growth: { monthlyQuota: 200_000, label: "Managed Growth" },
+  trial: { monthlyQuota: 200, label: "Free trial", ratePerMinute: 30 },
+  launch: { monthlyQuota: 10_000, label: "Launch", ratePerMinute: 120 },
+  starter: { monthlyQuota: 50_000, label: "Managed Starter", ratePerMinute: 300 },
+  // 600/min = 10/sec, deliberately under the shared SES account ceiling
+  // (14/sec): a higher per-account cap would promise throughput the
+  // provider account cannot sustain for everyone at once.
+  growth: { monthlyQuota: 200_000, label: "Managed Growth", ratePerMinute: 600 },
 } as const;
 export type PlanId = keyof typeof PLANS;
 
@@ -42,6 +45,13 @@ export function isPaidActive(plan: AccountPlan | null, now = new Date()): boolea
 
 export function monthlyQuota(plan: AccountPlan | null, now = new Date()): number {
   return isPaidActive(plan, now) ? PLANS[plan!.plan].monthlyQuota : PLANS.trial.monthlyQuota;
+}
+
+/** Per-account send rate cap (sends/minute), tiered by active plan.
+ * Expired/cancelled/trial accounts fall back to the trial cap. Enforced
+ * atomically in Postgres via replay_claim_send's p_rate_max. */
+export function rateLimitForPlan(plan: AccountPlan | null, now = new Date()): number {
+  return isPaidActive(plan, now) ? PLANS[plan!.plan].ratePerMinute : PLANS.trial.ratePerMinute;
 }
 
 /** UTC calendar-month window [start, end) for paid monthly quota counting. */

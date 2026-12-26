@@ -64,12 +64,14 @@ const PROVIDERS = [
       "Flat plan pricing: $9/10k, $19/50k, $49/200k",
       "Message log with replay and recovery",
       "MCP server: your AI agent connects and tests for you",
-      "Paid forwarding aliases to your Gmail (managed setup)",
+      "Atomic idempotency + SSRF-guarded signed webhooks",
+      "Tiered rate limits (30–600/min) and BDT payment via EPS (bKash/Nagad)",
+      "Paid forwarding aliases to your Gmail (concierge pilot, managed setup)",
     ],
     weaknesses: [
       "Public self-host pack not released yet",
       "Smaller ecosystem than hosted incumbents",
-      "Forwarding is managed setup, not a toggle",
+      "Forwarding/receiving are concierge pilots, not self-serve toggles",
     ],
   },
   {
@@ -182,7 +184,7 @@ const TRADITIONAL: { label: string; traditional: string; replay: string }[] = [
     traditional:
       "Buy Google Workspace seats per address, or juggle a separate forwarding service and its DNS.",
     replay:
-      "Paid plans add forwarding aliases to the Gmail you already read (Launch 2, Starter 5, Growth 25) via managed setup — no extra seats. Honest limits: aliases not mailboxes, no catch-all or reply-from in phase 1, reserved names such as support@ and billing@ are not available as aliases, and not on the free trial.",
+      "Paid plans add forwarding aliases to the Gmail you already read (Launch 2, Starter 5, Growth 25) as a concierge pilot — we set it up with you, it is not self-serve yet — no extra seats. Honest limits: aliases not mailboxes, no catch-all or reply-from in phase 1, reserved names such as support@ and billing@ are not available as aliases, and not on the free trial.",
   },
   {
     label: "Trying it",
@@ -195,7 +197,7 @@ const TRADITIONAL: { label: string; traditional: string; replay: string }[] = [
     traditional:
       "Bounce hunting across dashboards, support tickets to see your own logs, per-message bills that grow with you.",
     replay:
-      "One log for every send, signed webhooks for delivered/bounced/complained, automatic suppressions, idempotent retries — and flat plan pricing ($9/10k, $19/50k, $49/200k) instead of per-message creep.",
+      "One log for every send, SSRF-guarded signed webhooks for delivered/bounced/complained with a dead-letter circuit breaker, automatic suppressions, atomic idempotent retries (24-hour window, no double-send on client retry) — and flat plan pricing ($9/10k, $19/50k, $49/200k) instead of per-message creep.",
   },
   {
     label: "Business benefit",

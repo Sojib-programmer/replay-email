@@ -36,7 +36,7 @@ function Page() {
       <Section eyebrow="Send" title="Send from your own domain" lead="One API, verified senders, and a mailbox for humans — the same infrastructure behind both."
         items={[
           { icon: <Mail />, title: "HTTP sending API", body: "POST /api/public/emails with bearer API-key auth and validation errors you can act on." },
-          { icon: <Inbox />, title: "Mailbox", body: "Sent, drafts, search and threads for your brand addresses; inbox receiving is in setup, not live yet. Free users get one mailbox, 150 sends/day max; paid plans have no daily plan limit (monthly cap + 30 sends/minute)." },
+          { icon: <Inbox />, title: "Mailbox", body: "Sent, drafts, search and threads for your brand addresses; inbox receiving is in setup, not live yet. Free users get one mailbox, 150 mailbox sends/day max; paid mailbox caps rise by plan, and API rate limits are tiered (30/120/300/600 sends/minute by plan) under the monthly hard cap." },
           { icon: <PenLine />, title: "Compose", body: "Write and send from the dashboard without code, from a verified domain." },
           { icon: <Bot />, title: "MCP, SDK & CLI", body: "Agents connect through live OAuth MCP; TypeScript SDK and CLI ship in the repository, not on npm yet. Same sender rules everywhere." },
         ]} />
@@ -59,7 +59,7 @@ function Page() {
           { icon: <Server />, title: "SMTP submission (roadmap)", body: "Credentials-based SMTP sending is on the roadmap — use the HTTP API today." },
           { icon: <LayoutTemplate />, title: "Saved templates (roadmap)", body: "Seven starter templates load into Compose today and copy-ready HTML templates are live in Tools; saved dashboard templates with a template ID and variables are on the roadmap." },
           { icon: <Server />, title: "Public self-host pack (roadmap)", body: "Managed Replay is live today. The Docker self-host install pack is on the roadmap; the source repository is public under AGPL-3.0." },
-          { icon: <Inbox />, title: "Inbound receiving (setup)", body: "Mailbox UI and the signed inbound endpoint exist; SES receiving and MX are not live yet, so incoming mail does not arrive today. Forwarding aliases are managed onboarding, not self-serve." },
+          { icon: <Inbox />, title: "Inbound receiving (managed pilot)", body: "Mailbox UI and the signed inbound endpoint exist; SES receiving and MX are not live yet, so incoming mail does not arrive today. Forwarding aliases are a concierge pilot — managed onboarding by us, not self-serve." },
           { icon: <CalendarClock />, title: "Schedule & batch sending (roadmap)", body: "No scheduled-send or batch endpoint yet — send now via API, or queue in your own app. Up to 50 recipients per email across to/cc/bcc." },
           { icon: <MousePointerClick />, title: "Open & link tracking (roadmap)", body: "No open pixel or click rewriting today. Delivered, bounced and complained events are live via signed webhooks." },
           { icon: <Component />, title: "React Email (bring your own)", body: "No official React Email package yet — render React Email to HTML in your app and send that HTML through the API. Copy-ready HTML templates are in Tools." },

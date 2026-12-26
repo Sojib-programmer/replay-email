@@ -23,7 +23,7 @@ const COLUMNS = [
       "Free trial — 200 recipients, no card",
       "Suppressions (bounce/complaint) + pre-send check",
       "Dashboard test send",
-      "Idempotency-Key + 30/min rate limit",
+      "Idempotency-Key + tiered rate limits (30–600/min by plan)",
       "Self-serve checkout (Whop) + verified-payment activation",
       "Public open-source release (AGPL-3.0)",
       "Mailbox sending, drafts, search and threads",

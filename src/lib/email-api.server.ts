@@ -2,7 +2,6 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import {
   API_KEY_PREFIX,
-  RATE_LIMIT,
   TRIAL_EMAIL_LIMIT,
   hashApiKey,
   isSenderAllowed,
@@ -147,13 +146,14 @@ export async function acceptEmail(
   // per UTC calendar month, hard cap (no overage billing — copy must say
   // hard cap, not overage). recipient_count persists to+cc+bcc.
   const { getAccountPlan } = await import("./plan.server");
-  const { isPaidActive, monthlyQuota, quotaWindow } = await import("./plan");
+  const { isPaidActive, monthlyQuota, quotaWindow, rateLimitForPlan } = await import("./plan");
   const plan = await getAccountPlan(caller.userId);
   const paid = isPaidActive(plan);
   const quota = paid ? monthlyQuota(plan) : TRIAL_EMAIL_LIMIT;
   const window = paid
     ? quotaWindow()
     : { start: "1970-01-01T00:00:00.000Z", end: "2999-01-01T00:00:00.000Z" };
+  const rateMax = rateLimitForPlan(plan);
   const rpc = supabaseAdmin as unknown as {
     rpc: (
       fn: string,
@@ -178,7 +178,7 @@ export async function acceptEmail(
     p_quota: quota,
     p_quota_start: window.start,
     p_quota_end: window.end,
-    p_rate_max: RATE_LIMIT.max,
+    p_rate_max: rateMax,
   });
   if (claimError || !claim) return { ok: false, status: 500, message: "Could not store the email" };
   if (claim.verdict === "duplicate" && claim.id)
@@ -193,7 +193,7 @@ export async function acceptEmail(
       ok: false,
       status: 429,
       name: "rate_limited",
-      message: `Rate limit: at most ${RATE_LIMIT.max} sends per minute per account.`,
+      message: `Rate limit: at most ${rateMax} sends per minute on your plan. Wait and retry with backoff.`,
     };
   if (claim.verdict === "quota_reached")
     return paid

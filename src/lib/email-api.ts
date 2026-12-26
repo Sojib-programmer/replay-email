@@ -17,7 +17,9 @@ export function isWithinTrialLimit(existingRecipients: number, newRecipients = 1
   return existingRecipients + newRecipients <= TRIAL_EMAIL_LIMIT;
 }
 
-/** Simple per-account send rate limit (sliding window, in-process). */
+/** Trial per-account send rate cap; paid tiers are higher — see
+ * rateLimitForPlan in plan.ts (Launch 120, Starter 300, Growth 600/min).
+ * Enforced atomically in Postgres, not in-process. */
 export const RATE_LIMIT = { max: 30, windowMs: 60_000 } as const;
 export function isRateLimited(
   timestamps: readonly number[],

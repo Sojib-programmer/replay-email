@@ -219,7 +219,7 @@ const USE_CASES: UseCase[] = [
     solution: [
       "One API call per product event, from your verified domain",
       "Idempotency keys dedupe retried events for 24 hours",
-      "Rate limit (30 sends/minute per account) protects your domain from a runaway loop",
+      "Tiered rate limit (30–600 sends/minute by plan) protects your domain from a runaway loop",
       "Message log shows exactly what was sent, to whom, and its state",
     ],
     flow: [

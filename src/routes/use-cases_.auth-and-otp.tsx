@@ -148,7 +148,7 @@ const LIMITS = [
   "Managed sending runs through Amazon SES. No dedicated IP, dedicated pool or reputation isolation is offered on this page or implied by a verified subdomain.",
   "DKIM, SPF, custom MAIL FROM and DMARC support authentication and alignment. They do not guarantee inbox placement or prevent every spam-folder outcome.",
   "No delivery-time target, percentile or SLA is published. Measure the full path in your own integration before making a timing claim to your users.",
-  "The account limit is 30 sends per minute. Your auth system still needs per-user, per-recipient and network-level throttling and resend controls.",
+  "The account limit is tiered by plan (trial 30, Launch 120, Starter 300, Growth 600 sends per minute). Your auth system still needs per-user, per-recipient and network-level throttling and resend controls.",
   "The free trial allows 200 recipients in total and a verified domain is required before a real send. The dashboard dry-run tester validates a payload without sending it.",
 ] as const;
 
