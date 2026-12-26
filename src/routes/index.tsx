@@ -193,18 +193,61 @@ function Index() {
 
       <ProofWall />
 
-      <section aria-label="Before and after" className="grid gap-5 pb-4 md:grid-cols-3">
-        {[
-          ["Before", "Rented black box", "Shared IPs, provider logs, per-message bills, no mailbox for your team."],
-          ["With Replay", "Your domain, your log", "Verified domain, mailbox + API, signed webhooks, every message stored."],
-          ["Next click", "Create free account", "Verify your domain, send one test, see it delivered in your log."],
-        ].map(([label, title, body], i) => (
-          <Reveal key={label} as="article" delay={i * 80} className="premium-card rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
-            <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">{label}</p>
-            <h2 className="mt-2 text-xl font-semibold tracking-tight">{title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{body}</p>
-          </Reveal>
-        ))}
+      {/* Guide pattern adapted from Think with Google's retail guide
+          (27 Dec 2026): short intro, then numbered chapters a reader can
+          jump into. Structure only — Replay words, Replay proof. */}
+      <section aria-label="Explore the Replay guide" className="pb-4">
+        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">The Replay guide</p>
+        <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-[-0.03em] text-balance">
+          Explore Replay in three chapters
+        </h2>
+        <p className="mt-3 max-w-2xl leading-[1.7] text-muted-foreground">
+          Product email usually sits in a rented black box: shared IPs, provider logs, per-message
+          bills. Replay puts the domain, the log and the proof back with your team.
+        </p>
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          {[
+            {
+              n: "1",
+              title: "Send from your own domain",
+              body: "Verify your domain once — SPF, DKIM and DMARC guided step by step — then send by API, MCP or mailbox.",
+              to: "/docs" as const,
+              cta: "Read the sending guide",
+            },
+            {
+              n: "2",
+              title: "See proof on every send",
+              body: "Accepted, delivered, bounced or complained: every message stored in your log, with signed webhooks back to your app.",
+              to: "/use-cases" as const,
+              cta: "See it in practice",
+            },
+            {
+              n: "3",
+              title: "Grow without surprise bills",
+              body: "Free trial with no card, then $9, $19 or $49 a month with a hard cap — sending pauses at the cap, never a surprise charge.",
+              to: "/pricing" as const,
+              cta: "See pricing",
+            },
+          ].map((c, i) => (
+            <Reveal
+              key={c.n}
+              as="article"
+              delay={i * 80}
+              className="premium-card rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]"
+            >
+              <p aria-hidden="true" className="text-gradient text-4xl font-semibold tracking-tight">
+                {c.n}
+              </p>
+              <h3 className="mt-3 text-xl font-semibold tracking-tight">{c.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.body}</p>
+              <p className="mt-4 text-sm">
+                <Link to={c.to} className="font-medium text-primary underline-offset-4 hover:underline">
+                  {c.cta} <ArrowRight className="inline size-4 align-[-2px]" aria-hidden="true" />
+                </Link>
+              </p>
+            </Reveal>
+          ))}
+        </div>
       </section>
       <Showcase snippet={snippet} />
       <Reveal as="section" aria-label="Capabilities" className="py-10 sm:py-20">

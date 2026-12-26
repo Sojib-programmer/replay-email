@@ -1,5 +1,17 @@
 import { useState } from "react";
-import { Globe, KeyRound, Mail, RotateCcw, Send, Server, ShieldCheck, Webhook } from "lucide-react";
+import {
+  Check,
+  Globe,
+  Inbox,
+  KeyRound,
+  LayoutDashboard,
+  Mail,
+  RotateCcw,
+  Send,
+  Server,
+  ShieldCheck,
+  Webhook,
+} from "lucide-react";
 
 import { CodeBlock } from "@/components/code-block";
 import { IconChip } from "@/components/icon-chip";
@@ -33,36 +45,144 @@ const TABS = [
   },
 ] as const;
 
+/** 3D dashboard showcase (Sojib, 27 Dec 2026): tilted white-bezel device
+ * with floating proof panels, in Replay's own navy/violet/mint look.
+ * Example activity only — no invented counts, revenue or delivery rates. */
 export function DashboardMock() {
+  const nav = [
+    { icon: <LayoutDashboard />, label: "Overview", active: true },
+    { icon: <Mail />, label: "Email activity" },
+    { icon: <Inbox />, label: "Mailbox" },
+    { icon: <Globe />, label: "Domains" },
+    { icon: <Webhook />, label: "Webhooks" },
+    { icon: <KeyRound />, label: "API keys" },
+  ];
+  const rows = [
+    { icon: <Mail />, t: "Welcome aboard", s: "Delivered" },
+    { icon: <KeyRound />, t: "Password reset", s: "Delivered" },
+    { icon: <RotateCcw />, t: "Receipt — replay ready", s: "Queued" },
+  ];
   return (
-    <div className="glass rounded-2xl border p-5 shadow-2xl shadow-primary/15">
-      <p className="mb-3 text-xs font-medium uppercase tracking-widest text-muted-foreground">Example activity</p>
-      <div className="flex items-center gap-2" aria-hidden="true">
-        <span className="size-2.5 rounded-full bg-primary" />
-        <span className="size-2.5 rounded-full bg-mint" />
-        <span className="size-2.5 rounded-full bg-navy" />
-        <span className="ml-2 font-mono text-xs text-muted-foreground">replay.email/overview</span>
-      </div>
-      <div className="mt-5 grid gap-3">
-        {[
-          { icon: <Mail />, t: "Welcome aboard", s: "sent" },
-          { icon: <KeyRound />, t: "Password reset", s: "sent" },
-          { icon: <RotateCcw />, t: "Receipt — replay ready", s: "queued" },
-        ].map((r) => (
-          <div
-            key={r.t}
-            className="glass-panel flex items-center gap-3 rounded-xl border px-4 py-3"
-          >
-            <IconChip className="icon-tile size-10 rounded-xl [&_svg]:size-5">{r.icon}</IconChip>
-            <span className="flex-1 text-sm font-medium">{r.t}</span>
-            <span className="status-dot" aria-hidden="true" />
-            <span className="font-mono text-xs text-muted-foreground">{r.s}</span>
+    <div
+      className="dash3d-scene"
+      role="img"
+      aria-label="Example Replay dashboard in 3D: overview with email activity, a delivered welcome email, a verified domain, and the API accepting a send. Example activity only."
+    >
+      <div aria-hidden="true" className="dash3d-glow" />
+      <div className="dash3d-device" aria-hidden="true">
+        <div className="dash3d-screen">
+          <div className="dash3d-topbar">
+            <img src="/logo-wordmark-black.svg" alt="" width={856} height={176} className="h-4 w-auto" />
+            <span className="dash3d-url">replay.email/overview</span>
+            <span className="dash3d-example">Example activity</span>
           </div>
-        ))}
+          <div className="dash3d-body">
+            <div className="dash3d-sidebar">
+              {nav.map((n) => (
+                <span key={n.label} className={n.active ? "dash3d-nav dash3d-nav-active" : "dash3d-nav"}>
+                  <span className="dash3d-nav-icon">{n.icon}</span>
+                  <span className="dash3d-nav-label">{n.label}</span>
+                </span>
+              ))}
+              <span className="dash3d-side-note">Powered by Replay</span>
+            </div>
+            <div className="dash3d-main">
+              <div className="dash3d-kpis">
+                {[
+                  ["Accepted", "API + mailbox"],
+                  ["Delivered", "Proof in log"],
+                  ["Attention", "Bounce · complaint"],
+                ].map(([t, s]) => (
+                  <div key={t} className="dash3d-kpi">
+                    <span className="dash3d-kpi-title">{t}</span>
+                    <span className="dash3d-kpi-sub">{s}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="dash3d-chart-card">
+                <div className="dash3d-chart-head">
+                  <span>Sending activity</span>
+                  <span className="dash3d-chart-legend">
+                    <i className="dash3d-dot-primary" /> Sent <i className="dash3d-dot-mint" /> Delivered
+                  </span>
+                </div>
+                <svg viewBox="0 0 320 92" className="dash3d-chart" focusable="false">
+                  {[18, 42, 66].map((y) => (
+                    <line key={y} x1="0" x2="320" y1={y} y2={y} className="dash3d-gridline" />
+                  ))}
+                  {[
+                    [22, 26],
+                    [58, 40],
+                    [94, 32],
+                    [130, 52],
+                    [166, 44],
+                    [202, 62],
+                    [238, 54],
+                    [274, 70],
+                  ].map(([x, h], i) => (
+                    <rect
+                      key={x}
+                      x={x}
+                      y={92 - (h ?? 0)}
+                      width="16"
+                      height={h}
+                      rx="3"
+                      className={i % 2 ? "dash3d-bar-mint" : "dash3d-bar-primary"}
+                    />
+                  ))}
+                  <polyline
+                    points="8,66 48,38 88,58 128,30 168,48 208,24 248,40 288,16 316,28"
+                    className="dash3d-line"
+                  />
+                  <polyline
+                    points="8,74 48,52 88,64 128,44 168,56 208,36 248,50 288,30 316,38"
+                    className="dash3d-line-mint"
+                  />
+                </svg>
+              </div>
+              <div className="dash3d-rows">
+                {rows.map((r) => (
+                  <div key={r.t} className="dash3d-row">
+                    <span className="dash3d-row-icon">{r.icon}</span>
+                    <span className="dash3d-row-title">{r.t}</span>
+                    <span className={r.s === "Delivered" ? "dash3d-status" : "dash3d-status dash3d-status-queued"}>
+                      {r.s === "Delivered" ? <Check /> : null}
+                      {r.s}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="dash3d-float dash3d-float-proof">
+          <span className="dash3d-float-icon">
+            <Check />
+          </span>
+          <span>
+            <strong>Delivery proof</strong>
+            <small>Welcome aboard · Delivered</small>
+          </span>
+        </div>
+        <div className="dash3d-float dash3d-float-domain">
+          <span className="dash3d-float-icon dash3d-float-icon-navy">
+            <ShieldCheck />
+          </span>
+          <span>
+            <strong>Domain verified</strong>
+            <small>SPF · DKIM · DMARC</small>
+          </span>
+        </div>
+        <div className="dash3d-float dash3d-float-api">
+          <code>POST /api/public/emails</code>
+          <span>
+            <Check /> 200 accepted
+          </span>
+        </div>
       </div>
-      <p className="typing mt-4 font-mono text-xs text-muted-foreground">
-        POST /api/public/emails → 200 accepted
-      </p>
+      <div aria-hidden="true" className="dash3d-base" />
+      <div aria-hidden="true" className="dash3d-shadow" />
     </div>
   );
 }
