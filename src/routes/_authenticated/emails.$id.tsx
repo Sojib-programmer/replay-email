@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCircle2, CircleDashed, Mail } from "lucide-react";
 
 import { SectionCard, StatusBadge } from "@/components/dashboard-ui";
 import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
+import { FailureDiagnosis } from "@/components/failure-diagnosis";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -27,7 +28,7 @@ function Page() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("emails")
-        .select("id, from_address, to_addresses, subject, html, text_body, status, created_at")
+        .select("id, from_address, to_addresses, subject, html, text_body, status, error, created_at")
         .eq("id", id)
         .maybeSingle();
       if (error) throw error;
@@ -75,6 +76,7 @@ function Page() {
               <dd>{new Date(email.created_at).toLocaleString()}</dd>
             </dl>
           </SectionCard>
+          <FailureDiagnosis emailId={email.id} status={email.status} error={email.error} />
           <SectionCard title="Payload preview" description="Customer HTML renders in an empty sandbox: no scripts, forms or navigation.">
             <div>
               {email.html ? (

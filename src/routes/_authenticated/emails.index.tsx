@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { NativeSelect, StatusBadge } from "@/components/dashboard-ui";
 import { TemplatePicker } from "@/components/template-picker";
 import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
+import { FailureDiagnosis } from "@/components/failure-diagnosis";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -54,7 +55,7 @@ function EmailsPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("emails")
-        .select("id, from_address, to_addresses, subject, html, text_body, status, created_at")
+        .select("id, from_address, to_addresses, subject, html, text_body, status, error, created_at")
         .order("created_at", { ascending: false })
         .limit(100);
       if (error) throw error;
@@ -422,6 +423,9 @@ function EmailsPage() {
                 <dt className="text-muted-foreground">Status</dt>
                 <dd className="capitalize">{open.status}</dd>
               </dl>
+              <div className="px-4 empty:hidden">
+                <FailureDiagnosis emailId={open.id} status={open.status} error={open.error} />
+              </div>
               <div className="px-4">
                 <Link
                   to="/emails/$id"

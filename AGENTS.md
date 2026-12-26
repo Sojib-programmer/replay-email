@@ -37,3 +37,4 @@ use the editor.
 - Email delivery is a single step inside `acceptEmail` (`src/lib/email-api.server.ts`); plug a delivery engine in there and update `emails.status`. Why: the engine is swappable without touching the API surface.
 - `.env` stays tracked in git even though `.gitignore` lists it (`git add -f .env`); it holds only the public backend URL and publishable key. Why: the published build reads `VITE_*` from it, and removing it took the live site down (21 Dec 2026).
 - Dark-only theme; colors come from tokens in `src/styles.css`. The Google sign-in button's fixed hex colors are the one exception. Why: Google's branding rules.
+- AI features call the Lovable AI Gateway SDK only from `*.server.ts`, only on a signed-in user's action, with the facts reduced first by a tested pure function (see `src/lib/failure-diagnosis.ts`). Why: cost stays per click, and recipient names, subjects and bodies never reach a model.

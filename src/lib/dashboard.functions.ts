@@ -273,3 +273,12 @@ export const cancelAccountDeletion = createServerFn({ method: "POST" })
     const { cancelAccountDeletionFor } = await import("./retention.server");
     return cancelAccountDeletionFor(context.userId);
   });
+
+/** On-demand AI explanation of why one of the caller's emails failed. */
+export const diagnoseEmailFailure = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { diagnoseEmailFailureFor } = await import("./dashboard.server");
+    return diagnoseEmailFailureFor(context.userId, data.id);
+  });

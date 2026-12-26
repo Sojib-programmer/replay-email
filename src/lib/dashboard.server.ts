@@ -269,3 +269,23 @@ export async function rotateWebhookSecretFor(userId: string, id: string) {
   if (error || !data) throw new Error("Could not rotate the webhook secret");
   return { ok: true as const, id: data.id, secret };
 }
+
+/** AI diagnosis for one of the caller's own failed emails. Ownership and
+ *  the failed-only rule are checked here, before any model call. */
+export async function diagnoseEmailFailureFor(
+  userId: string,
+  emailId: string,
+): Promise<import("./failure-diagnosis").DiagnosisResult> {
+  const { data: email } = await supabaseAdmin
+    .from("emails")
+    .select("status, error, from_address, to_addresses, delivery_attempts")
+    .eq("id", emailId)
+    .eq("user_id", userId)
+    .maybeSingle();
+  if (!email) return { ok: false, error: "Message not found." };
+  const { diagnosisFacts, isDiagnosable } = await import("./failure-diagnosis");
+  if (!isDiagnosable(email.status))
+    return { ok: false, error: "Only failed, bounced or complained emails can be diagnosed." };
+  const { diagnoseFailure } = await import("./failure-diagnosis.server");
+  return diagnoseFailure(diagnosisFacts(email));
+}
