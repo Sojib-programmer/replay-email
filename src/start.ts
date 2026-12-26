@@ -4,9 +4,10 @@ import { renderErrorPage } from "./lib/error-page";
 import { isApiPath, withAcceptFallback } from "./lib/api-accept";
 import { attachSupabaseAuth } from "@/integrations/supabase/auth-attacher";
 
-// OAuth/MCP clients send Accept: application/json only. Start 406s
-// (HTML) requests whose Accept names neither text/html nor */*, which
-// broke token exchange. Widen Accept on API routes before routing.
+// OAuth/MCP clients send Accept: application/json only. Best-effort widen
+// Accept on API routes before routing; withAcceptFallback never throws
+// (incoming headers are immutable on workerd — mutating them 500'd every
+// JSON-only API request on 26 Dec 2026).
 const apiAcceptMiddleware = createMiddleware().server(async ({ next, request }) => {
   withAcceptFallback(request.headers, new URL(request.url).pathname);
   return next();
@@ -49,5 +50,7 @@ const csrfMiddleware = createCsrfMiddleware({
 // project did not intentionally replace it.
 export const startInstance = createStart(() => ({
   functionMiddleware: [attachSupabaseAuth],
-  requestMiddleware: [apiAcceptMiddleware, errorMiddleware, csrfMiddleware],
+  // errorMiddleware outermost: any middleware/handler throw on /api/*
+  // must return JSON, never the HTML error page.
+  requestMiddleware: [errorMiddleware, apiAcceptMiddleware, csrfMiddleware],
 }));

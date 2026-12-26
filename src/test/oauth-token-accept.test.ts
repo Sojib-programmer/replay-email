@@ -16,9 +16,22 @@ describe("OAuth token 406 HTML fix", () => {
     expect(headers.get("accept")).toBe("application/json, */*;q=0");
   });
 
-  it("start middleware runs accept fallback first and JSON-errors API routes", () => {
+  it("never throws on immutable incoming headers (workerd regression)", () => {
+    // workerd: request.headers.set throws TypeError. That throw, outside
+    // the error middleware, 500'd every JSON-only API request (26 Dec).
+    const headers = new Headers({ accept: "application/json" });
+    Object.defineProperty(headers, "set", {
+      value: () => {
+        throw new TypeError("Headers are immutable");
+      },
+    });
+    expect(() => withAcceptFallback(headers, "/api/public/mcp")).not.toThrow();
+    expect(headers.get("accept")).toBe("application/json");
+  });
+
+  it("error middleware is outermost so API throws return JSON, not HTML", () => {
     const start = readFileSync("src/start.ts", "utf8");
-    expect(start).toContain("apiAcceptMiddleware, errorMiddleware");
+    expect(start).toContain("errorMiddleware, apiAcceptMiddleware");
     expect(start).toContain("isApiPath");
     expect(isApiPath("/api/public/oauth/token")).toBe(true);
     expect(isApiPath("/oauth/authorize")).toBe(false);
