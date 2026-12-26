@@ -21,6 +21,7 @@ import { AutomationShowcase } from "@/components/automation-showcase";
 import { BrandStack } from "@/components/brand-stack";
 import { ProofWall } from "@/components/proof-wall";
 import { VisionMission } from "@/components/vision-mission";
+import { ScrollTable } from "@/components/scroll-table";
 import { Button } from "@/components/ui/button";
 import { useOrigin } from "@/hooks/use-origin";
 import { ORGANIZATION, seo, SITE } from "@/lib/seo";
@@ -153,7 +154,7 @@ function Index() {
   }'`;
   return (
     <PublicPage wide mainClassName="home-glass-cards">
-      <Reveal as="section" className="grid items-center gap-12 py-16 [&>*]:min-w-0 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
+      <Reveal as="section" className="grid items-center gap-8 py-10 [&>*]:min-w-0 sm:gap-12 sm:py-20 lg:grid-cols-2 lg:gap-16 lg:py-24">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-semibold tracking-wide text-muted-foreground">
             <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
@@ -174,9 +175,18 @@ function Index() {
               <Link to="/docs">Read docs</Link>
             </Button>
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">
-            Free trial 200 emails, no card · Launch $9/mo for 10,000 (South Asia startups) · Starter $19/mo for 50,000 · Growth $49/mo for 200,000
-          </p>
+          <ul aria-label="Pricing at a glance" className="mt-4 flex flex-wrap gap-1.5 text-[13px] font-medium text-muted-foreground">
+            {[
+              "Free trial · 200 emails · no card",
+              "Launch $9/mo · 10,000",
+              "Starter $19/mo · 50,000",
+              "Growth $49/mo · 200,000",
+            ].map((pill) => (
+              <li key={pill} className="rounded-full border bg-card px-2.5 py-1">
+                {pill}
+              </li>
+            ))}
+          </ul>
         </div>
         <DashboardMock />
       </Reveal>
@@ -197,7 +207,7 @@ function Index() {
         ))}
       </section>
       <Showcase snippet={snippet} />
-      <Reveal as="section" aria-label="Capabilities" className="py-14 sm:py-20">
+      <Reveal as="section" aria-label="Capabilities" className="py-10 sm:py-20">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Capabilities</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
           Built for developers who run their own stack
@@ -211,7 +221,7 @@ function Index() {
         </div>
       </Reveal>
 
-      <Reveal as="section" aria-label="Use cases" className="border-t border-border/60 py-14 sm:py-20">
+      <Reveal as="section" aria-label="Use cases" className="border-t border-border/60 py-10 sm:py-20">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Use cases</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
           Email your product already needs to send
@@ -231,7 +241,7 @@ function Index() {
       </Reveal>
 
       <AutomationShowcase />
-      <Reveal as="section" id="architecture" className="scroll-mt-24 border-t border-border/60 py-14 sm:py-20">
+      <Reveal as="section" id="architecture" className="scroll-mt-24 border-t border-border/60 py-10 sm:py-20">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Architecture</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
           Technical architecture
@@ -252,12 +262,13 @@ function Index() {
         </p>
       </Reveal>
 
-      <Reveal as="section" aria-label="Comparison" className="border-t border-border/60 py-14 sm:py-16">
+      <Reveal as="section" aria-label="Comparison" className="border-t border-border/60 py-10 sm:py-16">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Compare</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
           Hosted API vs Replay
         </h2>
-        <div className="glass-panel mt-8 overflow-x-auto rounded-2xl border">
+        <div className="mt-8">
+          <ScrollTable className="glass-panel rounded-2xl border" hint="Swipe to compare">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b">
@@ -296,9 +307,10 @@ function Index() {
               </tr>
             </tbody>
           </table>
+          </ScrollTable>
         </div>
       </Reveal>
-      <Reveal as="section" className="py-14 sm:py-16">
+      <Reveal as="section" className="py-10 sm:py-16">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Pricing</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
           Pricing
@@ -342,18 +354,18 @@ function Index() {
         </p>
       </Reveal>
 
-      <Reveal as="section" aria-label="Vision and mission" className="border-t border-border/60 py-14 sm:py-16">
+      <Reveal as="section" aria-label="Vision and mission" className="border-t border-border/60 py-10 sm:py-16">
         <VisionMission />
       </Reveal>
 
-      <section className="py-14 sm:py-16">
+      <section className="py-10 sm:py-16">
         <h2 className="text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
           Frequently asked questions
         </h2>
         <div className="glass-panel mt-8 divide-y rounded-2xl border">
           {FAQS.slice(0, 4).map((f) => (
             <details key={f.q} className="group px-5 py-4">
-              <summary className="cursor-pointer font-medium">{f.q}</summary>
+              <summary className="flex min-h-11 cursor-pointer items-center font-medium">{f.q}</summary>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
             </details>
           ))}

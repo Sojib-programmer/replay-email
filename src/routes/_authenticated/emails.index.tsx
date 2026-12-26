@@ -214,7 +214,7 @@ function EmailsPage() {
       ) : (
         <>
           <div className="mb-4 flex flex-wrap gap-2">
-            <span className="relative min-w-56 flex-1">
+            <span className="relative w-full min-w-0 flex-1 sm:w-auto sm:min-w-56">
               <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={query}
@@ -250,7 +250,7 @@ function EmailsPage() {
                     <TableHead>To</TableHead>
                     <TableHead>Subject</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Sent</TableHead>
+                    <TableHead className="hidden text-right sm:table-cell">Sent</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -260,7 +260,7 @@ function EmailsPage() {
                       className="cursor-pointer"
                       onClick={() => setOpenId(email.id)}
                     >
-                      <TableCell className="max-w-56 truncate font-mono text-xs">
+                      <TableCell className="max-w-32 truncate font-mono text-xs sm:max-w-56">
                         {email.to_addresses[0]}
                         {email.to_addresses.length > 1 ? ` +${email.to_addresses.length - 1}` : ""}
                       </TableCell>
@@ -279,7 +279,7 @@ function EmailsPage() {
                       <TableCell>
                         <StatusBadge status={email.status} />
                       </TableCell>
-                      <TableCell className="text-right text-xs whitespace-nowrap text-muted-foreground">
+                      <TableCell className="hidden text-right text-xs whitespace-nowrap text-muted-foreground sm:table-cell">
                         <span className="inline-flex items-center gap-2">
                           {formatDistanceToNow(new Date(email.created_at), { addSuffix: true })}
                           <ArrowRight aria-hidden="true" className="size-4 text-muted-foreground" />

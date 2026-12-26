@@ -18,6 +18,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { toast } from "sonner";
 
 import { CopyButton } from "@/components/code-block";
+import { ScrollTable } from "@/components/scroll-table";
 import { DashIcon, NativeSelect, SectionCard, StatusBadge } from "@/components/dashboard-ui";
 import { EmptyState, LoadingSkeleton, PageHeader, QueryError } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -242,7 +243,7 @@ function DomainsPage() {
           )}
         </ol>
         <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
-          <label className="grid min-w-56 flex-1 gap-1.5 text-sm font-medium sm:max-w-sm">
+          <label className="grid w-full min-w-0 flex-1 gap-1.5 text-sm font-medium sm:w-auto sm:min-w-56 sm:max-w-sm">
             Sending domain
             <Input
               value={name}
@@ -254,7 +255,7 @@ function DomainsPage() {
               className="font-mono"
             />
           </label>
-          <label className="grid min-w-56 flex-1 gap-1.5 text-sm font-medium sm:max-w-xs">
+          <label className="grid w-full min-w-0 flex-1 gap-1.5 text-sm font-medium sm:w-auto sm:min-w-56 sm:max-w-xs">
             Where is DNS managed?
             <NativeSelect
               aria-label="DNS host or registrar"
@@ -396,7 +397,7 @@ function DomainsPage() {
                     <div className="flex flex-wrap items-end gap-3">
                       <label className="grid gap-1.5 text-sm font-medium">
                         DNS host / registrar
-                        <NativeSelect aria-label={`DNS host for ${domain.name}`} value={registrarId} onChange={(e) => pickRegistrar(e.target.value)} wrapperClassName="min-w-56">
+                        <NativeSelect aria-label={`DNS host for ${domain.name}`} value={registrarId} onChange={(e) => pickRegistrar(e.target.value)} wrapperClassName="w-full min-w-0 sm:w-auto sm:min-w-56">
                           {REGISTRARS.map((r) => (
                             <option key={r.id} value={r.id}>
                               {r.name} — {r.region}
@@ -502,7 +503,8 @@ function DomainsPage() {
                           {setup.error ? (
                             <p role="alert" className="mt-3 text-sm text-destructive">{setup.error}</p>
                           ) : null}
-                          <div className="mt-3 overflow-x-auto rounded-lg ring-1 ring-border">
+                          <div className="mt-3">
+                            <ScrollTable className="rounded-lg ring-1 ring-border" hint="Swipe to see all DNS columns">
                             <table className="w-full min-w-[640px] text-left text-sm">
                               <caption className="sr-only">DNS records to publish for {domain.name} at {registrar.name}</caption>
                               <thead className="bg-muted/60 text-xs text-muted-foreground">
@@ -558,6 +560,7 @@ function DomainsPage() {
                                 })}
                               </tbody>
                             </table>
+                            </ScrollTable>
                           </div>
                           {!setup.automation ? (
                             <p className="mt-3 text-sm text-muted-foreground">

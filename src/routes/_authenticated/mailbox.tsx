@@ -267,7 +267,7 @@ function MailboxPage() {
         </div>
       ) : null}
       <div className="grid gap-4 lg:grid-cols-[180px_minmax(0,1fr)]">
-        <nav aria-label="Mailbox folders" className="flex gap-1 overflow-x-auto lg:flex-col">
+        <nav aria-label="Mailbox folders" className="-mx-1 flex snap-x gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:snap-none lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
           {FOLDERS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -278,7 +278,7 @@ function MailboxPage() {
                 setOpenKey(null);
               }}
               className={cn(
-                "flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-primary/[0.06] hover:text-foreground",
+                "flex min-h-11 shrink-0 snap-start items-center gap-2.5 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-primary/[0.06] hover:text-foreground",
                 folder === id && "bg-primary/10 text-primary",
               )}
             >

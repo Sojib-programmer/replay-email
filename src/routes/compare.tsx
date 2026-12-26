@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Check, Minus } from "lucide-react";
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { Button } from "@/components/ui/button";
+import { ScrollTable } from "@/components/scroll-table";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 
 const d =
@@ -213,7 +214,7 @@ function Page() {
         lead={`${d} No ratings, no sponsored rankings — strengths, weaknesses and where competitors win.`}
       />
 
-      <div className="overflow-x-auto rounded-2xl border bg-card shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
+      <ScrollTable className="rounded-2xl border bg-card shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]" hint="Swipe to compare all providers">
         <table className="w-full min-w-[880px] text-left text-sm">
           <thead>
             <tr className="border-b bg-muted/50">
@@ -249,7 +250,7 @@ function Page() {
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
       <p className="mt-3 text-xs text-muted-foreground">
         Competitor pricing checked December 2026 from public pricing pages; plans and limits change
         — verify before you buy.
@@ -262,7 +263,8 @@ function Page() {
         Where the time and money actually go — and where Replay does not help yet. No invented
         savings percentages: judge the workflow difference yourself.
       </p>
-      <div className="mt-6 overflow-x-auto rounded-2xl border bg-card shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
+      <div className="mt-6">
+        <ScrollTable className="rounded-2xl border bg-card shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]" hint="Swipe to compare">
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead>
             <tr className="border-b bg-muted/50">
@@ -289,6 +291,7 @@ function Page() {
             ))}
           </tbody>
         </table>
+        </ScrollTable>
       </div>
 
       <h2 className="mt-14 text-3xl font-semibold tracking-tight">Strengths and weaknesses</h2>
