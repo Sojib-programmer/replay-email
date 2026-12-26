@@ -15,6 +15,7 @@
  */
 
 export const TURNSTILE_ACTION = "signup";
+export const TURNSTILE_LOGIN_ACTION = "login";
 
 export const TURNSTILE_HOSTNAMES = ["replay.email", "www.replay.email"] as const;
 
@@ -43,15 +44,18 @@ export type SiteverifyResult = {
 };
 
 /** Pure verdict on a Cloudflare siteverify JSON body. */
-export function siteverifyVerdict(payload: SiteverifyResult): {
+export function siteverifyVerdict(
+  payload: SiteverifyResult,
+  expectedAction: string = TURNSTILE_ACTION,
+): {
   ok: boolean;
   errorCodes: string[];
 } {
   const errorCodes = payload["error-codes"] ?? [];
   if (payload.success !== true) return { ok: false, errorCodes };
-  // Tokens minted for another action (e.g. a future login widget sharing
-  // the secret) must not pass the signup gate.
-  if (payload.action !== undefined && payload.action !== TURNSTILE_ACTION) {
+  // Tokens minted for another action (e.g. the login widget sharing the
+  // secret) must not pass a different gate.
+  if (payload.action !== undefined && payload.action !== expectedAction) {
     return { ok: false, errorCodes: [...errorCodes, "action-mismatch"] };
   }
   return { ok: true, errorCodes };

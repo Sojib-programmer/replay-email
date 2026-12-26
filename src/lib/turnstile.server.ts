@@ -31,6 +31,7 @@ export async function verifyTurnstileToken(
   token: string | undefined,
   env: TurnstileEnv = process.env,
   fetchFn: typeof fetch = fetch,
+  expectedAction?: string,
 ): Promise<TurnstileVerifyResult> {
   const secret = env.TURNSTILE_SECRET_KEY?.trim();
   if (!secret) return { configured: false, ok: true };
@@ -57,7 +58,7 @@ export async function verifyTurnstileToken(
     return { configured: true, ok: false, errorCodes: ["siteverify-non-json"] };
   }
 
-  const verdict = siteverifyVerdict(payload);
+  const verdict = siteverifyVerdict(payload, expectedAction);
   return verdict.ok
     ? { configured: true, ok: true }
     : { configured: true, ok: false, errorCodes: verdict.errorCodes };

@@ -11,17 +11,25 @@ import { Label } from "@/components/ui/label";
 import { lovable } from "@/integrations/lovable";
 import { allCountries, searchCountries, type Country } from "@/lib/countries";
 import { tablistKeyDown } from "@/lib/tablist-keys";
-import { turnstileActiveOn, turnstileSiteKey } from "@/lib/turnstile";
+import { attemptPasswordSignIn } from "@/lib/auth.functions";
+import { TURNSTILE_LOGIN_ACTION, turnstileActiveOn, turnstileSiteKey } from "@/lib/turnstile";
 import { verifySignupTurnstile } from "@/lib/turnstile.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { mode?: "signup"; plan?: "launch" | "starter" | "growth" } => ({
+  ): {
+    mode?: "signup";
+    plan?: "launch" | "starter" | "growth";
+    reason?: "timeout" | "absolute";
+  } => ({
     ...(search["mode"] === "signup" ? { mode: "signup" as const } : {}),
     ...(search["plan"] === "launch" || search["plan"] === "starter" || search["plan"] === "growth"
       ? { plan: search["plan"] }
+      : {}),
+    ...(search["reason"] === "timeout" || search["reason"] === "absolute"
+      ? { reason: search["reason"] }
       : {}),
   }),
   head: ({ match }) => ({
@@ -269,7 +277,7 @@ function WelcomePopup({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const { mode: initialMode, plan } = Route.useSearch();
+  const { mode: initialMode, plan, reason } = Route.useSearch();
   const [mode, setMode] = useState<"signin" | "signup">(
     initialMode === "signup" ? "signup" : "signin",
   );
@@ -289,6 +297,9 @@ function AuthPage() {
   );
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [turnstileReset, setTurnstileReset] = useState(0);
+  // Adaptive login challenge: server asks for Turnstile after repeated
+  // failed sign-ins (see login-guard.server.ts).
+  const [loginChallenge, setLoginChallenge] = useState(false);
   // Widget only solves on the hostnames registered in Cloudflare; preview
   // and localhost signup stay exactly as before.
   const turnstileSitekey = turnstileSiteKey();
@@ -385,20 +396,65 @@ function AuthPage() {
     } else {
       setBusy("email");
     }
-    const { data, error } =
-      mode === "signup"
-        ? await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              data: {
-                country: country?.code,
-                country_name: country?.name,
-                ...(plan ? { selected_plan: plan } : {}),
-              },
-            },
-          })
-        : await supabase.auth.signInWithPassword({ email, password });
+    if (mode === "signin") {
+      // Password sign-in goes through the server login guard (lockout,
+      // adaptive Turnstile, progressive delay). Only an infrastructure
+      // failure falls back to a direct sign-in so a guard outage can
+      // never lock every user out; credential verdicts never fall back.
+      const token = turnstileToken ?? undefined;
+      setTurnstileToken(null);
+      setTurnstileReset((n) => n + 1);
+      let result: Awaited<ReturnType<typeof attemptPasswordSignIn>> | null = null;
+      try {
+        result = await attemptPasswordSignIn({
+          data: { email, password, ...(token ? { turnstileToken: token } : {}) },
+        });
+      } catch {
+        result = null;
+      }
+      if (result?.ok) {
+        const { error: sessionError } = await supabase.auth.setSession({
+          access_token: result.accessToken,
+          refresh_token: result.refreshToken,
+        });
+        setBusy(null);
+        if (sessionError) {
+          setFormError("Sign-in failed. Please try again.");
+          return void toast.error("Sign-in failed. Please try again.");
+        }
+      } else if (result && !("fallback" in result)) {
+        setBusy(null);
+        setLoginChallenge(result.challengeRequired);
+        setFormError(result.error);
+        return void toast.error(result.error);
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        setBusy(null);
+        if (error) {
+          setFormError(error.message);
+          return void toast.error(error.message);
+        }
+      }
+      const back = sessionStorage.getItem("replay:return-to");
+      if (back && back.startsWith("/oauth/authorize")) {
+        sessionStorage.removeItem("replay:return-to");
+        window.location.assign(back);
+        return;
+      }
+      void navigate({ to: "/overview", replace: true });
+      return;
+    }
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          country: country?.code,
+          country_name: country?.name,
+          ...(plan ? { selected_plan: plan } : {}),
+        },
+      },
+    });
     setBusy(null);
     if (error) {
       setFormError(error.message);
@@ -429,6 +485,13 @@ function AuthPage() {
         <p className="mt-1 text-sm text-muted-foreground">
           Your email. Your infrastructure. Your control.
         </p>
+        {reason ? (
+          <p role="status" className="mt-3 rounded-lg border bg-muted px-3 py-2 text-sm">
+            {reason === "timeout"
+              ? "You were signed out after 30 minutes without activity. Sign in again to continue."
+              : "Your session reached its 12-hour limit. Sign in again to continue."}
+          </p>
+        ) : null}
         {plan ? (
           <p className="mt-3 rounded-lg border bg-muted px-3 py-2 text-sm">
             Selected plan:{" "}
@@ -541,6 +604,14 @@ function AuthPage() {
               />
             ) : null}
             </div>
+          ) : null}
+          {mode === "signin" && loginChallenge && turnstileActive ? (
+            <TurnstileWidget
+              siteKey={turnstileSitekey}
+              resetKey={turnstileReset}
+              onToken={setTurnstileToken}
+              action={TURNSTILE_LOGIN_ACTION}
+            />
           ) : null}
           {formError ? (
             <p id="auth-error" role="alert" className="text-sm text-destructive">

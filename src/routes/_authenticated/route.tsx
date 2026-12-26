@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 
 import { Logo } from "@/components/logo";
+import { SessionGuard, broadcastSessionLogout } from "@/components/session-guard";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { providerLabel } from "@/lib/provider-label";
@@ -84,11 +85,16 @@ function DashboardLayout() {
   const navigate = useNavigate();
   const initial = (userName || userEmail || "?").trim().charAt(0).toUpperCase();
 
-  async function handleSignOut() {
+  async function handleSignOut(reason?: "timeout" | "absolute") {
+    broadcastSessionLogout(reason ?? "manual");
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
-    void navigate({ to: "/auth", replace: true });
+    void navigate({
+      to: "/auth",
+      search: reason ? { reason } : {},
+      replace: true,
+    });
   }
 
   const userBlock = (
@@ -183,6 +189,9 @@ function DashboardLayout() {
           <Outlet />
         </div>
       </main>
+      <SessionGuard
+        onExpire={(reason) => void handleSignOut(reason === "manual" ? undefined : reason)}
+      />
     </div>
   );
 }

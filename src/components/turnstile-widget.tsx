@@ -53,10 +53,12 @@ export function TurnstileWidget({
   siteKey,
   resetKey,
   onToken,
+  action = TURNSTILE_ACTION,
 }: {
   siteKey: string;
   resetKey: number;
   onToken: (token: string | null) => void;
+  action?: string;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const onTokenRef = useRef(onToken);
@@ -70,7 +72,7 @@ export function TurnstileWidget({
         if (cancelled || !containerRef.current || !window.turnstile) return;
         widgetId = window.turnstile.render(containerRef.current, {
           sitekey: siteKey,
-          action: TURNSTILE_ACTION,
+          action,
           theme: "dark",
           callback: (token) => onTokenRef.current(token),
           "expired-callback": () => onTokenRef.current(null),
@@ -82,7 +84,7 @@ export function TurnstileWidget({
       cancelled = true;
       if (widgetId && window.turnstile) window.turnstile.remove(widgetId);
     };
-  }, [siteKey, resetKey]);
+  }, [siteKey, resetKey, action]);
 
   return <div ref={containerRef} aria-label="Verification" className="min-h-[65px]" />;
 }
