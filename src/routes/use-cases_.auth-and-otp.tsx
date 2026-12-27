@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import { CodeBlock } from "@/components/code-block";
+import { WordmarkInline } from "@/components/logo";
 import { CtaBand, PublicPage } from "@/components/public-layout";
 import { Button } from "@/components/ui/button";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
@@ -225,7 +226,7 @@ function Page() {
           </article>
           <article className="feature-card glass-card rounded-3xl border p-7">
             <ScrollText aria-hidden="true" className="size-7 text-primary" />
-            <h3 className="mt-4 text-xl font-semibold tracking-tight">Replay</h3>
+            <h3 className="mt-4 text-xl font-semibold tracking-tight"><WordmarkInline /></h3>
             <ul className="mt-4 grid gap-3 leading-relaxed text-muted-foreground">
               <li>Accepts the rendered message only for an exact verified From domain</li>
               <li>Applies account rate, quota, idempotency and suppression checks</li>

@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { Logo } from "@/components/logo";
+import { BrandText, Logo, WordmarkInline } from "@/components/logo";
 import { Reveal } from "@/components/reveal";
 import { IconChip } from "@/components/icon-chip";
 import { Button } from "@/components/ui/button";
@@ -296,7 +296,7 @@ export function PageHero({
   return (
     <section className="py-14 sm:py-20">
       <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">{eyebrow}</p>
-      <h1 className="mt-3 text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-[2.5rem] sm:leading-[1.1]">{title}</h1>
+      <h1 className="mt-3 text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-[2.5rem] sm:leading-[1.1]"><BrandText text={title} /></h1>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{lead}</p>
     </section>
   );
@@ -317,7 +317,7 @@ export function FeatureGrid({
             </IconChip>
           </div>
           <h2 className="mt-5 text-base font-semibold tracking-tight text-foreground">
-            {f.title}
+            <BrandText text={f.title} />
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.body}</p>
         </Reveal>
@@ -329,7 +329,9 @@ export function FeatureGrid({
 export function FinalCta() {
   return (
     <Reveal as="section" className="my-12 rounded-3xl border bg-card px-6 py-9 text-center shadow-[0_24px_50px_-32px_rgba(16,27,56,0.45)] sm:px-10">
-      <h2 className="text-3xl font-semibold tracking-[-0.03em] text-balance">Join Replay</h2>
+      <h2 className="flex flex-wrap items-baseline justify-center gap-x-[0.32em] text-3xl font-semibold tracking-[-0.03em] text-balance">
+        Join <WordmarkInline />
+      </h2>
       <p className="mx-auto mt-3 max-w-md leading-relaxed text-muted-foreground">
         Your domain. Your log. Email you own.
       </p>

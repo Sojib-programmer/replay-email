@@ -28,7 +28,7 @@ describe("3D dashboard showcase", () => {
 
   it("homepage follows a guide pattern: intro, then numbered chapters", () => {
     const home = read("src/routes/index.tsx");
-    expect(home).toContain("Explore Replay in three chapters");
+    expect(home).toContain("Explore <WordmarkInline /> in three chapters");
     expect(home).toContain("Send from your own domain");
     expect(home).toContain("See proof on every send");
     expect(home).toContain("Grow without surprise bills");

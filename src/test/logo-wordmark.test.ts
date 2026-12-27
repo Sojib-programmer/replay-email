@@ -25,6 +25,37 @@ describe("REPLAY wordmark", () => {
     expect(buf.readUInt32BE(16)).toBe(856);
     expect(buf.readUInt32BE(20)).toBe(176);
   });
+  it("display headings use the wordmark inline, never heading-font Replay (Sojib 27 Dec)", () => {
+    const logo = read("src/components/logo.tsx");
+    expect(logo).toContain("WordmarkInline");
+    expect(logo).toContain("h-[0.78em]");
+    // FinalCta is the shared CTA on ~28 public pages: "Join" + wordmark.
+    const layout = read("src/components/public-layout.tsx");
+    expect(layout).toContain("Join <WordmarkInline />");
+    expect(layout).not.toContain(">Join Replay<");
+    for (const f of ["src/routes/index.tsx", "src/routes/about.tsx", "src/routes/early-access.tsx"]) {
+      expect(read(f)).toContain("<WordmarkInline />");
+    }
+    // Spread everywhere (Sojib 27 Dec): BrandText swaps Replay -> wordmark
+    // in hero/feature/blog/changelog titles, auth/oauth headings + buttons.
+    expect(logo).toContain("BrandText");
+    expect(logo).toContain("/logo-wordmark-white.svg");
+    expect(layout).toContain("<BrandText text={title} />");
+    expect(layout).toContain("<BrandText text={f.title} />");
+    for (const f of [
+      "src/routes/auth.tsx",
+      "src/routes/oauth.authorize.tsx",
+      "src/routes/tools/email-templates.tsx",
+      "src/routes/changelog.tsx",
+      "src/routes/blog.$slug.tsx",
+    ]) {
+      expect(read(f)).toContain("BrandText");
+    }
+    // Press typography specimen shows the artwork, never retyped Replay.
+    const press = read("src/routes/press.tsx");
+    expect(press).toContain("never retype it in a font");
+    expect(press).not.toContain('text-4xl font-bold tracking-tight">Replay<');
+  });
   it("press page offers the wordmark, not the envelope", () => {
     const press = read("src/routes/press.tsx");
     expect(press).toContain("Black REPLAY wordmark, transparent background");

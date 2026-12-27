@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Check, Download, FileArchive, X } from "lucide-react";
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { ProofWall } from "@/components/proof-wall";
+import { WordmarkInline } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 
@@ -196,9 +197,10 @@ function Page() {
       <section aria-label="Typography and colors" className="grid gap-5 pb-14 md:grid-cols-2">
         <article className="glass-card rounded-3xl border p-7">
           <h2 className="text-2xl font-semibold tracking-tight">Typography</h2>
-          <p className="mt-5 text-4xl font-bold tracking-tight">Replay</p>
+          <p className="mt-5 text-4xl"><WordmarkInline /></p>
           <p className="mt-2 leading-relaxed text-muted-foreground">
-            Wordmark and headings: <strong className="text-foreground">Inter Bold</strong>. Body
+            Wordmark: the REPLAY artwork above — never retype it in a font. Headings:{" "}
+            <strong className="text-foreground">Inter</strong>. Body
             text: Inter Regular.
           </p>
           <p className="mt-5 font-mono text-lg">replay.email</p>

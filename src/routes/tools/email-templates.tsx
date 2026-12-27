@@ -4,6 +4,7 @@ import { Check, Copy } from "lucide-react";
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 import { EMAIL_TEMPLATES } from "@/lib/email-templates";
+import { BrandText } from "@/components/logo";
 
 const PATH = "/tools/email-templates";
 const TITLE = "Free email templates: OTP, welcome, invoice, order — Replay";
@@ -74,7 +75,7 @@ function Page() {
               <CopyButton label="Copy text" value={t.text} />
               <CopyButton label="Copy HTML · Minimal" value={t.html} />
               <CopyButton label="Copy HTML · Enterprise" value={t.htmlEnterprise} />
-              <Link to="/pricing" className="rounded-full border border-border px-3.5 py-1.5 text-sm hover:border-primary">Send with Replay — see plans</Link>
+              <Link to="/pricing" className="rounded-full border border-border px-3.5 py-1.5 text-sm hover:border-primary"><BrandText text="Send with Replay — see plans" /></Link>
               <CopyButton label="Copy subject" value={t.subject} />
             </div>
           </article>

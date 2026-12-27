@@ -3,7 +3,7 @@ import { CheckCircle2, ChevronDown, Globe2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
-import { Logo } from "@/components/logo";
+import { BrandText, Logo } from "@/components/logo";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -242,7 +242,7 @@ function WelcomePopup({
           </button>
           <CheckCircle2 aria-hidden="true" className="size-12" />
           <h2 id="welcome-title" className="mt-4 text-2xl font-extrabold tracking-tight">
-            Welcome to Replay — your account is ready
+            <BrandText text="Welcome to Replay — your account is ready" variant="white" />
           </h2>
           <p className="mt-2 leading-relaxed text-white/85">
             Welcome from {country.name}. There is no queue: open your dashboard, verify your
@@ -480,7 +480,7 @@ function AuthPage() {
           <Logo />
         </Link>
         <h1 className="mt-7 text-[1.7rem] leading-tight font-semibold tracking-[-0.03em]">
-          {mode === "signup" ? "Create your Replay account" : "Sign in to Replay"}
+          <BrandText text={mode === "signup" ? "Create your Replay account" : "Sign in to Replay"} />
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Your email. Your infrastructure. Your control.

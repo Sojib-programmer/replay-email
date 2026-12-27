@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { Logo } from "@/components/logo";
+import { BrandText, Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { mcpOAuthClientInfo, mcpOAuthDecision } from "@/lib/dashboard.functions";
@@ -100,7 +100,7 @@ function ConsentPage() {
           <Logo />
         </Link>
         <h1 className="mt-7 text-[1.7rem] leading-tight font-semibold tracking-[-0.03em]">
-          Connect to Replay
+          <BrandText text="Connect to Replay" />
         </h1>
         {!ready ? (
           <p className="mt-3 text-sm text-muted-foreground">Loading…</p>
@@ -115,7 +115,7 @@ function ConsentPage() {
               until you approve.
             </p>
             <Button size="lg" className="mt-6 h-12 w-full" asChild>
-              <Link to="/auth">Sign in to Replay</Link>
+              <Link to="/auth"><BrandText text="Sign in to Replay" variant="white" /></Link>
             </Button>
           </>
         ) : (

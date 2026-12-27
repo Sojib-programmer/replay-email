@@ -20,6 +20,7 @@ import { Reveal } from "@/components/reveal";
 import { AutomationShowcase } from "@/components/automation-showcase";
 import { BrandStack } from "@/components/brand-stack";
 import { ProofWall } from "@/components/proof-wall";
+import { WordmarkInline } from "@/components/logo";
 import { VisionMission } from "@/components/vision-mission";
 import { ScrollTable } from "@/components/scroll-table";
 import { Button } from "@/components/ui/button";
@@ -199,7 +200,7 @@ function Index() {
       <section aria-label="Explore the Replay guide" className="pb-4">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">The Replay guide</p>
         <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-[-0.03em] text-balance">
-          Explore Replay in three chapters
+          Explore <WordmarkInline /> in three chapters
         </h2>
         <p className="mt-3 max-w-2xl leading-[1.7] text-muted-foreground">
           Product email usually sits in a rented black box: shared IPs, provider logs, per-message
@@ -308,7 +309,7 @@ function Index() {
       <Reveal as="section" aria-label="Comparison" className="border-t border-border/60 py-10 sm:py-16">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Compare</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
-          Hosted API vs Replay
+          Hosted API vs <WordmarkInline />
         </h2>
         <div className="mt-8">
           <ScrollTable className="glass-panel rounded-2xl border" hint="Swipe to compare">
@@ -322,7 +323,7 @@ function Index() {
                   Hosted email API
                 </th>
                 <th scope="col" className="p-4">
-                  Replay
+                  <WordmarkInline />
                 </th>
               </tr>
             </thead>

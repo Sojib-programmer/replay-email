@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
+import { BrandText } from "@/components/logo";
 
 const d = "Replay changelog: product updates, improvements and releases.";
 export const Route = createFileRoute("/changelog")({
@@ -42,7 +43,7 @@ function Page() {
         {ENTRIES.map((e) => (
           <li key={e.title} className="rounded-xl border bg-card p-6">
             <p className="font-mono text-xs text-muted-foreground">{e.date}</p>
-            <h2 className="mt-1 font-semibold">{e.title}</h2>
+            <h2 className="mt-1 font-semibold"><BrandText text={e.title} /></h2>
             <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{e.body}</p>
           </li>
         ))}

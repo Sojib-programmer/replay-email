@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { PageHero, PublicPage } from "@/components/public-layout";
 import { Button } from "@/components/ui/button";
+import { WordmarkInline } from "@/components/logo";
 import { seo } from "@/lib/seo";
 
 const d = "Get started with Replay, the managed transactional email API (open-source AGPL repo public; Docker self-host pack on the roadmap).";
@@ -26,7 +27,7 @@ function Page() {
           </Button>
         </section>
         <section className="rounded-xl border bg-card p-6">
-          <h2 className="font-semibold">Self-host Replay</h2>
+          <h2 className="font-semibold">Self-host <WordmarkInline /></h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
             Managed Replay is live today. The public self-host install pack is on the roadmap and
             there is no early-access or self-host access to grant yet — read the self-hosting

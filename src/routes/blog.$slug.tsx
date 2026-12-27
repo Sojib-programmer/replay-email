@@ -3,6 +3,7 @@ import { ArticleCover } from "@/components/article-cover";
 import { CtaBand, PublicPage } from "@/components/public-layout";
 import { ORGANIZATION, SITE, breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 import { POSTS } from "@/lib/site-content";
+import { BrandText } from "@/components/logo";
 
 export const Route = createFileRoute("/blog/$slug")({
   loader: ({ params }) => {
@@ -72,7 +73,7 @@ function Page() {
           By Replay (replay.email) · Published <time dateTime={post.date}>{post.date}</time> ·
           Updated <time dateTime={post.date}>{post.date}</time>
         </p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-balance">{post.title}</h1>
+        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-balance"><BrandText text={post.title} /></h1>
         <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{post.excerpt}</p>
         <ArticleCover
           slug={post.slug}

@@ -3,10 +3,11 @@ import { Building2, UserRound } from "lucide-react";
 import { IconChip } from "@/components/icon-chip";
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { VisionMission } from "@/components/vision-mission";
+import { WordmarkInline } from "@/components/logo";
 import { ORGANIZATION, jsonLd, seo } from "@/lib/seo";
 
 const d =
-  "Replay is managed transactional email for apps and teams. Built by MarketSync Global to make sending and delivery events easier to inspect.";
+  "About Replay: launched 10 December 2026, the managed transactional email API (open-source AGPL repo public; Docker self-host pack on the roadmap). A MarketSync Global product, founded by Sojib Ahmmed.";
 export const Route = createFileRoute("/about")({
   head: () => ({
     ...seo("/about", "About — Replay", d),
@@ -18,12 +19,14 @@ export const Route = createFileRoute("/about")({
 function Page() {
   return (
     <PublicPage>
-      <PageHero eyebrow="About" title="Built for clarity on every send" lead={d} />
+      <PageHero eyebrow="About" title="Email infrastructure you own" lead={d} />
       <div className="grid gap-5 pb-4 text-[15px] leading-relaxed text-muted-foreground">
         <p>
           <strong className="text-foreground">Replay</strong> launched on{" "}
           <strong className="text-foreground">10 December 2026</strong> as a developer-first
-          transactional email service. Our goal is to give product teams a straightforward sending API and a clear record of what happened to each message.
+          alternative to hosted transactional email APIs. The goal is simple: organizations should
+          be able to operate their own sending stack through an HTTP API, observability and message
+          recovery, instead of renting every part of it.
         </p>
       </div>
 
@@ -32,10 +35,13 @@ function Page() {
       </section>
 
       <div className="grid gap-5 pb-4 text-[15px] leading-relaxed text-muted-foreground">
-        <h2 className="text-xl font-semibold tracking-tight text-foreground">What Replay does</h2>
+        <h2 className="text-xl font-semibold tracking-tight text-foreground">What <WordmarkInline /> does</h2>
         <p>
           The platform provides an HTTP API, API keys, verified domains, signed webhooks and an
-          email log with suppression handling. Managed delivery uses Amazon SES. The source is public under AGPL-3.0; SMTP and the Docker self-host pack remain on the roadmap.
+          email log and suppressions. SMTP submission, templates and team features are roadmap,
+          not live yet. Managed sending runs through Amazon SES today; self-hosting (your sending
+          IP and infrastructure under your control) is roadmap — AGPL source public, tested Docker
+          pack not released yet.
         </p>
       </div>
 
@@ -120,7 +126,7 @@ function Page() {
           </Link>
           .
         </p>
-        <p>Your domain. Your messages. Your visibility.</p>
+        <p>Your email. Your infrastructure. Your control.</p>
       </div>
       <CtaBand />
     </PublicPage>

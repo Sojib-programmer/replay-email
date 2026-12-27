@@ -3,6 +3,7 @@ import { Check, Minus } from "lucide-react";
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { Button } from "@/components/ui/button";
 import { ScrollTable } from "@/components/scroll-table";
+import { WordmarkInline } from "@/components/logo";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 
 const d =
@@ -259,7 +260,7 @@ function Page() {
       </p>
 
       <h2 className="mt-14 text-3xl font-semibold tracking-tight">
-        Traditional setup vs Replay
+        Traditional setup vs <WordmarkInline />
       </h2>
       <p className="mt-3 max-w-3xl leading-relaxed text-muted-foreground">
         Where the time and money actually go — and where Replay does not help yet. No invented
@@ -277,7 +278,7 @@ function Page() {
                 Traditional
               </th>
               <th scope="col" className="p-4 font-semibold tracking-tight text-primary">
-                Replay
+                <WordmarkInline />
               </th>
             </tr>
           </thead>
