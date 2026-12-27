@@ -16,6 +16,7 @@ import {
 
 import { CodeBlock } from "@/components/code-block";
 import { UseCaseScene } from "@/components/use-case-scene";
+import { EmailTypeIcon, USE_CASE_ICON } from "@/components/email-type-icons";
 
 type UseCase = {
   id: string;
@@ -400,9 +401,7 @@ export function UseCaseCards() {
           <UseCaseScene id={u.id} />
           <div className="flex flex-1 flex-col p-6 sm:p-7">
             <div className="flex items-start justify-between gap-3">
-              <span className="icon-chip grid size-9 shrink-0 place-items-center rounded-xl text-white">
-                <u.icon aria-hidden="true" className="size-4" />
-              </span>
+              <EmailTypeIcon type={USE_CASE_ICON[u.id] ?? "notification"} className="size-11" />
               <ProofBadge status={u.proofStatus} />
             </div>
             <p className="mt-4 text-[11px] leading-relaxed font-semibold tracking-[0.08em] text-primary uppercase lg:min-h-[2.125rem]">
@@ -447,6 +446,7 @@ export function UseCaseDetails() {
           className="uc-shell scroll-mt-28 rounded-3xl border border-border/80 bg-card p-6 sm:p-9"
         >
           <div className="flex flex-wrap items-center gap-3">
+            <EmailTypeIcon type={USE_CASE_ICON[u.id] ?? "notification"} className="size-12" />
             <p className="text-[11px] font-semibold tracking-[0.08em] text-primary uppercase">
               {u.forWhom}
             </p>

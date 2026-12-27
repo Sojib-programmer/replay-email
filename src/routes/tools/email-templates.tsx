@@ -5,6 +5,7 @@ import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 import { EMAIL_TEMPLATES } from "@/lib/email-templates";
 import { BrandText } from "@/components/logo";
+import { EmailTypeIcon, type EmailType } from "@/components/email-type-icons";
 
 const PATH = "/tools/email-templates";
 const TITLE = "Free email templates: OTP, welcome, invoice, order — Replay";
@@ -59,7 +60,8 @@ function Page() {
       <PageHero eyebrow="Free templates" title="Email templates you can copy today" lead={DESC} />
       <nav aria-label="Template list" className="flex flex-wrap gap-2 pb-2">
         {EMAIL_TEMPLATES.map((t) => (
-          <a key={t.id} href={`#${t.id}`} className="rounded-full border border-border px-3.5 py-1.5 text-sm hover:border-primary">
+          <a key={t.id} href={`#${t.id}`} className="inline-flex items-center gap-2 rounded-full border border-border py-1 pr-3.5 pl-1 text-sm hover:border-primary">
+            <EmailTypeIcon type={t.id as EmailType} className="size-7" />
             {t.name}
           </a>
         ))}
@@ -67,7 +69,10 @@ function Page() {
       <div className="grid gap-6 py-8">
         {EMAIL_TEMPLATES.map((t) => (
           <article key={t.id} id={t.id} className="scroll-mt-24 rounded-2xl border border-border bg-card p-5 sm:p-6">
-            <h2 className="text-xl font-semibold">{t.name}</h2>
+            <div className="flex items-center gap-3">
+              <EmailTypeIcon type={t.id as EmailType} className="size-12" />
+              <h2 className="text-xl font-semibold">{t.name}</h2>
+            </div>
             <p className="mt-1 text-sm text-muted-foreground">{t.use}</p>
             <p className="mt-4 text-sm"><span className="text-muted-foreground">Subject:</span> <strong>{t.subject}</strong></p>
             <pre className="mt-3 overflow-x-auto rounded-xl bg-background p-4 text-sm whitespace-pre-wrap">{t.text}</pre>
