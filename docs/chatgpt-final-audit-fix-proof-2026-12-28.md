@@ -33,4 +33,11 @@ identity verification, reviewer test account, demo video URL, domain challenge t
 - API-key MCP callers keep full scopes (legacy SDK/CLI path); OpenAI submission uses OAuth only.
 
 ## Proof
-- Tests 276/276 (42 files), tsc clean, build green. (Commit/deploy/live lines appended after deploy.)
+- Tests 276/276 (42 files), tsc clean, build green.
+- Commit `f172898c320077c8fbcbd3751c00286565492ea4`; Lovable latest_commit_sha matched;
+  deploy `b9cdf0d0-85e5-5cec-af04-6c1c5c92b224`.
+- Live after propagation: home/privacy 200, privacy contains "Connected AI apps",
+  agent-card contains list_suppressions, /compare contains list_suppressions,
+  MCP unauth 401 + WWW-Authenticate.
+- Unproven: authenticated tools/list annotation readback (needs OAuth token), consent screen
+  rendered in Sojib Chrome, 8 ChatGPT test cases, reviewer account/demo/identity/domain token.
