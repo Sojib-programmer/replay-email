@@ -33,7 +33,7 @@ export const MCP_TOOLS = [
   {
     name: "send_email",
     description:
-      "Send a transactional email through Replay. The sender domain must be verified in the account.",
+      "Send a transactional email through Replay. The sender domain must be verified in the account. Every send carries a small Powered by Replay footer. Ask the user before emailing real recipients.",
     inputSchema: {
       type: "object",
       properties: {
@@ -54,7 +54,7 @@ export const MCP_TOOLS = [
     annotations: {
       title: "Send email",
       readOnlyHint: false,
-      destructiveHint: false,
+      destructiveHint: true,
       idempotentHint: false,
       openWorldHint: true,
     },
@@ -158,6 +158,8 @@ export async function handleMcpRequest(body: unknown, deps: McpDeps): Promise<un
   const { method, params = {} } = parsed.data;
   const id: JsonRpcId = parsed.data.id ?? null;
   const isNotification = parsed.data.id === undefined;
+  // Notifications never execute tools or return a response (JSON-RPC 2.0).
+  if (isNotification) return null;
 
   switch (method) {
     case "initialize":

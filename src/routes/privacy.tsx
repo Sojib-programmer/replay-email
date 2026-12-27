@@ -27,6 +27,20 @@ function Page() {
           </p>
         </section>
         <section>
+          <h2 className="text-lg font-semibold text-foreground">Connected AI apps (MCP)</h2>
+          <p className="mt-2">
+            If you connect an AI app such as ChatGPT through Replay&apos;s MCP server, it receives
+            only the permissions you approve on the consent screen. Depending on those permissions
+            it can send email you ask it to send (sender, recipients, subject and body), and read
+            your sent-email log (sender, recipients, subject, status and time), your sending
+            domains and verification status, and your suppression list. It cannot see your API
+            keys, change billing, or verify domains. Every email sent through Replay carries a
+            small &quot;Powered by Replay&quot; footer. Disconnect the app to revoke access; data
+            already shown to that app is then governed by that provider&apos;s privacy policy. We
+            do not sell personal data.
+          </p>
+        </section>
+        <section>
           <h2 className="text-lg font-semibold text-foreground">Processors</h2>
           <p className="mt-2">
             Managed sending uses Amazon SES (eu-north-1); hosting, database and sign-in providers
@@ -55,7 +69,7 @@ function Page() {
             See the Cookie Policy. Essential cookies support sign-in and security.
           </p>
         </section>
-        <p className="text-sm">Last updated 2026-12-10. Replay is a MarketSync Global product.</p>
+        <p className="text-sm">Last updated 2026-12-28. Replay is a MarketSync Global product.</p>
       </div>
     </PublicPage>
   );

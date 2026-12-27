@@ -47,6 +47,7 @@ function ConsentPage() {
     : [];
   const [selected, setSelected] = useState<McpScope[]>(requested);
   const [clientName, setClientName] = useState<string | null>(null);
+  const [redirectHosts, setRedirectHosts] = useState<string[]>([]);
   const [email, setEmail] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -67,7 +68,10 @@ function ConsentPage() {
       try {
         const info = await mcpOAuthClientInfo({ data: { clientId: search["client_id"] ?? "" } });
         if (!info) setError("Unknown app. This connection link is not valid.");
-        else setClientName(info.client_name);
+        else {
+          setClientName(info.client_name);
+          setRedirectHosts(info.redirect_hosts ?? []);
+        }
       } catch {
         setError("Could not load this connection request. Try again from your AI app.");
       }
@@ -124,6 +128,13 @@ function ConsentPage() {
               <strong className="text-foreground">{clientName ?? "An AI app"}</strong> wants to
               use your Replay account ({email}). Choose exactly what it may do — you can revoke
               this any time by disconnecting the app.
+            </p>
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              App name is supplied by its developer and is not verified by Replay.
+              {redirectHosts.length
+                ? ` After approval you return to: ${redirectHosts.join(", ")}.`
+                : ""}{" "}
+              Only approve if you started this connection.
             </p>
             <fieldset className="mt-5 grid gap-2">
               <legend className="sr-only">Permissions</legend>

@@ -56,7 +56,19 @@ async function getClient(clientId: string): Promise<McpOAuthClient | null> {
 
 export async function publicClientInfo(clientId: string) {
   const client = await getClient(clientId);
-  return client ? { client_id: client.client_id, client_name: client.client_name } : null;
+  if (!client) return null;
+  const redirect_hosts = [
+    ...new Set(
+      client.redirect_uris.flatMap((uri) => {
+        try {
+          return [new URL(uri).host];
+        } catch {
+          return [];
+        }
+      }),
+    ),
+  ];
+  return { client_id: client.client_id, client_name: client.client_name, redirect_hosts };
 }
 
 /** Dynamic Client Registration (RFC 7591), public clients by default. */
@@ -371,13 +383,6 @@ export async function exchangeToken(
       }
       scopes = parsed.scopes;
     }
-    // Rotation retires the family's earlier access tokens too, so only the
-    // newly issued pair stays valid.
-    await db
-      .from("mcp_oauth_tokens")
-      .update({ revoked_at: new Date().toISOString() })
-      .eq("family_id", row["family_id"])
-      .is("revoked_at", null);
     return {
       ok: true,
       body: await issueTokens(String(row["user_id"]), client.client_id, scopes, String(row["family_id"])),
@@ -400,14 +405,17 @@ export async function revokeToken(
     .eq("token_hash", await sha256Hex(token))
     .maybeSingle();
   if (!row || row["client_id"] !== client.client_id) return;
-  // Revoking either token ends the whole connection: an access-token
-  // revocation that left the refresh token alive could be undone by
-  // refreshing (23 Dec 2026 scan).
-  await db
-    .from("mcp_oauth_tokens")
-    .update({ revoked_at: new Date().toISOString() })
-    .eq("family_id", row["family_id"])
-    .is("revoked_at", null);
+  if (row["kind"] === "refresh") {
+    await db
+      .from("mcp_oauth_tokens")
+      .update({ revoked_at: new Date().toISOString() })
+      .eq("family_id", row["family_id"]);
+  } else {
+    await db
+      .from("mcp_oauth_tokens")
+      .update({ revoked_at: new Date().toISOString() })
+      .eq("token_hash", await sha256Hex(token));
+  }
 }
 
 export type McpOAuthCaller = { userId: string; keyId: null; scopes: string[]; clientId: string };

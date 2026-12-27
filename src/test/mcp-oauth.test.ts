@@ -61,6 +61,8 @@ describe("scoped MCP tools", () => {
     expect(toolsForScopes(undefined)).toHaveLength(5);
     const send = toolsForScopes(undefined).find((t) => t.name === "send_email");
     expect(send?.annotations.readOnlyHint).toBe(false);
+    expect(send?.annotations.destructiveHint).toBe(true);
+    expect(send?.annotations.openWorldHint).toBe(true);
     const domains = toolsForScopes(undefined).find((t) => t.name === "list_domains");
     expect(domains?.annotations.readOnlyHint).toBe(true);
     expect(domains?.annotations.title).toBeTruthy();
@@ -81,6 +83,23 @@ describe("scoped MCP tools", () => {
     )) as { error: { code: number; message: string } };
     expect(res.error.code).toBe(-32003);
     expect(res.error.message).toContain("insufficient_scope");
+  });
+
+  it("never executes a tool from a JSON-RPC notification (no id)", async () => {
+    const d = deps(["email:send"]);
+    const res = await handleMcpRequest(
+      {
+        jsonrpc: "2.0",
+        method: "tools/call",
+        params: {
+          name: "send_email",
+          arguments: { from: "hello@yourapp.com", to: "u@example.com", subject: "Hi", text: "x" },
+        },
+      },
+      d,
+    );
+    expect(res).toBeNull();
+    expect(d.send).not.toHaveBeenCalled();
   });
 
   it("serves domains/suppressions to granted scopes", async () => {

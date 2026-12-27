@@ -171,7 +171,7 @@ const TRADITIONAL: { label: string; traditional: string; replay: string }[] = [
     label: "AI-agent connect",
     traditional: "Manual integration; your agent guesses endpoints from training data.",
     replay:
-      "Live MCP server (send_email, list_emails, get_email) with the same API key, verified-domain rule, trial cap and rate limit as the HTTP API — no extra powers, and a copy-paste prompt that forces a test send and approval before real users.",
+      "Live MCP server (send_email, list_emails, get_email, list_domains, list_suppressions) with OAuth-scoped permissions, the same verified-domain rule, trial cap and rate limit as the HTTP API — no extra powers, and a copy-paste prompt that forces a test send and approval before real users.",
   },
   {
     label: "Your own domain",
