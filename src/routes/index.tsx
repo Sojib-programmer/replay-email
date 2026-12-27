@@ -19,6 +19,7 @@ import { UseCaseCards } from "@/components/use-cases";
 import { Reveal } from "@/components/reveal";
 import { AutomationShowcase } from "@/components/automation-showcase";
 import { BrandStack } from "@/components/brand-stack";
+import { InteractalkBadge } from "@/components/interactalk-badge";
 import { ProofWall } from "@/components/proof-wall";
 import { WordmarkInline } from "@/components/logo";
 import { VisionMission } from "@/components/vision-mission";
@@ -423,6 +424,7 @@ function Index() {
       <BrandStack />
       <AgentFlow />
       <FinalCta />
+      <InteractalkBadge />
     </PublicPage>
   );
 }

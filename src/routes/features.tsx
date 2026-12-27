@@ -45,7 +45,7 @@ function Page() {
           { icon: <KeyRound />, title: "API keys", body: "Create and revoke keys in the dashboard; secrets are shown once and hashed at rest." },
           { icon: <Globe />, title: "Verified sending domains", body: "Ownership, DKIM and MAIL FROM verified before a domain can send. Root mail stays untouched." },
           { icon: <Ban />, title: "Suppressions", body: "Bounce and complaint suppressions checked before sending, so bad addresses are not mailed again." },
-          { icon: <CreditCard />, title: "Payment your way", body: "Whop or Contra in USD, EPS in BDT. Plan activates after verified payment; trial needs no card." },
+          { icon: <CreditCard />, title: "Payment your way", body: "Card or invoice in USD, local payment in BDT where available. Your plan starts once payment is confirmed; trial needs no card." },
         ]} />
       <Section eyebrow="Observe" title="See every state change" lead="No black box: stored messages, signed events and delivery status you can inspect."
         items={[

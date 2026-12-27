@@ -24,7 +24,7 @@ const COLUMNS = [
       "Suppressions (bounce/complaint) + pre-send check",
       "Dashboard test send",
       "Idempotency-Key + tiered rate limits (30–600/min by plan)",
-      "Self-serve checkout (Whop) + verified-payment activation",
+      "Self-serve checkout + payment-confirmed activation",
       "Public open-source release (AGPL-3.0)",
       "Mailbox sending, drafts, search and threads",
     ],

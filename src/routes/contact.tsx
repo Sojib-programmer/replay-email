@@ -77,7 +77,7 @@ function Page() {
         </p>
         <h2 className="text-xl font-semibold text-foreground">Buying a managed plan</h2>
         <p>
-          Start the free trial (200 recipients, no card), upgrade in Billing via Whop, Contra or EPS, or
+          Start the free trial (200 recipients, no card), upgrade in Billing by card, invoice or local payment, or
           email{" "}
           <a
             href="mailto:hello@replay.email"

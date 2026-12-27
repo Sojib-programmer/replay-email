@@ -12,6 +12,18 @@ describe("Remy widget embed (homepage only)", () => {
     expect(index).toContain("async: true");
   });
 
+  it("Talk to Remy carries a Powered by Interactalk logo badge", () => {
+    expect(index).toContain("<InteractalkBadge />");
+    const badge = readFileSync("src/components/interactalk-badge.tsx", "utf8");
+    expect(badge).toContain("Powered by");
+    expect(badge).toContain("https://www.interactalk.com/");
+    expect(badge).toContain("#2B84F6");
+    expect(badge).toContain("#22D3EE");
+    expect(badge).toContain(">interac</tspan>");
+    expect(badge).toContain(">talk</tspan>");
+    expect(badge).toContain("fixed");
+  });
+
   it("homepage carries Powered by Replay in the shared site footer", () => {
     // 26 Dec 2026: powered-by everywhere supersedes the old guard.
     const layout = readFileSync("src/components/public-layout.tsx", "utf8");

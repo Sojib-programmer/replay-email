@@ -66,7 +66,7 @@ const PROVIDERS = [
       "Message log with replay and recovery",
       "MCP server: your AI agent connects and tests for you",
       "Atomic idempotency + SSRF-guarded signed webhooks",
-      "Tiered rate limits (30–600/min) and BDT payment via EPS (bKash/Nagad)",
+      "Tiered rate limits (30–600/min) and local BDT payment (bKash/Nagad)",
       "Paid forwarding aliases to your Gmail (concierge pilot, managed setup)",
     ],
     weaknesses: [
@@ -191,7 +191,7 @@ const TRADITIONAL: { label: string; traditional: string; replay: string }[] = [
     label: "Trying it",
     traditional: "Card up front, sales call, or a sandbox that never touches your real domain.",
     replay:
-      "30-day free trial, 200 recipients total, no card, on your verified domain. Pay via Whop, Contra or EPS; activation follows verified payment, with the exact total shown before you pay.",
+      "30-day free trial, 200 recipients total, no card, on your verified domain. Pay by card, invoice or local payment, with the exact total shown before you pay.",
   },
   {
     label: "Day-to-day work",
