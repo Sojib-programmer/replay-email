@@ -67,6 +67,23 @@ function Page() {
           </p>
         </div>
       </section>
+      <section aria-label="AI agents use case" className="pb-10">
+        <div className="glass-card rounded-3xl border p-6 leading-relaxed text-muted-foreground">
+          <p>
+            <strong className="text-foreground">Email for AI agents.</strong> Connect ChatGPT,
+            Claude or your own agent over MCP with OAuth approval. It sends from your verified
+            domain, checks delivery proof and reports back — you keep control of scopes, quota and
+            revoke.{" "}
+            <Link
+              to="/use-cases/ai-agents"
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              See how agents use Replay
+            </Link>
+            .
+          </p>
+        </div>
+      </section>
       <UseCaseDetails />
       <section aria-label="Billing use case" className="pb-10">
         <div className="glass-card rounded-3xl border p-6 leading-relaxed text-muted-foreground">

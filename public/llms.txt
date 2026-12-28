@@ -8,6 +8,7 @@
 - [Features](https://replay.email/features): Complete sending stack.
 - [Use-case studies](https://replay.email/use-cases): OTP/authentication, SaaS activation, e-commerce orders, invoices, product notifications, alerts, marketplace messages and paid inbound forwarding to Gmail — pain moment, solution and honest proof state (path proven / mechanism proven / paid pilot) per case, no invented customer results.
 - [Authentication email and OTP](https://replay.email/use-cases/auth-and-otp): Backend-generated OTP, password-reset, magic-link and security email sent from an exact verified domain through the HTTP API, with email log and signed webhooks. Controlled early access; no delivery-time, inbox-placement, dedicated-IP or reputation-isolation guarantee.
+- [Email for AI agents](https://replay.email/use-cases/ai-agents): Connect ChatGPT, Claude or your own AI agent over MCP with OAuth 2.1 scoped approval; five tools (send_email, list_emails, get_email, list_domains, list_suppressions), verified-domain sending, delivery record, quota/rate/suppression guardrails, revoke by disconnect. Directory listings in preparation; connect by URL today. Controlled early access; no delivery-time or inbox-placement guarantee.
 - [How it works](https://replay.email/how-it-works): From API call to inbox, managed today.
 - [Self-hosting](https://replay.email/self-hosting): Managed via Amazon SES; AGPL source public; Docker self-host beta.
 - [Documentation](https://replay.email/docs): API reference and quickstart.

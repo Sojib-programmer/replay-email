@@ -195,6 +195,39 @@ function Index() {
 
       <ProofWall />
 
+      <Reveal as="section" aria-label="Email for AI agents" className="pb-4">
+        <div className="glass-cta bg-gradient-corporate rounded-3xl p-7 text-primary-foreground sm:p-10">
+          <p className="text-xs font-semibold tracking-[0.16em] uppercase opacity-80">
+            Email for AI agents · MCP + OAuth
+          </p>
+          <h2 className="mt-2 max-w-2xl text-3xl font-semibold tracking-[-0.03em] text-balance">
+            Your AI agent can send email. You stay in control.
+          </h2>
+          <p className="mt-3 max-w-2xl leading-[1.7] opacity-90">
+            Connect ChatGPT, Claude or your own agent. It sends from your verified domain, checks
+            the delivery record and reports back — you approve the scopes, the quota and every real
+            recipient. No key sharing, revoke any time.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Button asChild size="lg" variant="secondary">
+              <Link to="/use-cases/ai-agents">
+                See how agents use Replay <ArrowRight aria-hidden="true" />
+              </Link>
+            </Button>
+            <Button
+              asChild
+              size="lg"
+              variant="outline"
+              className="border-white/40 bg-white/10 text-white backdrop-blur hover:bg-white/20 hover:text-white"
+            >
+              <Link to="/auth" search={{ mode: "signup" }}>
+                Start free — no card
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </Reveal>
+
       {/* Guide pattern adapted from Think with Google's retail guide
           (27 Dec 2026): short intro, then numbered chapters a reader can
           jump into. Structure only — Replay words, Replay proof. */}
