@@ -283,6 +283,7 @@ export type Database = {
           next_attempt_at: string | null
           provider_id: string | null
           recipient_count: number
+          reputation_event: string | null
           status: string
           subject: string
           text_body: string | null
@@ -304,6 +305,7 @@ export type Database = {
           next_attempt_at?: string | null
           provider_id?: string | null
           recipient_count?: number
+          reputation_event?: string | null
           status?: string
           subject: string
           text_body?: string | null
@@ -324,6 +326,7 @@ export type Database = {
           next_attempt_at?: string | null
           provider_id?: string | null
           recipient_count?: number
+          reputation_event?: string | null
           status?: string
           subject?: string
           text_body?: string | null
@@ -812,6 +815,7 @@ export type Database = {
         Returns: string
       }
       replay_reverse_payment: { Args: { p_request: string }; Returns: string }
+      replay_sending_health: { Args: { p_user: string }; Returns: Json }
     }
     Enums: {
       [_ in never]: never

@@ -57,6 +57,13 @@
       "when": 1798480361820,
       "tag": "0007_atomic_payment_activation_and_reversal",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798480491493,
+      "tag": "0008_sending_reputation_guard",
+      "breakpoints": true
     }
   ]
 }

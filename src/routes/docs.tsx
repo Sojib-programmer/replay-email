@@ -52,6 +52,7 @@ const ERRORS = [
   ["422", "validation_error", "A field is missing or malformed; the message names it."],
   ["403", "domain_not_verified", "The from domain is not verified on your account."],
   ["422", "suppressed_recipient", "A recipient is suppressed; nothing is sent."],
+  ["403", "sending_paused", "Too many hard bounces (10%+) or spam complaints (0.5%+) in 7 days. Clean your list."],
   ["429", "rate_limited", "Over plan rate (trial 30 · Launch 120 · Starter 300 · Growth 600 /min). Back off."],
   ["429", "trial_limit_reached", "200-recipient free-trial cap reached."],
   ["404", "not_found", "No email with that id on your account."],
