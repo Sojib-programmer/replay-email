@@ -2,12 +2,18 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bot, Package, Terminal } from "lucide-react";
 
 import { CodeBlock } from "@/components/code-block";
+import { DashboardPanel } from "@/components/dashboard-showcase";
 import { IconChip } from "@/components/icon-chip";
 import { CtaBand, PageHero, PublicPage } from "@/components/public-layout";
 import { breadcrumbSchema, jsonLd, seo } from "@/lib/seo";
 
 const d =
-  "Connect to Replay with the TypeScript SDK, the CLI, or the MCP server for AI agents — one API key, verified domains, signed webhooks.";
+  "Connect your app or AI agent to Replay: HTTP API, TypeScript and Python SDKs, CLI, SMTP and OAuth MCP. One key, verified domains, signed webhooks, delivery proof. Free trial, no card.";
+const DEV_FAQS = [
+  { q: "How do I send my first email with the Replay API?", a: "Verify your sending domain in the dashboard, create an API key, then POST to https://replay.email/api/public/emails with a Bearer rp_ key. The response is accepted; check the email id or webhooks for Delivered." },
+  { q: "Can AI agents connect to Replay?", a: "Yes. Add https://replay.email/api/public/mcp in ChatGPT, Claude or another MCP client and approve OAuth scopes. Tools: send_email, list_emails, get_email, list_domains, list_suppressions. Disconnect revokes access." },
+  { q: "Which languages does Replay support?", a: "TypeScript and Python SDKs ship in the repository (not on npm or PyPI yet), plus Go, PHP and Ruby starters. Any language works over HTTPS and JSON." },
+];
 
 export const Route = createFileRoute("/developers")({
   head: () => ({
@@ -19,8 +25,10 @@ export const Route = createFileRoute("/developers")({
           { name: "Developers", path: "/developers" },
         ]),
       ),
+      jsonLd({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: DEV_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }),
     ],
   }),
+  headers: () => ({ "cache-control": "public, max-age=0, s-maxage=300, stale-while-revalidate=3600" }),
   component: Page,
 });
 
@@ -109,7 +117,8 @@ function Section({
 function Page() {
   return (
     <PublicPage wide>
-      <PageHero eyebrow="Developers" title="SDK, CLI and MCP" lead={d} />
+      <PageHero eyebrow="Developers" title="Connect your app. Or your AI agent." lead={d} />
+      <div className="mb-10 grid items-center gap-8 lg:grid-cols-2"><div><h2 className="text-2xl font-semibold tracking-tight">Keys and scopes you control</h2><p className="mt-3 leading-[1.7] text-muted-foreground">Create a key in the dashboard, send from a verified domain, watch delivery in Email activity. Agents use OAuth instead of your key — scopes you approve, revoke by disconnecting. Start free with 200 emails, no card; paid plans from $9 with a hard cap and a Powered by Replay footer on every send.</p><p className="mt-4 flex flex-wrap gap-4"><Link to="/auth" className="font-semibold text-primary underline-offset-4 hover:underline">Start free →</Link><Link to="/docs" className="font-semibold text-primary underline-offset-4 hover:underline">API documentation →</Link><Link to="/product" className="font-semibold text-primary underline-offset-4 hover:underline">Dashboard tour →</Link></p></div><DashboardPanel variant="keys" /></div>
       <div className="grid gap-5">
         <Section
           icon={<Package />}
@@ -169,6 +178,29 @@ function Page() {
         </Link>
         . Sender domains must be verified before anything sends.
       </p>
+      <section id="tutorials" aria-label="Community tutorials" className="mt-12 scroll-mt-24 border-t border-border/60 py-10">
+        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Community tutorials</p>
+        <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Learn Replay your way</h2>
+        <p className="mt-3 max-w-2xl leading-[1.7] text-muted-foreground">Three tracks, plain steps, no invented results. Follow one, send a real test to yourself, and check Delivered in Email activity.</p>
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          {[
+            { t: "Non-technical", steps: ["Verify your domain with the guided wizard", "Write in Mailbox or Compose, plain words", "Load a starter template, replace the blanks", "Check Delivered in Email activity"], href: "/inbox", label: "Start with Mailbox" },
+            { t: "Developers", steps: ["Create an API key in the dashboard", "Send with API, TypeScript or Python SDK", "Add Idempotency-Key so retries never double-send", "Verify signed webhooks for delivered and bounced"], href: "/docs", label: "Read the API docs" },
+            { t: "AI agents", steps: ["Add the MCP URL in your agent", "Approve OAuth scopes you choose", "Ask the agent to send one test to you", "Confirm status, then approve real sends"], href: "/use-cases/ai-agents", label: "AI-agent guide" },
+          ].map((c) => (
+            <article key={c.t} className="feature-card glass-card rounded-3xl border p-6">
+              <h3 className="text-xl font-semibold tracking-tight">{c.t}</h3>
+              <ol className="mt-4 grid list-decimal gap-2.5 pl-5 leading-relaxed text-muted-foreground">
+                {c.steps.map((step) => <li key={step}>{step}</li>)}
+              </ol>
+              <p className="mt-5"><Link to={c.href} className="font-semibold text-primary underline-offset-4 hover:underline">{c.label} →</Link></p>
+            </article>
+          ))}
+        </div>
+        <p className="mt-6 text-muted-foreground">Built something with Replay? Share your tutorial through <Link to="/contact" className="font-semibold text-primary underline-offset-4 hover:underline">contact</Link> — honest proof only, we link community work with credit.</p>
+      </section>
+      <DashboardPanel variant="webhooks" className="mx-auto mt-10 max-w-2xl" />
+      <section aria-label="Developer FAQ" className="mt-12 border-t border-border/60 py-10"><h2 className="text-3xl font-semibold tracking-[-0.03em]">Developer questions</h2><div className="mt-6 grid gap-6 md:grid-cols-3">{DEV_FAQS.map((f) => (<div key={f.q}><h3 className="font-semibold">{f.q}</h3><p className="mt-1.5 leading-relaxed text-muted-foreground">{f.a}</p></div>))}</div></section>
       <CtaBand />
     </PublicPage>
   );

@@ -12,12 +12,10 @@ import {
   Webhook,
 } from "lucide-react";
 
-import { ArchitectureFlow } from "@/components/architecture-flow";
 import { DashboardMock, Showcase } from "@/components/showcase";
 import { AgentFlow, FeatureGrid, FinalCta, PublicPage } from "@/components/public-layout";
 import { UseCaseCards } from "@/components/use-cases";
 import { Reveal } from "@/components/reveal";
-import { AutomationShowcase } from "@/components/automation-showcase";
 import { BrandStack } from "@/components/brand-stack";
 import { InteractalkBadge } from "@/components/interactalk-badge";
 import { ProofWall } from "@/components/proof-wall";
@@ -318,27 +316,16 @@ function Index() {
         </p>
       </Reveal>
 
-      <AutomationShowcase />
-      <Reveal as="section" id="architecture" className="scroll-mt-24 border-t border-border/60 py-10 sm:py-20">
-        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Architecture</p>
-        <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em] text-balance sm:text-4xl">
-          Technical architecture
-        </h2>
-        <p className="mt-3 max-w-2xl leading-[1.7] text-muted-foreground">
-          Your application calls the Replay API. Messages are validated, stored and queued, then
-          handed to Amazon SES for managed delivery (Postal is the planned self-host engine, roadmap only). Webhooks report each
-          state change back to your systems.
+      <section aria-label="Go deeper" className="border-t border-border/60 py-10">
+        <h2 className="text-2xl font-semibold tracking-tight">Go deeper, one page at a time</h2>
+        <p className="mt-3 max-w-2xl leading-[1.7] text-muted-foreground">The homepage stays light. The full dashboard tour, developer routes and every feature live on their own pages.</p>
+        <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+          <Link to="/product" className="font-semibold text-primary underline-offset-4 hover:underline">Product dashboard tour →</Link>
+          <Link to="/developers" className="font-semibold text-primary underline-offset-4 hover:underline">Developers: SDK, CLI, MCP →</Link>
+          <Link to="/features" className="font-semibold text-primary underline-offset-4 hover:underline">All features →</Link>
+          <Link to="/self-hosting" className="font-semibold text-primary underline-offset-4 hover:underline">Self-hosting →</Link>
         </p>
-        <div className="mt-8">
-          <ArchitectureFlow />
-        </div>
-        <p className="mt-4 text-sm text-muted-foreground">
-          Managed Replay delivers via Amazon SES from your verified domain; self-hosting (AGPL source public; Docker pack beta) would keep server and IP yours.{" "}
-          <Link to="/self-hosting" className="text-primary underline-offset-4 hover:underline">
-            Self-hosting roadmap
-          </Link>
-        </p>
-      </Reveal>
+      </section>
 
       <Reveal as="section" aria-label="Comparison" className="border-t border-border/60 py-10 sm:py-16">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Compare</p>

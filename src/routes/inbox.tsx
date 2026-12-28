@@ -1,17 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { FilePen, Inbox, Reply, Search, Send, Star } from "lucide-react";
+import { DashboardPanel } from "@/components/dashboard-showcase";
 import { CtaBand, FeatureGrid, PageHero, PublicPage } from "@/components/public-layout";
 import { seo } from "@/lib/seo";
 
 const d = "Replay Mailbox: read, write, reply and save drafts for your own domain, in plain words. Sending is live today; receiving is not live yet.";
 export const Route = createFileRoute("/inbox")({
   head: () => seo("/inbox", "Mailbox — Replay", d),
+  headers: () => ({ "cache-control": "public, max-age=0, s-maxage=300, stale-while-revalidate=3600" }),
   component: Page,
 });
 function Page() {
   return (
     <PublicPage wide>
       <PageHero eyebrow="Mailbox" title="Your email, without the technical part" lead={d} />
+      <DashboardPanel variant="mailbox" className="mx-auto mb-10 max-w-2xl" />
       <FeatureGrid
         items={[
           { icon: <Inbox className="size-5" />, title: "One inbox for your domain", body: "Mail for your business address, organised in conversations you can follow." },

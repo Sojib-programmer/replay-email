@@ -7,11 +7,13 @@ import type { ReactNode } from "react";
 import { AgentFlow, CtaBand, FeatureGrid, PageHero, PublicPage } from "@/components/public-layout";
 import { Reveal } from "@/components/reveal";
 import { AutomationShowcase } from "@/components/automation-showcase";
+import { DashboardPanel } from "@/components/dashboard-showcase";
 import { seo } from "@/lib/seo";
 
 const d = "Send through the API or dashboard, verify your domain, and inspect delivery events. Explore Replay’s sending, security, and message history features.";
 export const Route = createFileRoute("/features")({
   head: () => seo("/features", "Features — Replay", d),
+  headers: () => ({ "cache-control": "public, max-age=0, s-maxage=300, stale-while-revalidate=3600" }),
   component: Page,
 });
 
@@ -40,6 +42,7 @@ function Page() {
           { icon: <PenLine />, title: "Compose", body: "Write and send from the dashboard without code, from a verified domain." },
           { icon: <Bot />, title: "MCP, SDK & CLI", body: "Agents connect through live OAuth MCP; TypeScript SDK and CLI ship in the repository, not on npm yet. Same sender rules everywhere." },
         ]} />
+      <DashboardPanel variant="mailbox" className="mx-auto max-w-2xl" />
       <Section eyebrow="Control" title="Control who can send" lead="Keys, domains and suppressions are enforced before anything leaves."
         items={[
           { icon: <KeyRound />, title: "API keys", body: "Create and revoke keys in the dashboard; secrets are shown once and hashed at rest." },
@@ -47,6 +50,7 @@ function Page() {
           { icon: <Ban />, title: "Suppressions", body: "Bounce and complaint suppressions checked before sending, so bad addresses are not mailed again." },
           { icon: <CreditCard />, title: "Payment your way", body: "Card or invoice in USD, local payment in BDT where available. Your plan starts once payment is confirmed; trial needs no card." },
         ]} />
+      <DashboardPanel variant="domains" className="mx-auto max-w-2xl" />
       <Section eyebrow="Observe" title="See every state change" lead="No black box: stored messages, signed events and delivery status you can inspect."
         items={[
           { icon: <ScrollText />, title: "Email log", body: "Every accepted message stored with payload, recipients and status." },
@@ -54,6 +58,7 @@ function Page() {
           { icon: <Activity />, title: "Delivery status", body: "Sent, delivered, bounced and complained states from real provider events." },
           { icon: <RotateCcw />, title: "Message inspection", body: "Open a stored message, see its timeline and payload, and fix the cause instead of guessing." },
         ]} />
+      <DashboardPanel variant="activity" className="mx-auto max-w-2xl" />
       <Section eyebrow="Roadmap" title="What’s next" lead="These features are planned or in setup, not currently available as self-serve features."
         items={[
           { icon: <Server />, title: "SMTP submission (self-host beta)", body: "STARTTLS 587 / TLS 465, username replay, password = your API key. In the Docker pack today; managed smtp.replay.email endpoint in provisioning." },
