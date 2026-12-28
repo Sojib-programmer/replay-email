@@ -80,6 +80,15 @@ export function resolvePaymentLink(
   return url && /^https:\/\//.test(url) ? url : null;
 }
 
+/** Internal verification rail is offered only with a configured checkout. */
+export function isRailOffered(
+  rail: PaymentRail,
+  plan: Purchasable,
+  env: Record<string, string | undefined>,
+): boolean {
+  return rail !== "airexpay" || resolvePaymentLink(rail, plan, env) !== null;
+}
+
 export const paymentWebhookSchema = z.object({
   event_id: z.string().trim().min(1).max(200),
   request_id: z.string().uuid(),
