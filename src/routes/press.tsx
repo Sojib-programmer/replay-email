@@ -56,7 +56,7 @@ const LOGOS: {
   },
   {
     title: "Icon only",
-    body: "Backgroundless black speed-mail mark with mint speed lines — for favicons, avatars and app icons. Sits beside the unchanged wordmark.",
+    body: "Backgroundless envelope with replay arrow — for favicons, avatars and app icons. Sits beside the unchanged wordmark.",
     file: "/press/replay-icon.svg",
     width: 64,
     height: 64,
@@ -126,7 +126,7 @@ function Page() {
                 Official wordmark, icon and social card — SVG downloads
               </h2>
               <p className="mt-3 leading-relaxed opacity-90">
-                Black wordmark on transparent, white for dark surfaces, backgroundless black/mint speed icon for favicons and app icons.
+                Black wordmark on transparent, white for dark surfaces, backgroundless envelope-and-replay-arrow icon for favicons and app icons.
               </p>
             </div>
             <Button asChild size="lg" variant="secondary">
@@ -175,7 +175,7 @@ function Page() {
           ))}
         </div>
         <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
-          Also: white wordmark · black/mint speed icon —{" "}
+          Also: white wordmark · envelope-and-replay-arrow icon —{" "}
           <a
             href="/press/replay-wordmark-white.svg"
             download

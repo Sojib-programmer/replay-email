@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/logo-icon.svg" alt="Replay speed-mail icon" width="72" />
+  <img src="public/logo-icon.svg" alt="Replay envelope and replay-arrow icon" width="72" />
   <img src="public/logo-wordmark-black.svg" alt="REPLAY" width="300" />
 </p>
 

@@ -56,23 +56,24 @@ describe("REPLAY wordmark", () => {
     expect(press).toContain("never retype it in a font");
     expect(press).not.toContain('text-4xl font-bold tracking-tight">Replay<');
   });
-  it("backgroundless black/mint speed icon sits beside the unchanged wordmark (Sojib 28 Dec)", () => {
+  it("backgroundless envelope + replay-arrow icon sits beside the unchanged wordmark (Sojib 28 Dec)", () => {
     const logo = read("src/components/logo.tsx");
     expect(logo).toContain("/logo-icon.svg");
     expect(logo).toContain("/logo-wordmark-black.svg");
     for (const f of ["public/logo-icon.svg", "public/favicon.svg", "public/press/replay-icon.svg"]) {
       const svg = read(f);
-      expect(svg).toContain("#050505"); // black mail mark
-      expect(svg).toContain("#2EE6A8"); // mint speed lines
+      expect(svg).toContain("#2E2BFF"); // blue envelope body + replay arrow
+      expect(svg).toContain("#FFFFFF"); // white flap
       expect(svg).not.toContain("#0B1F4B"); // no navy tile / background
+      expect(svg).not.toContain("#2EE6A8"); // speed-line mark retired
     }
-    expect(read("src/routes/press.tsx")).toContain("Backgroundless black speed-mail mark");
+    expect(read("src/routes/press.tsx")).toContain("Backgroundless envelope with replay arrow");
     expect(read("src/components/loading.tsx")).toContain("/logo-icon.svg");
     expect(read("src/components/showcase.tsx")).toContain("/logo-icon.svg");
   });
-  it("press page offers the wordmark, not the envelope", () => {
+  it("press page offers the wordmark and the envelope-arrow icon", () => {
     const press = read("src/routes/press.tsx");
     expect(press).toContain("Black REPLAY wordmark, transparent background");
-    expect(press.toLowerCase()).not.toContain("envelope");
+    expect(press.toLowerCase()).not.toContain("speed-mail");
   });
 });
