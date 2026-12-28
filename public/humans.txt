@@ -1,8 +1,11 @@
 /* TEAM */
 Replay (replay.email) — a MarketSync Global product.
-Site: https://marketsyncglobal.com
+Founder: Sojib Ahmmed
+Site: https://replay.email
+GitHub: https://github.com/Sojib-programmer/replay-email
 
 /* THANKS */
+Contributors: https://github.com/Sojib-programmer/replay-email/blob/main/CONTRIBUTORS.md
 Open-source mail infrastructure: Postal (MIT).
 
 /* SITE */

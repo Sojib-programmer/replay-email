@@ -35,8 +35,12 @@ npm run build
 - Do not hand-edit `supabase/migrations/`, `drizzle/` or generated files.
 - Honest claims only: no invented metrics, customers, uptime or
   deliverability numbers in code, docs or copy.
-- Brand is the single word **Replay**; MarketSync Global is the holding
-  brand. No "Powered by Replay" in customer/brand emails.
+- Brand is the single word **Replay** with the REPLAY wordmark and the
+  backgroundless black + mint speed-mail icon; MarketSync Global is the
+  holding brand. Every email sent through Replay carries a small
+  "Powered by Replay" footer, on every plan — do not remove it.
+- Be kind and direct: see [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+  Contributors are credited in [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Pull requests
 
@@ -44,6 +48,5 @@ npm run build
   `npm run build`).
 - Describe what changed, why, and how you verified it.
 - By contributing you agree your contribution is licensed under the
-  repository license once the owner publishes one (see
-  [docs/public-release.md](docs/public-release.md)); until then, ask first
-  before large contributions.
+  repository license, AGPL-3.0-only (see [LICENSE](LICENSE)). Ask first
+  before large contributions so effort is not wasted.

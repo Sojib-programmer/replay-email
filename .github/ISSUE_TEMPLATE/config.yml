@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Replay docs
+    url: https://replay.email/docs
+    about: Quickstart, API, MCP, SMTP, and self-hosting guides
+  - name: Community tutorials
+    url: https://replay.email/developers#tutorials
+    about: Tutorials for non-technical users, developers, and AI agents
+  - name: Security reports
+    url: https://replay.email/contact
+    about: Report vulnerabilities privately — never in a public issue
