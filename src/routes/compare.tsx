@@ -16,7 +16,7 @@ const FAQS = [
   },
   {
     q: "Which service gives the most control?",
-    a: "Managed Replay today: your verified domain, message log and signed webhooks. Full server/IP control is the self-host Docker roadmap; AGPL source public. Hosted APIs run on provider infrastructure.",
+    a: "Managed Replay today: your verified domain, message log and signed webhooks. Full server/IP control is the self-host Docker beta; AGPL source public. Hosted APIs run on provider infrastructure.",
   },
   {
     q: "When is a hosted API the better choice?",
@@ -57,8 +57,8 @@ const PROVIDERS = [
     name: "Replay",
     pricing:
       "Free trial $0 (200 emails); Launch $9/mo (10,000 emails, built for South Asia startups), Managed Starter $19/mo (50,000), Growth $49/mo (200,000), monthly hard cap, no overage charge, 30-day free trial (200 emails total maximum per customer, no card, verified domain required, one per workspace/domain)",
-    selfHost: "Roadmap — public install pack not released yet; managed live today",
-    control: "Managed: your verified domain + log; own server/IP is self-host Docker roadmap; AGPL source public",
+    selfHost: "Beta — Docker pack in repo; managed live today",
+    control: "Managed: your verified domain + log; own server/IP is self-host Docker beta; AGPL source public",
     bestFor: "Teams that want managed sending today, ownership path on the roadmap",
     strengths: [
       "Verified-domain sending with full message log",
@@ -70,7 +70,7 @@ const PROVIDERS = [
       "Paid forwarding aliases to your Gmail (concierge pilot, managed setup)",
     ],
     weaknesses: [
-      "Public self-host pack not released yet",
+      "Docker self-host pack beta in repo",
       "Smaller ecosystem than hosted incumbents",
       "Forwarding/receiving are concierge pilots, not self-serve toggles",
     ],
@@ -335,7 +335,7 @@ function Page() {
             <strong className="text-foreground">Choose Replay</strong> if owning the stack matters
             more: managed sending through Amazon SES is live today with your domain, your message
             data and logs, while the self-host path (your server, your sending IP and reputation)
-            is roadmap — the AGPL source is public, the tested Docker install pack is not released
+            is beta — the AGPL source is public, the Docker install pack is in the repo
             yet.
           </p>
           <p>

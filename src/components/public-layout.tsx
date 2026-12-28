@@ -202,7 +202,7 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-muted-foreground">
-            Managed transactional email and mailbox infrastructure — live today; open-source AGPL repo public; Docker self-host pack on the roadmap.
+            Managed transactional email and mailbox infrastructure — live today; open-source AGPL repo public; Docker self-host pack in the repo (beta).
           </p>
           <p className="mt-5 text-sm text-muted-foreground">
             A <a href="https://marketsyncglobal.com" target="_blank" rel="noreferrer" className="font-semibold text-foreground underline-offset-4 hover:underline">MarketSync Global</a> product

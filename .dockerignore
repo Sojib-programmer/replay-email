@@ -1,0 +1,12 @@
+.git
+.github
+.lovable
+.tanstack
+.wrangler
+.output
+node_modules
+.env
+.env.*
+!.env.example
+docs/screenshots
+*.log

@@ -7,7 +7,7 @@ import { WordmarkInline } from "@/components/logo";
 import { ORGANIZATION, jsonLd, seo } from "@/lib/seo";
 
 const d =
-  "About Replay: launched 10 December 2026, the managed transactional email API (open-source AGPL repo public; Docker self-host pack on the roadmap). A MarketSync Global product, founded by Sojib Ahmmed.";
+  "About Replay: launched 10 December 2026, the managed transactional email API (open-source AGPL repo public; Docker self-host pack in the repo (beta)). A MarketSync Global product, founded by Sojib Ahmmed.";
 export const Route = createFileRoute("/about")({
   head: () => ({
     ...seo("/about", "About — Replay", d),
@@ -40,8 +40,7 @@ function Page() {
           The platform provides an HTTP API, API keys, verified domains, signed webhooks and an
           email log and suppressions. SMTP submission, templates and team features are roadmap,
           not live yet. Managed sending runs through Amazon SES today; self-hosting (your sending
-          IP and infrastructure under your control) is roadmap — AGPL source public, tested Docker
-          pack not released yet.
+          IP and infrastructure under your control) — AGPL source public, Docker pack beta in the repo.
         </p>
       </div>
 

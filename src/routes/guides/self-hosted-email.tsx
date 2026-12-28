@@ -4,16 +4,16 @@ import { seo } from "@/lib/seo";
 const FAQS: [string, string][] = [
   [
     "Can I self-host transactional email?",
-    "Replay source is public under AGPL-3.0, but the Docker self-host pack is still on the roadmap. Managed Replay is live today. In general, self-hosting means a mail engine such as Postal on a server with port 25 and reverse DNS.",
+    "Replay source and Docker self-host pack (beta) are public under AGPL-3.0. Managed Replay is live today. In general, self-hosting means a mail engine such as Postal on a server with port 25 and reverse DNS.",
   ],
-  ["What does self-hosted cost?", "Replay self-hosting is not available yet, so it has no price today. Managed Replay: free trial, then $9, $19 or $49/month."],
+  ["What does self-hosted cost?", "Replay self-hosting is free (beta pack in the repo) — you pay your own server and mail engine. Managed Replay: free trial, then $9, $19 or $49/month."],
 ];
 export const Route = createFileRoute("/guides/self-hosted-email")({
   head: () =>
     pillarHead(
       "/guides/self-hosted-email",
       "Self-hosted transactional email: complete guide — Replay",
-      "What self-hosting would need — infrastructure, DNS, port 25, reverse DNS, cost and control. Replay Docker self-host pack is roadmap; AGPL source repo is public; managed Replay is live today.",
+      "What self-hosting would need — infrastructure, DNS, port 25, reverse DNS, cost and control. Replay Docker self-host pack is beta in the repo; AGPL source repo is public; managed Replay is live today.",
       FAQS.map(([q, a]) => ({ q, a })),
       seo,
     ),
@@ -24,7 +24,7 @@ function Page() {
     <PillarPage
       eyebrow="Self-hosted email guide"
       title="Self-hosted transactional email: complete guide"
-      lead="What self-hosting would need — infrastructure, DNS, port 25, reverse DNS, cost and control. Replay Docker self-host pack is roadmap; AGPL source repo is public; managed Replay is live today."
+      lead="What self-hosting would need — infrastructure, DNS, port 25, reverse DNS, cost and control. Replay Docker self-host pack is beta in the repo; AGPL source repo is public; managed Replay is live today."
       sections={[
         {
           id: "infrastructure",
@@ -44,7 +44,7 @@ function Page() {
           id: "cost",
           title: "Cost and control",
           body: [
-            "Replay self-hosting has no price today because the public pack is not released yet. Managed plans start at $9/month after a free trial.",
+            "Replay self-hosting is free with the beta pack in the repo; you pay your own infrastructure. Managed plans start at $9/month after a free trial.",
           ],
         },
         {

@@ -1,0 +1,44 @@
+# Replay self-host — app + retry cron.
+# 1. cp .env.example .env and fill in YOUR Supabase + delivery values.
+# 2. Apply the schema once: see self-host/README.md (apply-schema.sh).
+# 3. docker compose up -d --build
+# Put a TLS reverse proxy (Caddy/Nginx/Cloudflare Tunnel) in front of :3000.
+services:
+  replay:
+    build:
+      context: .
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:?set VITE_SUPABASE_URL in .env}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY:?set VITE_SUPABASE_PUBLISHABLE_KEY in .env}
+    image: replay-selfhost
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+    ports:
+      - "${REPLAY_PORT:-3000}:3000"
+
+  # Durable retries: POST the retry worker every 5 minutes, retention daily.
+  # Requires LOVABLE_CRON_SECRET in .env (any long random value you generate;
+  # the name is historical — it is just the cron bearer secret).
+  cron:
+    image: curlimages/curl:latest
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      - replay
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        i=0
+        while true; do
+          curl -fsS -X POST -H "Authorization: Bearer $$LOVABLE_CRON_SECRET" \
+            http://replay:3000/api/public/retry-worker || true
+          i=$$((i+1))
+          if [ $$((i % 288)) -eq 0 ]; then
+            curl -fsS -X POST -H "Authorization: Bearer $$LOVABLE_CRON_SECRET" \
+              http://replay:3000/api/public/retention-worker || true
+          fi
+          sleep 300
+        done

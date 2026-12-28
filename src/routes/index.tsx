@@ -109,7 +109,7 @@ const FEATURES = [
   {
     icon: <Layers className="size-5" />,
     title: "Self-hosted architecture (roadmap)",
-    body: "Managed sending is live today; the tested Docker self-host pack is on the roadmap, not released yet.",
+    body: "Managed sending is live today; the Docker self-host pack is in the repo (beta).",
   },
   {
     icon: <Activity className="size-5" />,
@@ -300,7 +300,7 @@ function Index() {
           <ArchitectureFlow />
         </div>
         <p className="mt-4 text-sm text-muted-foreground">
-          Managed Replay delivers via Amazon SES from your verified domain; self-hosting (AGPL source public; Docker pack roadmap) would keep server and IP yours.{" "}
+          Managed Replay delivers via Amazon SES from your verified domain; self-hosting (AGPL source public; Docker pack beta) would keep server and IP yours.{" "}
           <Link to="/self-hosting" className="text-primary underline-offset-4 hover:underline">
             Self-hosting roadmap
           </Link>

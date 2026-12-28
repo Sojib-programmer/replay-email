@@ -30,7 +30,7 @@ const COMPARE: [string, string, string, string, string][] = [
   ["Mailboxes (receiving: managed pilot)", "1", "2", "3", "10"],
   ["“Powered by Replay” footer on sent email", "Yes", "Yes", "Yes", "Yes"],
   ["Forwarding aliases (concierge pilot)", "—", "2 (paid)", "5 (paid)", "25 (paid)"],
-  ["Self-hosting", "AGPL repo public; Docker roadmap", "Roadmap", "Roadmap", "Roadmap"],
+  ["Self-hosting", "AGPL repo public; Docker beta", "Beta (free)", "Beta (free)", "Beta (free)"],
 ];
 
 function Page() {
@@ -147,7 +147,7 @@ function Page() {
           ))}
         </div>
         <p className="mt-5 text-sm text-muted-foreground">
-          Honest limits: AGPL source is public, Docker self-host pack is roadmap — no
+          Honest limits: AGPL source is public, Docker self-host pack is beta in the repo — no
           self-hosted plan today. Forwarding is a paid concierge pilot we set up with you
           (aliases, not mailboxes; reserved names like support@ unavailable in phase 1).
         </p>

@@ -68,7 +68,7 @@ const DOC_FAQS = [
   ],
   [
     "Where is my data processed?",
-    "Managed sending is processed in the EU (Amazon SES, eu-north-1) today. The AGPL source is public; the tested Docker self-host pack is roadmap, so there is no supported self-hosted deployment yet.",
+    "Managed sending is processed in the EU (Amazon SES, eu-north-1) today. The AGPL source is public; the tested Docker self-host pack is beta in the repo, so there is no supported self-hosted deployment yet.",
   ],
   [
     "How do I migrate from Resend?",

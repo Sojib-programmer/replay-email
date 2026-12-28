@@ -5,11 +5,11 @@ export const FAQS = [
   },
   {
     q: "Is it open source?",
-    a: "Yes. The source repository is public under AGPL-3.0. The managed service is available today; the Docker self-host install pack is not yet released.",
+    a: "Yes. The source repository is public under AGPL-3.0. The managed service is available today; the Docker self-host install pack is in the repo (beta).",
   },
   {
     q: "What does self-hosted mean here?",
-    a: "Self-hosting means operating the app, database, and mail engine on your own infrastructure. Replay’s Docker self-host pack is planned, not currently available. Use the managed service today.",
+    a: "Self-hosting means operating the app, database, and mail engine on your own infrastructure. Replay’s Docker self-host pack is in the repo (beta) — you run app, database and mail engine yourself; managed is the supported path today.",
   },
   {
     q: "Does Replay support SMTP?",
@@ -25,7 +25,7 @@ export const FAQS = [
   },
   {
     q: "Is self-hosting available today?",
-    a: "No. The source is public, but the Docker self-host pack has not been released. There is no self-hosted plan to buy today.",
+    a: "The source and Docker self-host pack (beta) are public in the repo. There is no self-hosted plan to buy — self-hosting is free, you run it.",
   },
   {
     q: "How do I pay, and are taxes included?",
@@ -51,7 +51,7 @@ export const PLANS = [
       "No card — verify your domain",
       "API, mailbox, webhooks, full log",
       "One trial per workspace + domain",
-      "AGPL source public · Docker pack roadmap",
+      "AGPL source public · Docker pack beta",
     ],
     cta: "Start free trial",
   },
@@ -111,7 +111,7 @@ export const POSTS = [
     excerpt: "Control over IP reputation, data and cost is why Replay is infrastructure you own.",
     body: [
       "Transactional email sits on the critical path of signups, receipts and password resets. When a hosted provider owns the sending IP, the logs and the pricing, your product inherits their limits.",
-      "Replay is built toward that ownership path: managed sending is live today, while the Docker self-host pack (app, database and a mail engine such as Postal on your server) is on the roadmap; the AGPL source repository is public.",
+      "Replay is built toward that ownership path: managed sending is live today, and the Docker self-host pack (app, database and a mail engine such as Postal on your server) is in the repo (beta); the AGPL source repository is public.",
       "Suppressions are live; SMTP submission and saved templates are roadmap, not live yet. Starter templates load into Compose and copy-ready HTML is in Tools today.",
     ],
   },

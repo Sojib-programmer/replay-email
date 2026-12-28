@@ -39,8 +39,8 @@ the email API you own.
 
 > **Status, honestly:** the managed service is live and used in production
 > across the MarketSync ecosystem. Self-hosting is an ownership path in
-> progress — there is no production Docker install pack yet, SMTP submission
-> is roadmap, and the SDK/CLI in `packages/` are not on npm yet. See
+> progress — the Docker self-host pack is in the repo (beta, see
+> self-host/README.md), SMTP submission is roadmap, and the SDK/CLI in `packages/` are not on npm yet. See
 > [docs/self-hosting.md](docs/self-hosting.md) and
 > [docs/public-release.md](docs/public-release.md) for exactly what works
 > today and what does not.
@@ -106,6 +106,5 @@ Never commit real values; `.env` is git-ignored.
 Replay is open source under the [GNU Affero General Public License
 v3.0](LICENSE) (AGPL-3.0-only). Copyright (C) 2026 MarketSync Global.
 The Replay name and logo are trademarks of MarketSync Global; the license
-covers the code, not the brand. The Docker self-host install pack is still
-on the roadmap — see [docs/public-release.md](docs/public-release.md).
-in progress.
+covers the code, not the brand. The Docker self-host install pack is in the repo (beta) — see
+[self-host/README.md](self-host/README.md).

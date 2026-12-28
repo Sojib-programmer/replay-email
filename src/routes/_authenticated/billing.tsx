@@ -24,7 +24,7 @@ const PLANS = [
     price: "$0",
     period: "30 days, managed",
     icon: Server,
-    body: "200 emails total, no card, verified domain required. The AGPL source repo is public; the Docker self-host pack is on the roadmap — there is no self-hosted plan today.",
+    body: "200 emails total, no card, verified domain required. The AGPL source repo is public; the Docker self-host pack is beta in the repo — there is no self-hosted plan to buy.",
   },
   {
     name: "Launch",
@@ -160,9 +160,7 @@ function Page() {
                       ["eps", "EPS"],
                       ["airexpay", "Airexpay (verification)"],
                     ] as const
-                  )
-                    .filter(([rail]) => rail !== "airexpay" || plan?.airexpayPlans.includes(planId))
-                    .map(([rail, railLabel]) => (
+                  ).map(([rail, railLabel]) => (
                     <Button
                       key={rail}
                       variant="outline"

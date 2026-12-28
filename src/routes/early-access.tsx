@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { WordmarkInline } from "@/components/logo";
 import { seo } from "@/lib/seo";
 
-const d = "Get started with Replay, the managed transactional email API (open-source AGPL repo public; Docker self-host pack on the roadmap).";
+const d = "Get started with Replay, the managed transactional email API (open-source AGPL repo public; Docker self-host pack in the repo (beta)).";
 export const Route = createFileRoute("/early-access")({
   head: () => seo("/early-access", "Get started — Replay", d),
   component: Page,

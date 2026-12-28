@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { seo } from "@/lib/seo";
 
 const d =
-  "Managed Replay sends via Amazon SES today. Self-hosting — app, database and a Postal mail server on infrastructure you control — is the ownership path; its public install pack is on the roadmap.";
+  "Managed Replay sends via Amazon SES today. Self-hosting — app, database and a Postal mail server on infrastructure you control — is the ownership path; its Docker install pack is in the repo (beta).";
 export const Route = createFileRoute("/self-hosting")({
   head: () => seo("/self-hosting", "Self-hosting — Replay", d),
   component: Page,
@@ -14,12 +14,12 @@ function Page() {
     <PublicPage>
       <PageHero
         eyebrow="Self-hosting"
-        title="Open source (AGPL). Docker pack on the roadmap."
+        title="Open source (AGPL). Docker pack in the repo (beta)."
         lead={d}
       />
       <div className="grid gap-8 pb-4 text-[15px] leading-relaxed text-muted-foreground">
         <section>
-          <h2 className="text-xl font-semibold text-foreground">What you would run (roadmap)</h2>
+          <h2 className="text-xl font-semibold text-foreground">What you run</h2>
           <ul className="mt-3 list-disc space-y-1.5 pl-5">
             <li>The Replay web app and HTTP API.</li>
             <li>
@@ -48,14 +48,26 @@ function Page() {
             Open-source release
           </h2>
           <p className="mt-3">
-            The source repository is public under AGPL-3.0; the Docker install pack is on the roadmap. Managed Replay (SES) is live now.
+            The source repository is public under AGPL-3.0; the Docker install pack is in the repo (beta). Managed Replay (SES) is live now.
+          </p>
+        </section>
+        <section>
+          <h2 className="text-xl font-semibold text-foreground">Install (beta)</h2>
+          <ol className="mt-3 list-decimal space-y-1.5 pl-5">
+            <li>Create your own Supabase project and apply the schema with self-host/apply-schema.sh.</li>
+            <li>Copy .env.example to .env and fill in your Supabase and SES or Postal values.</li>
+            <li>Run docker compose up -d --build, then put a TLS reverse proxy in front.</li>
+          </ol>
+          <p className="mt-3">
+            Full guide: self-host/README.md in the repo. Beta means the pack is new — managed
+            Replay remains the supported deployment today.
           </p>
         </section>
         <section>
           <h2 className="text-xl font-semibold text-foreground">Costs</h2>
           <p className="mt-3">
-            There is no self-hosted price today because the public install pack is not released
-            yet. Managed Replay is live: free trial, then $9, $19 or $49/month.
+            Self-hosting is free — you pay your own server, database and mail engine. Managed
+            Replay is live: free trial, then $9, $19 or $49/month.
           </p>
         </section>
       </div>
