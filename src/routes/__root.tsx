@@ -98,6 +98,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
+      { name: "google-site-verification", content: "nqjMVJILujL3Q5iKdusvO8FuaipszkA3xV2_W0vs3Ag" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Replay — Email from your domain, with proof it arrived" },
       {
