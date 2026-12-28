@@ -2,9 +2,9 @@ import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-/** Official REPLAY lockup (Sojib, 28 Dec 2026 — Package A): the unchanged
- * black transparent wordmark, with the navy/mint email icon beside it.
- * Wordmark artwork is never redrawn; icon is decorative (alt=""). */
+/** Official REPLAY lockup (Sojib, 28 Dec 2026): the unchanged black
+ * transparent wordmark, with the backgroundless black/mint speed-mail
+ * icon beside it. Wordmark artwork is never redrawn; icon is decorative. */
 export function Logo({ className }: { className?: string }) {
   const [loaded, setLoaded] = useState(false);
   return (
