@@ -220,7 +220,7 @@ export async function sendMailboxFor(
     { from, to, subject: input.subject, text: input.body },
   );
   if (!result.ok) return { ok: false as const, error: result.message };
-  const outcome = mailboxSendOutcome(result.status);
+  const outcome = mailboxSendOutcome(result.status, result.error, domain.name);
   if (!outcome.ok)
     return {
       ok: false as const,
@@ -249,52 +249,103 @@ export async function sendMailboxFor(
   return { ok: true as const, id: result.id, status: result.status, from };
 }
 
-/** Inbound relay ingest. Owner = verified domain of first recipient.
- * Duplicate message_id is a no-op. Unknown domain: stored nowhere. */
+/** Inbound relay ingest (29 Dec 2026 fan-out). Every recipient whose
+ * domain is verified gets a copy under that domain's owner — multi-
+ * recipient mail no longer lands only with the first recipient.
+ * Unknown domains store nothing. Duplicate message_id per owner is a
+ * no-op. Stored-message plan quota is enforced on ingest. */
 export async function ingestInbound(mail: InboundMail) {
-  const recipients = mail.to.map((t) => parseAddress(t)).filter(Boolean) as string[];
+  const recipients = [...new Set(mail.to.map((t) => parseAddress(t)).filter(Boolean) as string[])];
   if (!recipients.length) return { ok: false, status: 400, error: "No valid recipient" };
-  const domainName = recipients[0]!.split("@")[1]!;
-  const { data: domain } = await supabaseAdmin
-    .from("domains")
-    .select("user_id, name")
-    .eq("name", domainName)
-    .eq("status", "verified")
-    .maybeSingle();
-  if (!domain) return { ok: false, status: 404, error: "No verified mailbox domain" };
-  const userId = domain.user_id as string;
-  const allow = await allowanceFor(userId);
-  if (!mailboxDomainAllowed(await usedMailboxDomains(userId), domainName, allow))
-    return { ok: false, status: 403, error: "Mailbox limit for plan" };
-  if (mail.messageId) {
-    const { data: existing } = await db
+  const domainsWanted = [...new Set(recipients.map((r) => r.split("@")[1]!))];
+  const owners = new Map<string, string[]>(); // userId -> recipient addresses
+  for (const domainName of domainsWanted) {
+    const { data: domain } = await supabaseAdmin
+      .from("domains")
+      .select("user_id, name")
+      .eq("name", domainName)
+      .eq("status", "verified")
+      .maybeSingle();
+    if (!domain) continue;
+    const userId = domain.user_id as string;
+    const mine = recipients.filter((r) => r.split("@")[1] === domainName);
+    owners.set(userId, [...(owners.get(userId) ?? []), ...mine]);
+  }
+  if (!owners.size) return { ok: false, status: 404, error: "No verified mailbox domain" };
+
+  const key = threadKeyFor(mail.subject, mail.inReplyTo);
+  const folder = inboundFolder(mail);
+  const attachmentNote = mail.attachments?.length
+    ? `\n\n[Attachments not stored yet: ${mail.attachments.map((a) => a.filename).join(", ")}]`
+    : "";
+  const stored: string[] = [];
+  let duplicates = 0;
+  let blocked = 0;
+  for (const [userId, mine] of owners) {
+    const allow = await allowanceFor(userId);
+    const used = await usedMailboxDomains(userId);
+    if (!mine.every((r) => mailboxDomainAllowed(used, r.split("@")[1]!, allow))) {
+      blocked++;
+      continue;
+    }
+    const { data: existingRows } = await db
       .from("mailbox_messages")
       .select("id")
-      .eq("user_id", userId)
-      .eq("message_id", mail.messageId)
-      .maybeSingle();
-    if (existing) return { ok: true, status: 200, duplicate: true, id: existing["id"] };
-  }
-  const key = threadKeyFor(mail.subject, mail.inReplyTo);
-  const { data, error } = await db
-    .from("mailbox_messages")
-    .insert({
+      .eq("user_id", userId);
+    if (((existingRows as unknown[] | null)?.length ?? 0) >= allow.storedMessages) {
+      blocked++;
+      continue;
+    }
+    if (mail.messageId) {
+      const { data: existing } = await db
+        .from("mailbox_messages")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("message_id", mail.messageId)
+        .maybeSingle();
+      if (existing) {
+        duplicates++;
+        stored.push(existing["id"] as string);
+        continue;
+      }
+    }
+    const row: Row = {
       user_id: userId,
-      folder: inboundFolder(mail),
+      folder,
       thread_key: key,
       message_id: mail.messageId ?? null,
       in_reply_to: mail.inReplyTo ?? null,
       from_address: parseAddress(mail.from) ?? mail.from,
       to_addresses: recipients,
       subject: mail.subject,
-      body_text: mail.text,
+      body_text: mail.text + attachmentNote,
       body_html: mail.html ?? null,
       snippet: snippetOf(mail.text),
       spam_verdict: mail.spamVerdict ?? null,
-    })
-    .select("id")
-    .single();
-  if (error || !data) return { ok: false, status: 500, error: "Could not store message" };
-  await touchThread(userId, key, mail.subject);
-  return { ok: true, status: 201, duplicate: false, id: data["id"], folder: inboundFolder(mail) };
+      cc_addresses: (mail.cc ?? []).map((c) => parseAddress(c)).filter(Boolean),
+      virus_verdict: mail.virusVerdict ?? null,
+      auth_verdicts: mail.authVerdicts ?? null,
+      attachments_meta: mail.attachments ?? [],
+    };
+    let { data, error } = await db.from("mailbox_messages").insert(row).select("id").single();
+    if (error && /cc_addresses|virus_verdict|auth_verdicts|attachments_meta/.test(error.message)) {
+      // Pre-migration fallback: store the message, drop the new columns.
+      const { cc_addresses: _cc, virus_verdict: _v, auth_verdicts: _a, attachments_meta: _m, ...base } = row;
+      ({ data, error } = await db.from("mailbox_messages").insert(base).select("id").single());
+    }
+    if (error || !data) return { ok: false, status: 500, error: "Could not store message" };
+    stored.push(data["id"] as string);
+    await touchThread(userId, key, mail.subject);
+  }
+  if (!stored.length)
+    return { ok: false, status: 403, error: "Mailbox limit for plan" };
+  return {
+    ok: true,
+    status: duplicates === stored.length ? 200 : 201,
+    duplicate: duplicates === stored.length,
+    id: stored[0],
+    stored: stored.length,
+    blocked,
+    folder,
+  };
 }

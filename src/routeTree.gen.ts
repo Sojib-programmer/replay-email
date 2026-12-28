@@ -24,6 +24,7 @@ import { Route as DocsRouteImport } from './routes/docs'
 import { Route as DownloadRouteImport } from './routes/download'
 import { Route as DpaRouteImport } from './routes/dpa'
 import { Route as EarlyAccessRouteImport } from './routes/early-access'
+import { Route as EmailActivityRouteImport } from './routes/email-activity'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
@@ -158,6 +159,11 @@ const DpaRoute = DpaRouteImport.update({
 const EarlyAccessRoute = EarlyAccessRouteImport.update({
   id: '/early-access',
   path: '/early-access',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmailActivityRoute = EmailActivityRouteImport.update({
+  id: '/email-activity',
+  path: '/email-activity',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqRoute = FaqRouteImport.update({
@@ -491,6 +497,7 @@ export interface FileRoutesByFullPath {
   '/download': typeof DownloadRoute
   '/dpa': typeof DpaRoute
   '/early-access': typeof EarlyAccessRoute
+  '/email-activity': typeof EmailActivityRoute
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -568,6 +575,7 @@ export interface FileRoutesByTo {
   '/download': typeof DownloadRoute
   '/dpa': typeof DpaRoute
   '/early-access': typeof EarlyAccessRoute
+  '/email-activity': typeof EmailActivityRoute
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -647,6 +655,7 @@ export interface FileRoutesById {
   '/download': typeof DownloadRoute
   '/dpa': typeof DpaRoute
   '/early-access': typeof EarlyAccessRoute
+  '/email-activity': typeof EmailActivityRoute
   '/faq': typeof FaqRoute
   '/features': typeof FeaturesRoute
   '/how-it-works': typeof HowItWorksRoute
@@ -726,6 +735,7 @@ export interface FileRouteTypes {
     | '/download'
     | '/dpa'
     | '/early-access'
+    | '/email-activity'
     | '/faq'
     | '/features'
     | '/how-it-works'
@@ -803,6 +813,7 @@ export interface FileRouteTypes {
     | '/download'
     | '/dpa'
     | '/early-access'
+    | '/email-activity'
     | '/faq'
     | '/features'
     | '/how-it-works'
@@ -881,6 +892,7 @@ export interface FileRouteTypes {
     | '/download'
     | '/dpa'
     | '/early-access'
+    | '/email-activity'
     | '/faq'
     | '/features'
     | '/how-it-works'
@@ -960,6 +972,7 @@ export interface RootRouteChildren {
   DownloadRoute: typeof DownloadRoute
   DpaRoute: typeof DpaRoute
   EarlyAccessRoute: typeof EarlyAccessRoute
+  EmailActivityRoute: typeof EmailActivityRoute
   FaqRoute: typeof FaqRoute
   FeaturesRoute: typeof FeaturesRoute
   HowItWorksRoute: typeof HowItWorksRoute
@@ -1115,6 +1128,13 @@ declare module '@tanstack/react-router' {
       path: '/early-access'
       fullPath: '/early-access'
       preLoaderRoute: typeof EarlyAccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/email-activity': {
+      id: '/email-activity'
+      path: '/email-activity'
+      fullPath: '/email-activity'
+      preLoaderRoute: typeof EmailActivityRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faq': {
@@ -1611,6 +1631,7 @@ const rootRouteChildren: RootRouteChildren = {
   DownloadRoute: DownloadRoute,
   DpaRoute: DpaRoute,
   EarlyAccessRoute: EarlyAccessRoute,
+  EmailActivityRoute: EmailActivityRoute,
   FaqRoute: FaqRoute,
   FeaturesRoute: FeaturesRoute,
   HowItWorksRoute: HowItWorksRoute,

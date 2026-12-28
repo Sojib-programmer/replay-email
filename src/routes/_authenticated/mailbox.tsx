@@ -40,6 +40,8 @@ import {
   foldThread,
   groupThreads,
   INBOUND_BANNER,
+  RECEIVING_MX,
+  RECEIVING_SETUP,
   shouldShowInboundBanner,
   inFolder,
   matchesSearch,
@@ -258,12 +260,16 @@ function MailboxPage() {
       <ol className="dash-card mb-4 grid gap-3 p-4 text-sm sm:grid-cols-3 sm:p-5" aria-label="Getting started">
         <li><strong>1. Your domain</strong><span className="block text-muted-foreground">Add it under Domains. We show one simple record to copy.</span></li>
         <li><strong>2. Write and send</strong><span className="block text-muted-foreground">Tap Compose. Save a draft anytime, send when ready.</span></li>
-        <li><strong>3. Receiving</strong><span className="block text-muted-foreground">Not self-serve yet — outbound only until we enable receiving (MX + relay) for your domain.</span></li>
+        <li><strong>3. Receiving</strong><span className="block text-muted-foreground">We enable it per domain, then one MX record points replies into this inbox.</span></li>
       </ol>
       {shouldShowInboundBanner(messages) ? (
         <div role="status" className="mb-4 rounded-2xl border border-warning/30 bg-warning/[0.07] px-4 py-3.5 text-sm leading-relaxed">
           <span className="font-semibold">Outbound only.</span>{" "}
           <span className="text-muted-foreground">{INBOUND_BANNER}</span>
+          <span className="mt-2 block text-muted-foreground">{RECEIVING_SETUP}</span>
+          <code className="mt-2 block overflow-x-auto rounded-lg bg-background/60 px-3 py-2 font-mono text-xs">
+            MX&nbsp;&nbsp;@&nbsp;&nbsp;{RECEIVING_MX.priority}&nbsp;&nbsp;{RECEIVING_MX.host}
+          </code>
         </div>
       ) : null}
       <div className="grid gap-4 lg:grid-cols-[180px_minmax(0,1fr)]">

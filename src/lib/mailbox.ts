@@ -42,6 +42,7 @@ export const mailboxSendSchema = z.object({
 export const inboundMailSchema = z.object({
   from: z.string().trim().min(3).max(500),
   to: z.array(z.string().trim().min(3).max(500)).min(1).max(50),
+  cc: z.array(z.string().trim().min(3).max(500)).max(50).optional(),
   subject: z.string().max(500).default(""),
   text: z.string().max(500_000).default(""),
   html: z.string().max(1_000_000).optional(),
@@ -49,6 +50,23 @@ export const inboundMailSchema = z.object({
   inReplyTo: z.string().trim().max(500).optional(),
   spamVerdict: z.enum(["PASS", "FAIL", "GRAY", "PROCESSING_FAILED"]).optional(),
   virusVerdict: z.enum(["PASS", "FAIL", "GRAY", "PROCESSING_FAILED"]).optional(),
+  authVerdicts: z
+    .object({
+      spf: z.string().max(100).optional(),
+      dkim: z.string().max(100).optional(),
+      dmarc: z.string().max(100).optional(),
+    })
+    .optional(),
+  attachments: z
+    .array(
+      z.object({
+        filename: z.string().max(500),
+        mimeType: z.string().max(200).optional(),
+        size: z.number().int().nonnegative().max(100_000_000).optional(),
+      }),
+    )
+    .max(50)
+    .optional(),
 });
 export type InboundMail = z.infer<typeof inboundMailSchema>;
 
@@ -177,16 +195,40 @@ export function mailboxDomainAllowed(
 }
 
 /** A provider-level failure is not a successful mailbox send: the
- * draft must be kept and the error surfaced, never saved as Sent. */
-export function mailboxSendOutcome(status: "queued" | "sent" | "failed"): {
-  ok: boolean;
-  error?: string;
-} {
-  return status === "failed"
-    ? {
-        ok: false,
-        error:
-          "Sending failed at the provider. Your draft is kept — check the From domain under Domains, then try again. The email log has the exact reason.",
-      }
-    : { ok: true };
+ * draft must be kept and the error surfaced, never saved as Sent.
+ * The exact provider reason is mapped to a plain action — never the
+ * raw provider/identity internals (29 Dec: tx.interactalk.com was
+ * verified in Replay but its sending identity was not yet activated,
+ * and the generic message sent the user hunting). */
+export function mailboxSendOutcome(
+  status: "queued" | "sent" | "failed",
+  providerError?: string | null,
+  fromDomain?: string,
+): { ok: boolean; error?: string } {
+  if (status !== "failed") return { ok: true };
+  const raw = providerError ?? "";
+  if (/not authorized to perform|AccessDenied|identity.*not.*(verified|found)|not verified/i.test(raw))
+    return {
+      ok: false,
+      error: `Sending is not activated for ${fromDomain ?? "this From domain"} yet — the domain is verified, but its sending permission is still pending on our side. Your draft is kept. Send from another verified domain, or ask us to activate this one.`,
+    };
+  if (/suppressed|bounce|complaint/i.test(raw))
+    return {
+      ok: false,
+      error:
+        "That recipient is suppressed (a previous bounce or complaint), so we did not send. Your draft is kept — check Suppressions, then try another address.",
+    };
+  return {
+    ok: false,
+    error:
+      "Sending failed at the provider. Your draft is kept — check the From domain under Domains, then try again. The email log has the exact reason.",
+  };
 }
+
+/** Receiving setup shown in the mailbox: the exact MX a domain owner
+ * adds so replies land in this inbox. Managed activation — pointing
+ * MX here before we enable the domain stores nothing, so the copy
+ * says ask first. Never break existing root mail blindly. */
+export const RECEIVING_MX = { priority: 10, host: "inbound-smtp.eu-north-1.amazonaws.com" } as const;
+export const RECEIVING_SETUP =
+  "Receiving is enabled per domain by us (managed setup). Ask us to enable your domain first — then add the MX record below and replies land in this inbox. Do not replace existing MX records until we confirm, or your current mail will break.";
