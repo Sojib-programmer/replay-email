@@ -5,7 +5,7 @@
 const baseUrl = (process.env.REPLAY_BASE_URL ?? "https://replay.email").replace(/\/$/, "");
 const apiKey = process.env.REPLAY_API_KEY;
 
-const HELP = `Replay CLI v1.01
+const HELP = `Replay CLI v0.2.0
 
 Usage:
   replay send --from <address> --to <address> --subject <text> (--text <body> | --html <body>)
