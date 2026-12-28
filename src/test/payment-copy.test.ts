@@ -41,6 +41,11 @@ describe("payment copy: capability, not backend", () => {
     expect(pricing).toContain("Card (USD)");
     expect(pricing).toContain("Invoice (USD)");
     expect(pricing).toContain("Local payment (BDT)");
+    expect(pricing).toContain("Pay yearly. Get 2 months free.");
+    expect(pricing).toContain("$90");
+    expect(pricing).toContain("$190");
+    expect(pricing).toContain("$490");
+    expect(pricing).toContain("365 days");
     expect(pricing).toContain("Powered by");
     expect(pricing).not.toContain("AutomationShowcase");
     expect(pricing).not.toContain("AgentFlow");

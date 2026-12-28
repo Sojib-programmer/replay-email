@@ -1,13 +1,11 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 import {
+  basePlanFor,
   DEFAULT_BDT_PER_USD,
   evaluatePaymentActivation,
-  evaluatePaymentReversal,
-  isReversalEvent,
   priceFor,
   resolvePaymentLink,
-  isRailOffered,
   isCreditPack,
   type Purchasable,
   type PaymentRail,
@@ -42,13 +40,11 @@ const db = supabaseAdmin as unknown as {
 const RAIL_LABEL: Record<PaymentRail, string> = {
   whop: "Whop (international card; REPLAY product/payout setup pending)",
   contra: "Contra (international invoice; includes $15 Contra fee)",
-  eps: "EPS via Pay Core (Bangladesh card / bKash / Nagad; monthly re-checkout, no auto-renew)",
+  eps: "EPS via Pay Core (Bangladesh card / bKash / Nagad; re-checkout each period, no auto-renew)",
   airexpay: "Airexpay (internal verification — checkout not live for customers yet)",
 };
 
 export async function createPaymentRequestFor(userId: string, plan: Purchasable, rail: PaymentRail) {
-  if (!isRailOffered(rail, plan, process.env))
-    return { ok: false as const, error: "That payment option is not available." };
   if (!isCreditPack(plan) && isPaidActive(await getAccountPlan(userId)))
     return { ok: false as const, error: "A paid plan is already active." };
   const { data: domains } = await supabaseAdmin
@@ -124,7 +120,6 @@ export async function applyPaymentWebhook(event: PaymentWebhookEvent) {
         providerEventId: (data['provider_event_id'] as string | null) ?? null,
       }
     : null;
-  if (isReversalEvent(event)) return applyPaymentReversal(req, event);
   const verdict = evaluatePaymentActivation(req, event);
   if (!verdict.ok) return { ok: false, status: 422, error: verdict.message, name: verdict.name };
   if (verdict.duplicate) return { ok: true, status: 200, duplicate: true };
@@ -149,7 +144,8 @@ export async function applyPaymentWebhook(event: PaymentWebhookEvent) {
   const { error: planError } = await db.from("account_plans").upsert(
     {
       user_id: req!.userId,
-      plan: req!.plan,
+      // Yearly pack activates its base plan for 365 days (verdict period).
+      plan: basePlanFor(req!.plan) ?? req!.plan,
       status: "active",
       source: "payment",
       current_period_end: verdict.periodEnd,
@@ -167,37 +163,4 @@ export async function applyPaymentWebhook(event: PaymentWebhookEvent) {
     })
     .eq("id", req!.id);
   return { ok: true, status: 200, activated: true, plan: req!.plan };
-}
-
-/** Refund/dispute: close the request first (so it can never activate or
- *  re-grant), then take back what it bought. Credits already spent on
- *  delivered mail cannot be unsent; the unspent balance drops to zero. */
-async function applyPaymentReversal(req: StoredPaymentRequest | null, event: PaymentWebhookEvent) {
-  const verdict = evaluatePaymentReversal(req, event);
-  if (!verdict.ok) return { ok: false, status: 422, error: verdict.message, name: verdict.name };
-  if (verdict.duplicate) return { ok: true, status: 200, duplicate: true };
-  const now = new Date().toISOString();
-  const { error: closeError } = await supabaseAdmin
-    .from("payment_requests")
-    .update({ status: "refunded", updated_at: now })
-    .eq("id", req!.id);
-  if (closeError) return { ok: false, status: 500, error: "Could not record the refund" };
-  if (!verdict.revoke) return { ok: true, status: 200, refunded: true, revoked: false };
-
-  if (isCreditPack(req!.plan)) {
-    const { error } = await supabaseAdmin
-      .from("credit_grants")
-      .update({ remaining: 0, expires_at: now })
-      .eq("payment_request_id", req!.id);
-    if (error) return { ok: false, status: 500, error: "Could not revoke credits" };
-    return { ok: true, status: 200, refunded: true, revoked: true, plan: req!.plan };
-  }
-  const { error } = await supabaseAdmin
-    .from("account_plans")
-    .update({ status: "cancelled", updated_at: now })
-    .eq("user_id", req!.userId)
-    .eq("source", "payment")
-    .eq("plan", req!.plan);
-  if (error) return { ok: false, status: 500, error: "Could not cancel the plan" };
-  return { ok: true, status: 200, refunded: true, revoked: true, plan: req!.plan };
 }

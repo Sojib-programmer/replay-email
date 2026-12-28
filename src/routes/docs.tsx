@@ -386,13 +386,14 @@ export function isFromReplay(rawBody, headers, secret) {
               ["Launch", "$9/month", "10,000/month · 120/min · 2 mailboxes · 2 forwarding aliases"],
               ["Starter", "$19/month", "50,000/month · 300/min · 3 mailboxes · 5 aliases"],
               ["Growth", "$49/month", "200,000/month · 600/min · 10 mailboxes · 25 aliases"],
+              ["Yearly pack", "$90 / $190 / $490 per year", "Launch / Starter / Growth for 365 days, same monthly quota — 2 months free vs monthly"],
               ["Credit packs", "$5 / $10", "5,000 / 15,000 extra sends, valid 12 months, used after monthly quota"],
             ]}
           />
           <Note>
             Hard cap, always: sending pauses at your quota — no automatic overage charges, ever.
-            Paid plans activate only after verified payment, for one 30-day period; renewal is
-            manual today. Checkout options and exact totals are shown in Billing before you pay.
+            Paid plans activate only after verified payment, for 30 days monthly or 365 days
+            yearly; renewal is manual today. Checkout options and exact totals are shown in Billing before you pay.
             SMTP sends count toward the same quota and rate limits as API sends.
           </Note>
         </Section>

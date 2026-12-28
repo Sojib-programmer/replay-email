@@ -76,7 +76,7 @@ function Page() {
   const [payResult, setPayResult] = useState<string | null>(null);
   const [payLink, setPayLink] = useState<string | null>(null);
   const payMutation = useMutation({
-    mutationFn: (v: { plan: "launch" | "starter" | "growth" | "pack5k" | "pack15k"; rail: "whop" | "contra" | "eps" | "airexpay" }) =>
+    mutationFn: (v: { plan: "launch" | "starter" | "growth" | "launch_yearly" | "starter_yearly" | "growth_yearly" | "pack5k" | "pack15k"; rail: "whop" | "contra" | "eps" | "airexpay" }) =>
       pay({ data: v }),
     onSuccess: (r) => {
       if (!r.ok) return void toast.error(r.error);
@@ -135,17 +135,20 @@ function Page() {
           className="mb-4"
         >
           <p className="text-sm leading-relaxed text-muted-foreground">
-            Launch $9/month · Starter $19/month · Growth $49/month on Whop. Contra adds a $15 fee (customer pays
-            $24 / $34 / $64 — for Launch, Whop or EPS is better value). EPS charges ৳1,098 / ৳2,318 / ৳5,978 in BDT (rate assumption ৳122/$) for
-            Bangladesh card, bKash and Nagad, monthly re-checkout with no auto-renew. Pay-as-you-go credits: $5 for 5,000 or $10 for 15,000 (EPS ৳610 / ৳1,220; Contra $20 / $25 total incl. $15 fee — Whop/EPS better value), valid 12 months, used only after your monthly quota, hard cap at quota + credits. No charge happens on Replay: you pay on the
+            Launch $9/month · Starter $19/month · Growth $49/month on Whop. Yearly pack: Launch $90/year · Starter $190/year · Growth $490/year — 2 months free, one payment for 365 days at the same monthly quota. Contra adds a $15 fee (monthly customer pays
+            $24 / $34 / $64 — for Launch, Whop or EPS is better value). EPS charges ৳1,098 / ৳2,318 / ৳5,978 monthly (yearly ৳10,980 / ৳23,180 / ৳59,780) in BDT (rate assumption ৳122/$) for
+            Bangladesh card, bKash and Nagad, re-checkout each period with no auto-renew. Pay-as-you-go credits: $5 for 5,000 or $10 for 15,000 (EPS ৳610 / ৳1,220; Contra $20 / $25 total incl. $15 fee — Whop/EPS better value), valid 12 months, used only after your monthly quota, hard cap at quota + credits. No charge happens on Replay: you pay on the
             rail, and your plan activates after verified payment.
           </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {(
               [
                 ["launch", "Launch — $9/month"],
                 ["starter", "Starter — $19/month"],
                 ["growth", "Growth — $49/month"],
+                ["launch_yearly", "Launch yearly — $90/year · 2 months free"],
+                ["starter_yearly", "Starter yearly — $190/year · 2 months free"],
+                ["growth_yearly", "Growth yearly — $490/year · 2 months free"],
                 ["pack5k", "Credits 5,000 — $5 one-time"],
                 ["pack15k", "Credits 15,000 — $10 one-time"],
               ] as const

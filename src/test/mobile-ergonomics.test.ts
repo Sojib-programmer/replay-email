@@ -7,11 +7,14 @@ const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 // 26 Dec 2026 mobile ergonomics: hero pills, discoverable table scroll,
 // compact proof wall, no 224px min-width overflow in dashboard filters.
 describe("mobile ergonomics", () => {
-  it("hero pricing is pills, not a run-on string", () => {
+  it("hero showcases the free trial only, no pricing pills", () => {
     const home = read("src/routes/index.tsx");
-    expect(home).toContain('aria-label="Pricing at a glance"');
     expect(home).toContain("Free trial · 200 emails · no card");
-    expect(home).not.toContain("Free trial 200 emails, no card · Launch");
+    expect(home).not.toContain('aria-label="Pricing at a glance"');
+    expect(home).not.toContain("Launch $9/mo · 10,000");
+    expect(home).not.toContain("Starter $19/mo · 50,000");
+    expect(home).not.toContain("Growth $49/mo · 200,000");
+    expect(home).not.toContain("Start free, $9 when you grow");
   });
 
   it("wide tables carry a mobile swipe cue and edge fade", () => {

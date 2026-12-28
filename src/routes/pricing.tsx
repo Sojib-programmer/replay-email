@@ -7,20 +7,27 @@ import { seo } from "@/lib/seo";
 import { FAQS, PLANS } from "@/lib/site-content";
 
 const d =
-  "Try Replay with 200 emails over 30 days, no card required. Monthly plans start at $9 for 10,000 emails, $19 for 50,000, or $49 for 200,000. No surprise overage charges.";
+  "Try Replay with 200 emails over 30 days, no card required. Monthly plans start at $9 for 10,000 emails; yearly packs from $90/year (2 months free). No surprise overage charges.";
 export const Route = createFileRoute("/pricing")({
   head: () => seo("/pricing", "Pricing — Replay", d),
   component: Page,
 });
 
+const YEARLY = [
+  { name: "Launch yearly", price: "$90", quota: "10,000 emails/month", plan: "launch" as const },
+  { name: "Starter yearly", price: "$190", quota: "50,000 emails/month", plan: "starter" as const },
+  { name: "Growth yearly", price: "$490", quota: "200,000 emails/month", plan: "growth" as const },
+] as const;
+
 const PAYMENT_OPTIONS = [
-  { name: "Card (USD)", body: "International card, one 30-day period. Any renewal terms shown before you pay." },
+  { name: "Card (USD)", body: "International card, monthly or yearly period. Any renewal terms shown before you pay." },
   { name: "Invoice (USD)", body: "Request an invoice in Billing. Exact total up front; renew manually each period." },
   { name: "Local payment (BDT)", body: "Bangladesh card, bKash or Nagad. Renew manually — never charged automatically." },
 ] as const;
 
 const COMPARE: [string, string, string, string, string][] = [
   ["Monthly emails included", "200 total (trial)", "10,000", "50,000", "200,000"],
+  ["Yearly pack (2 months free)", "—", "$90/year", "$190/year", "$490/year"],
   ["Over quota", "Trial cap", "Hard cap — no surprise overage", "Hard cap — no surprise overage", "Hard cap — no surprise overage"],
   ["Free trial", "200 total, no card", "Included", "Included", "Included"],
   ["Verified domains + signed webhooks", "Yes", "Yes", "Yes", "Yes"],
@@ -80,6 +87,36 @@ function Page() {
         Replay” footer on every plan.
       </p>
 
+      <Reveal as="section" aria-label="Yearly packs" className="py-10 sm:py-12">
+        <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Yearly pack</p>
+        <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Pay yearly. Get 2 months free.</h2>
+        <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
+          One payment covers 365 days at the same monthly quota, resetting each calendar
+          month with the same hard cap. Start free, then choose the yearly pack in Billing —
+          exact total, tax and fees included, shown before you pay. Invoice and local
+          payment never auto-renew.
+        </p>
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          {YEARLY.map((y, i) => (
+            <Reveal key={y.name} as="article" delay={i * 70} className="premium-card flex flex-col rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]">
+              <h3 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">{y.name}</h3>
+              <p className="mt-3 text-[2.25rem] leading-none font-semibold tracking-[-0.03em] tabular-nums">
+                {y.price}
+                <span className="ml-1 text-sm font-normal tracking-normal text-muted-foreground">/year</span>
+              </p>
+              <p className="mt-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+                {y.quota} for 12 months · 2 months free vs monthly · hard cap, no overage.
+              </p>
+              <Button asChild variant="outline" size="lg" className="mt-6 w-full">
+                <Link to="/auth" search={{ mode: "signup", plan: y.plan }}>
+                  Start free, then go yearly
+                </Link>
+              </Button>
+            </Reveal>
+          ))}
+        </div>
+      </Reveal>
+
       <Reveal as="section" aria-label="Compare plans" className="py-10 sm:py-12">
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">Compare</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Every plan, side by side</h2>
@@ -123,7 +160,8 @@ function Page() {
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Pay your way</h2>
         <p className="mt-3 max-w-2xl leading-relaxed text-muted-foreground">
           Exact total — tax and fees included — shown in Billing before you pay. Your plan
-          starts once payment is confirmed, for one 30-day period.
+          starts once payment is confirmed, for the period you chose: 30 days monthly or
+          365 days yearly.
         </p>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           {PAYMENT_OPTIONS.map((r, i) => (
@@ -139,7 +177,7 @@ function Page() {
         <p className="text-xs font-semibold tracking-[0.16em] text-primary uppercase">FAQ</p>
         <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Questions, answered</h2>
         <div className="mt-8 divide-y rounded-2xl border bg-card">
-          {FAQS.filter((f) => /trial|managed plan|pay|self-hosting available|cancel/i.test(f.q)).map((f) => (
+          {FAQS.filter((f) => /trial|managed plan|yearly|pay|self-hosting available|cancel/i.test(f.q)).map((f) => (
             <details key={f.q} className="group px-6 py-5">
               <summary className="cursor-pointer font-medium">{f.q}</summary>
               <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">{f.a}</p>

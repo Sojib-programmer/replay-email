@@ -17,7 +17,11 @@ export const FAQS = [
   },
   {
     q: "Can I buy a managed plan?",
-    a: "Yes. Launch is $9/month for 10,000 emails, Starter is $19/month for 50,000, and Growth is $49/month for 200,000. Sending pauses at your available limit, with no automatic overage charges. Choose a payment option in Billing; your plan starts once payment is confirmed, for one 30-day billing period.",
+    a: "Yes. Launch is $9/month for 10,000 emails, Starter is $19/month for 50,000, and Growth is $49/month for 200,000. Sending pauses at your available limit, with no automatic overage charges. Choose a payment option in Billing; your plan starts once payment is confirmed, for one 30-day billing period — or choose a yearly pack for 365 days.",
+  },
+  {
+    q: "Is there a yearly pack?",
+    a: "Yes. Launch yearly is $90/year, Starter yearly is $190/year and Growth yearly is $490/year — 2 months free versus paying monthly. One payment covers 365 days at the same monthly quota, resetting each calendar month with the same hard cap and no overage charge. Choose it in Billing after your free trial; the exact total, tax and fees included, is shown before you pay, and invoice or local payment never auto-renews.",
   },
   {
     q: "Is there a free trial?",
@@ -33,7 +37,7 @@ export const FAQS = [
   },
   {
     q: "Does a paid plan auto-renew, and can I cancel?",
-    a: "A paid plan runs for one 30-day billing period. Invoice and local-payment options are renewed manually each period, with no automatic charge; if a card option renews, its terms are shown before you pay. Not renewing simply lets the period end. Your data export and deletion rights are described in the privacy policy and DPA.",
+    a: "A monthly plan runs for one 30-day billing period; a yearly pack runs for 365 days. Invoice and local-payment options are renewed manually each period, with no automatic charge; if a card option renews, its terms are shown before you pay. Not renewing simply lets the period end. Your data export and deletion rights are described in the privacy policy and DPA.",
   },
   {
     q: "How are API keys stored?",

@@ -15,14 +15,34 @@ export const PAID_PLANS = ["launch", "starter", "growth"] as const;
 export type PaidPlan = (typeof PAID_PLANS)[number];
 
 export const PLAN_PRICES_USD: Record<PaidPlan, number> = { launch: 9, starter: 19, growth: 49 };
+/** Yearly pack: one payment, 365 days, same monthly quota each calendar
+ *  month. Priced at 10x monthly — 2 months free vs paying monthly.
+ *  Activates the base plan; no yearly checkout link = invoice fallback. */
+export const YEARLY_PLANS = ["launch_yearly", "starter_yearly", "growth_yearly"] as const;
+export type YearlyPlan = (typeof YEARLY_PLANS)[number];
+export const YEARLY_PRICES_USD: Record<YearlyPlan, number> = {
+  launch_yearly: 90,
+  starter_yearly: 190,
+  growth_yearly: 490,
+};
 export const CREDIT_PACKS_USD = { pack5k: 5, pack15k: 10 } as const;
 export type CreditPack = keyof typeof CREDIT_PACKS_USD;
-export const PURCHASABLE = [...PAID_PLANS, "pack5k", "pack15k"] as const;
+export const PURCHASABLE = [...PAID_PLANS, ...YEARLY_PLANS, "pack5k", "pack15k"] as const;
 export type Purchasable = (typeof PURCHASABLE)[number];
 export const isCreditPack = (p: Purchasable): p is CreditPack => p in CREDIT_PACKS_USD;
+export const isYearlyPlan = (p: Purchasable): p is YearlyPlan => p in YEARLY_PRICES_USD;
+/** Base account plan a purchase activates (yearly -> its monthly plan). */
+export function basePlanFor(p: Purchasable): PaidPlan | null {
+  if (isCreditPack(p)) return null;
+  return isYearlyPlan(p) ? (p.replace("_yearly", "") as PaidPlan) : p;
+}
 
 export function priceFor(plan: Purchasable, rail: PaymentRail, bdtPerUsd = DEFAULT_BDT_PER_USD) {
-  const usd = isCreditPack(plan) ? CREDIT_PACKS_USD[plan] : PLAN_PRICES_USD[plan];
+  const usd = isCreditPack(plan)
+    ? CREDIT_PACKS_USD[plan]
+    : isYearlyPlan(plan)
+      ? YEARLY_PRICES_USD[plan]
+      : PLAN_PRICES_USD[plan];
   if (rail === "eps") return { amount: Math.round(usd * bdtPerUsd), currency: "BDT" as const };
   // Contra Free adds a $15/payment fee: plans $24/$34/$64, packs $20/$25 total.
   if (rail === "contra") return { amount: usd + 15, currency: "USD" as const };
@@ -35,18 +55,11 @@ export const paymentRequestSchema = z.object({
 });
 export type PaymentRequestInput = z.infer<typeof paymentRequestSchema>;
 
-export type PaymentStatus =
-  | "requested"
-  | "paid"
-  | "activated"
-  | "failed"
-  | "cancelled"
-  | "refunded";
+export type PaymentStatus = "requested" | "paid" | "activated" | "failed" | "cancelled";
 const NEXT: Record<PaymentStatus, PaymentStatus[]> = {
-  requested: ["paid", "failed", "cancelled", "refunded"],
-  paid: ["activated", "failed", "refunded"],
-  activated: ["refunded"],
-  refunded: [],
+  requested: ["paid", "failed", "cancelled"],
+  paid: ["activated", "failed"],
+  activated: [],
   failed: ["requested"],
   cancelled: ["requested"],
 };
@@ -67,18 +80,6 @@ export function resolvePaymentLink(
   return url && /^https:\/\//.test(url) ? url : null;
 }
 
-/** Rails that are not customer-live yet. A gated rail is offered for a
- *  purchasable only once its hosted link is configured; otherwise it is
- *  neither shown in Billing nor accepted by the server. */
-export const GATED_RAILS: readonly PaymentRail[] = ["airexpay"];
-export function isRailOffered(
-  rail: PaymentRail,
-  plan: Purchasable,
-  env: Record<string, string | undefined>,
-): boolean {
-  return !GATED_RAILS.includes(rail) || resolvePaymentLink(rail, plan, env) !== null;
-}
-
 export const paymentWebhookSchema = z.object({
   event_id: z.string().trim().min(1).max(200),
   request_id: z.string().uuid(),
@@ -86,7 +87,7 @@ export const paymentWebhookSchema = z.object({
   plan: z.enum(PURCHASABLE),
   amount: z.number().positive(),
   currency: z.enum(["USD", "BDT"]),
-  status: z.enum(["paid", "failed", "refunded", "disputed"]),
+  status: z.enum(["paid", "failed"]),
 });
 export type PaymentWebhookEvent = z.infer<typeof paymentWebhookSchema>;
 
@@ -128,33 +129,10 @@ export function evaluatePaymentActivation(
   return {
     ok: true,
     duplicate: false,
-    periodEnd: new Date(now.getTime() + (isCreditPack(req.plan) ? 365 : 30) * 86_400_000).toISOString(),
+    periodEnd: new Date(
+      now.getTime() + (isCreditPack(req.plan) || isYearlyPlan(req.plan) ? 365 : 30) * 86_400_000,
+    ).toISOString(),
   };
-}
-
-export const isReversalEvent = (event: PaymentWebhookEvent) =>
-  event.status === "refunded" || event.status === "disputed";
-
-export type ReversalVerdict =
-  | { ok: true; duplicate: false; revoke: boolean }
-  | { ok: true; duplicate: true }
-  | { ok: false; name: string; message: string };
-
-/** Refund or dispute: money went back, so what it bought goes back too.
- *  Any refund is treated as a full reversal. `revoke` is true when the
- *  request had been activated; a request refunded before activation is
- *  only closed, so a late paid event can no longer activate it. */
-export function evaluatePaymentReversal(
-  req: StoredPaymentRequest | null,
-  event: PaymentWebhookEvent,
-): ReversalVerdict {
-  if (!req) return { ok: false, name: "not_found", message: "Payment request not found." };
-  if (!isReversalEvent(event))
-    return { ok: false, name: "not_reversal", message: "Event is not a refund or dispute." };
-  if (req.plan !== event.plan || req.rail !== event.rail)
-    return { ok: false, name: "mismatch", message: "Plan or rail does not match request." };
-  if (req.status === "refunded") return { ok: true, duplicate: true };
-  return { ok: true, duplicate: false, revoke: req.status === "activated" };
 }
 
 /** Constant-time-ish shared-secret check for the payment webhook header. */

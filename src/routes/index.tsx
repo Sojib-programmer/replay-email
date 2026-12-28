@@ -28,7 +28,7 @@ import { ORGANIZATION, seo, SITE } from "@/lib/seo";
 import { FAQS, PLANS } from "@/lib/site-content";
 
 const description =
-  "Replay runs the email behind a whole ecosystem of live products — sent from your own domain, with proof it arrived. Start free, $9 when you grow. No card to try.";
+  "Replay runs the email behind a whole ecosystem of live products — sent from your own domain, with proof it arrived. Start with a free trial: 200 emails, no card.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -175,18 +175,12 @@ function Index() {
               <Link to="/docs">Read docs</Link>
             </Button>
           </div>
-          <ul aria-label="Pricing at a glance" className="mt-4 flex flex-wrap gap-1.5 text-[13px] font-medium text-muted-foreground">
-            {[
-              "Free trial · 200 emails · no card",
-              "Launch $9/mo · 10,000",
-              "Starter $19/mo · 50,000",
-              "Growth $49/mo · 200,000",
-            ].map((pill) => (
-              <li key={pill} className="rounded-full border bg-card px-2.5 py-1">
-                {pill}
-              </li>
-            ))}
-          </ul>
+          <p className="mt-5">
+            <span className="inline-flex items-center gap-2 rounded-full border border-success/40 bg-success/10 px-3.5 py-1.5 text-sm font-semibold text-foreground">
+              <span className="size-1.5 rounded-full bg-success" aria-hidden="true" />
+              Free trial · 200 emails · no card
+            </span>
+          </p>
         </div>
         <DashboardMock />
       </Reveal>
