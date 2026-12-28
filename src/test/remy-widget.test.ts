@@ -24,10 +24,10 @@ describe("Remy widget embed (homepage only)", () => {
     expect(badge).toContain("fixed");
   });
 
-  it("homepage carries Powered by Replay in the shared site footer", () => {
-    // 26 Dec 2026: powered-by everywhere supersedes the old guard.
+  it("site footer carries no Powered by Replay brand bar (28 Dec); email footer unchanged", () => {
+    // 28 Dec 2026: site footer brand bar removed; sent-email footer rule unchanged.
     const layout = readFileSync("src/components/public-layout.tsx", "utf8");
-    expect(layout).toContain("Powered by Replay");
+    expect(layout).not.toContain("Powered by Replay");
     expect(index).toContain("PublicPage");
   });
 });

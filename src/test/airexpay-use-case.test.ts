@@ -11,12 +11,12 @@ describe("billing-with-airexpay use case honesty", () => {
     expect(page).toContain("No customer payment has settled through Airexpay yet");
     expect(page).toContain("Customer-live");
   });
-  it("links reciprocally to Airexpay, Powered by Replay in site footer", () => {
+  it("links reciprocally to Airexpay; no Powered by Replay in site footer (28 Dec)", () => {
     expect(page).toContain('href="https://airexpay.com"');
     expect(page).toContain('href="https://airexpay.com/case-studies/replay-email"');
     expect(page).toContain("Airexpay case study");
-    // 26 Dec 2026: powered-by everywhere via the shared site footer.
-    expect(readFileSync("src/components/public-layout.tsx", "utf8")).toContain("Powered by Replay");
+    // 28 Dec 2026: site footer brand bar removed; email footer unchanged.
+    expect(readFileSync("src/components/public-layout.tsx", "utf8")).not.toContain("Powered by Replay");
     expect(page.toLowerCase()).not.toContain("sponsored");
   });
   it("makes no live-checkout or revenue claim", () => {

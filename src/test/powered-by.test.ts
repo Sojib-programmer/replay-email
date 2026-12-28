@@ -52,8 +52,8 @@ describe("Powered by Replay everywhere (Sojib 26 Dec 2026)", () => {
     }
   });
 
-  it("site footer, docs and pricing disclose it on every plan", () => {
-    expect(readFileSync("src/components/public-layout.tsx", "utf8")).toContain("Powered by Replay");
+  it("docs and pricing disclose it on every plan; site footer carries no brand bar (28 Dec)", () => {
+    expect(readFileSync("src/components/public-layout.tsx", "utf8")).not.toContain("Powered by Replay");
     expect(readFileSync("src/routes/docs.tsx", "utf8")).toContain("on every plan");
     expect(readFileSync("src/routes/pricing.tsx", "utf8")).toContain(
       "“Powered by Replay” footer on sent email",

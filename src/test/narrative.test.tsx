@@ -75,10 +75,10 @@ describe("narrative proof wall", () => {
   });
 
   it("Powered by Replay everywhere (Sojib 26 Dec 2026 supersedes no-footer)", () => {
-    // Central send footer + site footer + disclosure surfaces.
+    // Central send footer + disclosure surfaces; site footer brand bar removed 28 Dec.
     expect(read("src/lib/powered-by.ts")).toContain("Powered by Replay");
     expect(read("src/lib/email-api.server.ts")).toContain("withPoweredByFooter(rawInput)");
-    expect(read("src/components/public-layout.tsx")).toContain("Powered by Replay");
+    expect(read("src/components/public-layout.tsx")).not.toContain("Powered by Replay");
     expect(read("src/routes/docs.tsx")).toContain("Powered by Replay");
     expect(read("src/routes/pricing.tsx")).toContain("Powered by Replay");
     expect(read("README.md")).toMatch(/powered by replay/i);

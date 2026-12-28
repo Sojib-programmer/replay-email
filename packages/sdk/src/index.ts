@@ -9,7 +9,16 @@ export type SendEmailInput = {
   text?: string;
 };
 
-export type SendEmailResult = { id: string; status: "queued" | "sent" | "failed" };
+export type SendEmailResult = {
+  id: string;
+  status: "queued" | "sent" | "failed";
+  deduplicated?: boolean;
+};
+
+export type SendOptions = {
+  /** Safe retries: a repeat with the same key within 24h returns the original. */
+  idempotencyKey?: string;
+};
 
 export type EmailSummary = {
   id: string;
@@ -45,7 +54,7 @@ export class Replay {
   private readonly fetchFn: typeof fetch;
 
   readonly emails: {
-    send: (input: SendEmailInput) => Promise<SendEmailResult>;
+    send: (input: SendEmailInput, options?: SendOptions) => Promise<SendEmailResult>;
     list: (limit?: number) => Promise<EmailSummary[]>;
     get: (id: string) => Promise<EmailSummary>;
   };
@@ -56,7 +65,7 @@ export class Replay {
     this.baseUrl = (options.baseUrl ?? "https://replay.email").replace(/\/$/, "");
     this.fetchFn = options.fetch ?? fetch;
     this.emails = {
-      send: (input) => this.sendEmail(input),
+      send: (input, options) => this.sendEmail(input, options),
       list: (limit) => this.listEmails(limit),
       get: (id) => this.getEmail(id),
     };
@@ -85,9 +94,12 @@ export class Replay {
     return body as T;
   }
 
-  sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
+  sendEmail(input: SendEmailInput, options?: SendOptions): Promise<SendEmailResult> {
     return this.request<SendEmailResult>("/api/public/emails", {
       method: "POST",
+      ...(options?.idempotencyKey
+        ? { headers: { "idempotency-key": options.idempotencyKey } }
+        : {}),
       body: JSON.stringify(input),
     });
   }
