@@ -3,6 +3,8 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import {
   API_KEY_PREFIX,
   TRIAL_EMAIL_LIMIT,
+  TRIAL_OUTSIDE_RECIPIENTS_PER_DAY,
+  confirmedAccountEmail,
   hashApiKey,
   isSenderAllowed,
   parseAddress,
@@ -177,7 +179,20 @@ export async function acceptEmail(
       error: { message: string } | null;
     }>;
   };
-  const { data: claim, error: claimError } = await rpc.rpc("replay_claim_send", {
+  let outsideCap: Record<string, unknown> = {};
+  if (!paid) {
+    const { data: account, error: accountError } = await supabaseAdmin.auth.admin.getUserById(
+      caller.userId,
+    );
+    if (accountError) return { ok: false, status: 500, message: "Could not check the account" };
+    outsideCap = {
+      p_outside_cap: TRIAL_OUTSIDE_RECIPIENTS_PER_DAY,
+      p_own_email: confirmedAccountEmail(account.user),
+      p_own_domains: (domains ?? []).map((d) => d.name),
+    };
+  }
+  const claimFn = paid ? "replay_claim_send" : "replay_claim_send_capped";
+  const { data: claim, error: claimError } = await rpc.rpc(claimFn, {
     p_user: caller.userId,
     p_api_key: caller.keyId,
     p_idempotency_key: options.idempotencyKey ?? null,
@@ -193,6 +208,7 @@ export async function acceptEmail(
     p_quota_start: window.start,
     p_quota_end: window.end,
     p_rate_max: rateMax,
+    ...outsideCap,
   });
   if (claimError || !claim) return { ok: false, status: 500, message: "Could not store the email" };
   if (claim.verdict === "duplicate" && claim.id)
@@ -208,6 +224,13 @@ export async function acceptEmail(
       status: 429,
       name: "rate_limited",
       message: `Rate limit: at most ${rateMax} sends per minute on your plan. Wait and retry with backoff.`,
+    };
+  if (claim.verdict === "recipient_cap")
+    return {
+      ok: false,
+      status: 429,
+      name: "trial_recipient_limit",
+      message: `Free trial: at most ${TRIAL_OUTSIDE_RECIPIENTS_PER_DAY} different recipients outside your own domains per 24 hours. Upgrade or try again later.`,
     };
   if (claim.verdict === "quota_reached")
     return paid

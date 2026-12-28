@@ -80,6 +80,26 @@ export const createWebhook = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => createWebhookFor(context.userId, data.url, data.events));
 
+/** Send a fresh one-time code to an unconfirmed endpoint. */
+export const resendWebhookChallenge = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { sendWebhookChallengeFor } = await import("./webhook-ownership.server");
+    return sendWebhookChallengeFor(context.userId, data.id);
+  });
+
+/** Confirm an endpoint with the code it received. */
+export const confirmWebhook = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({ id: z.string().uuid(), code: z.string().trim().min(1).max(100) }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { confirmWebhookFor } = await import("./webhook-ownership.server");
+    return confirmWebhookFor(context.userId, data.id, data.code);
+  });
+
 /** Rotate a webhook signing secret; new secret shown once, old dies now. */
 export const rotateWebhookSecret = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

@@ -5,6 +5,7 @@ import {
   loginFailureDelayMs,
   loginGate,
   normalizeLoginEmail,
+  signInGate,
 } from "@/lib/login-guard";
 import {
   ABSOLUTE_SESSION_MS,
@@ -99,6 +100,22 @@ describe("login guard", () => {
       allowed: false,
       retryAfterSeconds: 30 * 60,
     });
+  });
+
+  const none = { failures: 0, lastFailureAt: null };
+
+  it("failures from other networks never lock the owner out", () => {
+    expect(signInGate({ pair: none, ip: none, emailFailures: 1000, now })).toEqual({
+      allowed: true,
+      challengeRequired: true,
+    });
+  });
+
+  it("locks the network that keeps failing", () => {
+    const failed = (failures: number) => ({ failures, lastFailureAt: now });
+    expect(signInGate({ pair: failed(5), ip: failed(5), emailFailures: 5, now }).allowed).toBe(false);
+    expect(signInGate({ pair: none, ip: failed(19), emailFailures: 0, now }).allowed).toBe(true);
+    expect(signInGate({ pair: none, ip: failed(20), emailFailures: 0, now }).allowed).toBe(false);
   });
 
   it("progressive delay 1s/2s/4s from the third failure", () => {

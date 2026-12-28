@@ -681,6 +681,31 @@ export type Database = {
           },
         ]
       }
+      webhook_challenges: {
+        Row: {
+          code_hash: string
+          created_at: string
+          id: string
+          user_id: string
+          webhook_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code_hash: string
+          created_at?: string
+          id?: string
+          user_id: string
+          webhook_id: string
+        }
+        Update: {
+          code_hash?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+          webhook_id?: string
+        }
+        Relationships: []
+      }
       webhook_deliveries: {
         Row: {
           attempt: number
@@ -747,6 +772,7 @@ export type Database = {
           secret: string
           url: string
           user_id: string
+          verified_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -760,6 +786,7 @@ export type Database = {
           secret: string
           url: string
           user_id: string
+          verified_at?: string | null
         }
         Update: {
           consecutive_dead?: number
@@ -772,6 +799,7 @@ export type Database = {
           secret?: string
           url?: string
           user_id?: string
+          verified_at?: string | null
         }
         Relationships: []
       }
@@ -790,6 +818,7 @@ export type Database = {
         }
         Returns: string
       }
+      replay_bare_address: { Args: { p: string }; Returns: string }
       replay_claim_send: {
         Args: {
           p_api_key: string
@@ -809,6 +838,38 @@ export type Database = {
           p_user: string
         }
         Returns: Json
+      }
+      replay_claim_send_capped: {
+        Args: {
+          p_api_key: string
+          p_bcc: string[]
+          p_cc: string[]
+          p_from: string
+          p_html: string
+          p_idempotency_key: string
+          p_outside_cap: number
+          p_own_domains: string[]
+          p_own_email: string
+          p_quota: number
+          p_quota_end: string
+          p_quota_start: string
+          p_rate_max: number
+          p_recipient_count: number
+          p_subject: string
+          p_text: string
+          p_to: string[]
+          p_user: string
+        }
+        Returns: Json
+      }
+      replay_claim_webhook_challenge: {
+        Args: {
+          p_code_hash: string
+          p_max: number
+          p_user: string
+          p_webhook: string
+        }
+        Returns: boolean
       }
       replay_redeem_coupon: {
         Args: { p_coupon: string; p_domain: string; p_user: string }

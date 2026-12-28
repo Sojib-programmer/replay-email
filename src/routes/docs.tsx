@@ -55,6 +55,7 @@ const ERRORS = [
   ["403", "sending_paused", "Too many hard bounces (10%+) or spam complaints (0.5%+) in 7 days. Clean your list."],
   ["429", "rate_limited", "Over plan rate (trial 30 · Launch 120 · Starter 300 · Growth 600 /min). Back off."],
   ["429", "trial_limit_reached", "200-recipient free-trial cap reached."],
+  ["429", "trial_recipient_limit", "Free trial: 25 different outside recipients per 24 hours reached."],
   ["404", "not_found", "No email with that id on your account."],
   ["500", "internal_error", "Our side failed; the message says what. Retry with the same Idempotency-Key."],
 ] as const;
@@ -305,6 +306,13 @@ export function isFromReplay(rawBody, headers, secret) {
             deliveries retry with backoff and are logged; a dead endpoint is circuit-broken, not
             hammered. Webhook targets are SSRF-guarded (private/reserved addresses refused).
           </p>
+          <p className="text-sm text-muted-foreground">
+            New endpoints confirm before they receive events. Endpoints on a domain you verified
+            are confirmed automatically. Any other endpoint gets one signed{" "}
+            <code className="font-mono text-foreground">endpoint.verification</code> request:
+            reply with its <code className="font-mono text-foreground">challenge</code> value, or
+            paste the value into the dashboard within an hour.
+          </p>
           <CodeBlock code={event} title="email.delivered" />
           <CodeBlock code={verify} title="Verify the signature" />
         </Section>
@@ -383,7 +391,7 @@ export function isFromReplay(rawBody, headers, secret) {
           <DocTable
             head={["Plan", "Price", "Included"]}
             rows={[
-              ["Free trial", "$0", "200 recipients total, no card · 30 sends/min"],
+              ["Free trial", "$0", "200 recipients total, no card · 25 different outside recipients/day · 30 sends/min"],
               ["Launch", "$9/month", "10,000/month · 120/min · 2 mailboxes · 2 forwarding aliases"],
               ["Starter", "$19/month", "50,000/month · 300/min · 3 mailboxes · 5 aliases"],
               ["Growth", "$49/month", "200,000/month · 600/min · 10 mailboxes · 25 aliases"],

@@ -13,7 +13,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { createWebhook, rotateWebhookSecret } from "@/lib/dashboard.functions";
+import {
+  confirmWebhook,
+  createWebhook,
+  resendWebhookChallenge,
+  rotateWebhookSecret,
+} from "@/lib/dashboard.functions";
 import { WEBHOOK_EVENTS, webhookUrlSchema, type WebhookEvent } from "@/lib/email-api";
 
 export const Route = createFileRoute("/_authenticated/webhooks")({
@@ -48,7 +53,7 @@ function WebhooksPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("webhooks")
-        .select("id, url, events, last_delivery_status, last_delivery_at")
+        .select("id, url, events, last_delivery_status, last_delivery_at, verified_at")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
@@ -58,6 +63,8 @@ function WebhooksPage() {
   const createMutation = useMutation({
     mutationFn: (input: { url: string; events: WebhookEvent[] }) => create({ data: input }),
     onSuccess: (result) => {
+      if (!result.ok) return void toast.error(result.error);
+      if (result.challengeError) toast.error(result.challengeError);
       setUrl("");
       setShownSecret(result.secret);
       refresh();
@@ -172,6 +179,7 @@ function WebhooksPage() {
                     : ""}
                 </span>
               </div>
+              {hook.verified_at ? null : <ConfirmEndpoint id={hook.id} onChange={refresh} />}
               <div className="mt-4 flex items-center gap-2">
                 <span className="text-xs text-muted-foreground">Signing secret hidden. Rotate to replace it; the old secret stops working at once.</span>
                 <Button variant="outline" size="sm" loading={rotateMutation.isPending && rotateMutation.variables === hook.id} onClick={() => rotateMutation.mutate(hook.id)}>
@@ -183,5 +191,70 @@ function WebhooksPage() {
         </ul>
       )}
     </>
+  );
+}
+
+/** Shown until the endpoint proves it wants the events. */
+function ConfirmEndpoint({ id, onChange }: { id: string; onChange: () => void }) {
+  const confirm = useServerFn(confirmWebhook);
+  const resend = useServerFn(resendWebhookChallenge);
+  const [code, setCode] = useState("");
+
+  const confirmMutation = useMutation({
+    mutationFn: () => confirm({ data: { id, code: code.trim() } }),
+    onSuccess: (result) => {
+      if (!result.ok) return void toast.error(result.error);
+      toast.success("Endpoint confirmed. Events will be sent from now on.");
+      onChange();
+    },
+    onError: () => toast.error("Could not confirm the endpoint"),
+  });
+  const resendMutation = useMutation({
+    mutationFn: () => resend({ data: { id } }),
+    onSuccess: (result) => {
+      if (!result.ok) return void toast.error(result.error);
+      if (result.verified) {
+        toast.success("Endpoint confirmed. Events will be sent from now on.");
+        onChange();
+      } else toast.success("Code sent to your endpoint.");
+    },
+    onError: () => toast.error("Could not send the code"),
+  });
+
+  return (
+    <form
+      className="mt-4 rounded-lg border border-primary/40 bg-primary/[0.06] p-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        confirmMutation.mutate();
+      }}
+    >
+      <p className="text-sm font-medium">Confirm this endpoint</p>
+      <p className="mt-1 text-xs text-muted-foreground">
+        No events are sent until you do. We posted a one-time code to this address. Find the
+        &ldquo;challenge&rdquo; value in its request log and paste it here within an hour.
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Input
+          aria-label="Confirmation code"
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+          placeholder="Code"
+          autoComplete="off"
+          className="min-w-0 max-w-sm flex-1 font-mono"
+        />
+        <Button type="submit" disabled={!code.trim()} loading={confirmMutation.isPending}>
+          Confirm
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          loading={resendMutation.isPending}
+          onClick={() => resendMutation.mutate()}
+        >
+          Resend code
+        </Button>
+      </div>
+    </form>
   );
 }

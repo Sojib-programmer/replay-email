@@ -3,6 +3,10 @@ import { z } from "zod";
 export const MAX_RECIPIENTS = 50;
 /** Free trial: at most this many emails total per customer account, no card. */
 export const TRIAL_EMAIL_LIMIT = 200;
+/** Unpaid accounts: distinct recipients per rolling 24h, not counting the
+ *  account's own confirmed address or addresses on its verified domains.
+ *  Enforced atomically in Postgres by replay_claim_send_capped. */
+export const TRIAL_OUTSIDE_RECIPIENTS_PER_DAY = 25;
 
 /** Trial counts recipients (to+cc+bcc), not messages: one send to 50 people uses 50. */
 export function recipientCount(input: {

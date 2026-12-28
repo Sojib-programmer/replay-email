@@ -2,8 +2,9 @@ import {
   GENERIC_LOGIN_ERROR,
   LOGIN_WINDOW_MS,
   loginFailureDelayMs,
-  loginGate,
   normalizeLoginEmail,
+  signInGate,
+  type FailureCount,
 } from "./login-guard";
 import { TURNSTILE_LOGIN_ACTION } from "./turnstile";
 
@@ -30,16 +31,12 @@ import { TURNSTILE_LOGIN_ACTION } from "./turnstile";
  *   (availability over telemetry); credential verdicts never fail open.
  */
 
-type AttemptRow = { success: boolean; created_at: string };
+type AttemptRow = { success: boolean; created_at: string; ip_hash: string };
 
 type AttemptsTable = {
   select: (cols: string) => {
     eq: (col: string, val: string) => {
       gte: (col: string, val: string) => Promise<{ data: AttemptRow[] | null; error: unknown }>;
-      order: (
-        col: string,
-        opts: { ascending: boolean },
-      ) => { limit: (n: number) => Promise<{ data: AttemptRow[] | null; error: unknown }> };
     };
   };
   insert: (row: Record<string, unknown>) => Promise<{ error: unknown }>;
@@ -72,37 +69,41 @@ export async function attemptPasswordSignIn(input: {
   const windowStart = new Date(now - LOGIN_WINDOW_MS).toISOString();
 
   let table: AttemptsTable | null = null;
-  let failures = 0;
-  let lastFailureAt: number | null = null;
+  const none: FailureCount = { failures: 0, lastFailureAt: null };
+  let pair = none;
+  let ip = none;
+  let emailFailures = 0;
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     table = (supabaseAdmin as unknown as { from: (t: string) => AttemptsTable }).from(
       "auth_login_attempts",
     );
-    const [byEmail, byIp, lastSuccess] = await Promise.all([
-      table.select("success,created_at").eq("email_hash", emailHash).gte("created_at", windowStart),
-      table.select("success,created_at").eq("ip_hash", ipHash).gte("created_at", windowStart),
+    const [byEmail, byIp] = await Promise.all([
       table
-        .select("success,created_at")
+        .select("success,created_at,ip_hash")
         .eq("email_hash", emailHash)
-        .order("created_at", { ascending: false })
-        .limit(20),
+        .gte("created_at", windowStart),
+      table.select("success,created_at,ip_hash").eq("ip_hash", ipHash).gte("created_at", windowStart),
     ]);
     if (byEmail.error || byIp.error) throw new Error("ledger unavailable");
-    const successAt = (lastSuccess.data ?? []).find((r) => r.success)?.created_at;
-    const sinceSuccess = successAt ? Date.parse(successAt) : 0;
-    const countFailures = (rows: AttemptRow[] | null, after: number) =>
-      (rows ?? []).filter((r) => !r.success && Date.parse(r.created_at) > after);
-    const emailFailures = countFailures(byEmail.data, sinceSuccess);
-    const ipFailures = countFailures(byIp.data, 0);
-    failures = Math.max(emailFailures.length, ipFailures.length);
-    const stamps = [...emailFailures, ...ipFailures].map((r) => Date.parse(r.created_at));
-    lastFailureAt = stamps.length ? Math.max(...stamps) : null;
+    // A success clears only failures from the same network.
+    const count = (rows: AttemptRow[], clearedBySuccess: boolean): FailureCount => {
+      const times = (success: boolean) =>
+        rows.filter((r) => r.success === success).map((r) => Date.parse(r.created_at));
+      const clearedAt = clearedBySuccess ? Math.max(0, ...times(true)) : 0;
+      const failed = times(false).filter((t) => t > clearedAt);
+      return { failures: failed.length, lastFailureAt: failed.length ? Math.max(...failed) : null };
+    };
+    const emailRows = byEmail.data ?? [];
+    pair = count(emailRows.filter((r) => r.ip_hash === ipHash), true);
+    ip = count(byIp.data ?? [], false);
+    emailFailures = count(emailRows, false).failures;
   } catch {
     table = null; // untracked attempt; verdict below still enforced by GoTrue
   }
 
-  const gate = loginGate({ failures, lastFailureAt, now });
+  const gate = signInGate({ pair, ip, emailFailures, now });
+  const failures = Math.max(pair.failures, ip.failures);
   if (!gate.allowed) {
     return { ok: false, error: GENERIC_LOGIN_ERROR, challengeRequired: true };
   }

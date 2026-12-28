@@ -46,6 +46,8 @@
 - Free trial: 30 days, 200 recipients total maximum per customer (to+cc+bcc
   count), no card, verified domain required, one per workspace/domain. After
   the cap: 429 trial_limit_reached until a paid plan is active.
+  At most 25 different recipients outside your own domains per 24 hours
+  (429 trial_recipient_limit).
 - Payment by card or invoice (USD) or local payment (BDT, Bangladesh
   card/bKash/Nagad) from Billing; your plan starts once payment is
   confirmed, for 30 days monthly or 365 days yearly. Invoice and local-payment

@@ -12,6 +12,9 @@ import {
   type WebhookEvent,
 } from "./email-api";
 
+import { MAX_WEBHOOKS, isOwnWebhookHost } from "./webhook-ownership";
+import { sendWebhookChallengeFor } from "./webhook-ownership.server";
+
 // Every helper here takes the user id verified by requireSupabaseAuth and scopes its write to it.
 
 export async function createApiKeyFor(userId: string, name: string) {
@@ -245,14 +248,45 @@ export async function createWebhookFor(
   url: string,
   events: readonly WebhookEvent[] = WEBHOOK_EVENTS,
 ) {
+  const [{ data: domains, error: domainError }, { count, error: countError }] = await Promise.all([
+    supabaseAdmin.from("domains").select("name").eq("user_id", userId).eq("status", "verified"),
+    supabaseAdmin
+      .from("webhooks")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId),
+  ]);
+  if (domainError || countError) throw new Error("Could not create the webhook");
+  if ((count ?? 0) >= MAX_WEBHOOKS)
+    return { ok: false as const, error: `You can have at most ${MAX_WEBHOOKS} webhooks.` };
+  // Events flow only once verified_at is set. A host under a domain the
+  // account verified by DNS is already proven; others get a one-time code.
+  const own = isOwnWebhookHost(
+    url,
+    (domains ?? []).map((d) => d.name),
+  );
   const secret = `whsec_${randomToken(24)}`;
   const { data, error } = await supabaseAdmin
     .from("webhooks")
-    .insert({ user_id: userId, url, secret, events: [...events] })
+    .insert({
+      user_id: userId,
+      url,
+      secret,
+      events: [...events],
+      verified_at: own ? new Date().toISOString() : null,
+    })
     .select("id")
     .single();
   if (error || !data) throw new Error("Could not create the webhook");
-  return { ok: true as const, id: data.id, secret };
+  const challenge = own
+    ? { ok: true as const, verified: true }
+    : await sendWebhookChallengeFor(userId, data.id);
+  return {
+    ok: true as const,
+    id: data.id,
+    secret,
+    verified: challenge.ok && challenge.verified,
+    challengeError: challenge.ok ? null : challenge.error,
+  };
 }
 
 /** Rotates the signing secret; the old secret stops verifying at once.

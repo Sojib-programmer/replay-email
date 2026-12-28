@@ -56,6 +56,7 @@ export async function dispatchWebhooks(
     .from("webhooks")
     .select("id, url, secret")
     .eq("user_id", userId)
+    .not("verified_at", "is", null)
     .contains("events", [type]);
   const eventId = await dispatcher.dispatch(hooks ?? [], type, data, userId);
   void maybeReplayDue();
@@ -121,6 +122,7 @@ const retryStore: RetryStore<Hook> = {
       .from("webhooks")
       .select("id, url, secret")
       .eq("id", webhookId)
+      .not("verified_at", "is", null)
       .maybeSingle();
     return data;
   },

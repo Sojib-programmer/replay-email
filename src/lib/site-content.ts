@@ -25,7 +25,7 @@ export const FAQS = [
   },
   {
     q: "Is there a free trial?",
-    a: "Yes. You get 200 emails over 30 days, with no card required. Verify your sending domain first. The trial is limited to one per workspace and domain; rate limits and suppression rules apply.",
+    a: "Yes. You get 200 emails over 30 days, with no card required. During the trial you can email up to 25 different people outside your own domains per day. Verify your sending domain first. The trial is limited to one per workspace and domain; rate limits and suppression rules apply.",
   },
   {
     q: "Is self-hosting available today?",
