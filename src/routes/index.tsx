@@ -103,8 +103,8 @@ const FEATURES = [
   },
   {
     icon: <Server className="size-5" />,
-    title: "SMTP submission (roadmap)",
-    body: "SMTP sending from existing apps is on the roadmap, not available yet — the HTTP API is live today.",
+    title: "SMTP submission",
+    body: "Existing apps send unchanged: STARTTLS 587, username replay, password = API key. Self-host pack today; managed endpoint in provisioning.",
   },
   {
     icon: <Layers className="size-5" />,

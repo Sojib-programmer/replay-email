@@ -72,7 +72,7 @@ Idempotency-Key, handle 422/429 errors, verify webhook signatures.
 
 ## What Replay does NOT do yet (do not claim otherwise)
 
-- No marketing campaigns, no attachments, no SMTP submission for customers.
+- No marketing campaigns, no attachments. SMTP submission ships in the self-host Docker pack (beta): STARTTLS 587 / TLS 465, username replay, password = API key; managed smtp.replay.email endpoint in provisioning.
 - SDK/CLI not on npm; AGPL source repository public; Docker install pack beta in the repo.
 - Forwarding is managed setup, not a self-serve toggle or a live receiving
   inbox. DMARC starting record is monitor-only p=none, not enforcement.

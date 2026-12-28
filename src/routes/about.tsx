@@ -38,8 +38,8 @@ function Page() {
         <h2 className="text-xl font-semibold tracking-tight text-foreground">What <WordmarkInline /> does</h2>
         <p>
           The platform provides an HTTP API, API keys, verified domains, signed webhooks and an
-          email log and suppressions. SMTP submission, templates and team features are roadmap,
-          not live yet. Managed sending runs through Amazon SES today; self-hosting (your sending
+          email log and suppressions. SMTP submission ships in the self-host pack (beta);
+          templates and team features are roadmap. Managed sending is live today; self-hosting (your sending
           IP and infrastructure under your control) — AGPL source public, Docker pack beta in the repo.
         </p>
       </div>

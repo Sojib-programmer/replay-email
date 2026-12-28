@@ -56,7 +56,7 @@ function Page() {
         ]} />
       <Section eyebrow="Roadmap" title="What’s next" lead="These features are planned or in setup, not currently available as self-serve features."
         items={[
-          { icon: <Server />, title: "SMTP submission (roadmap)", body: "Credentials-based SMTP sending is on the roadmap — use the HTTP API today." },
+          { icon: <Server />, title: "SMTP submission (self-host beta)", body: "STARTTLS 587 / TLS 465, username replay, password = your API key. In the Docker pack today; managed smtp.replay.email endpoint in provisioning." },
           { icon: <LayoutTemplate />, title: "Saved templates (roadmap)", body: "Seven starter templates load into Compose today and copy-ready HTML templates are live in Tools; saved dashboard templates with a template ID and variables are on the roadmap." },
           { icon: <Server />, title: "Docker self-host pack (beta)", body: "Managed Replay is live today. The Docker self-host install pack is in the repo (beta); the source repository is public under AGPL-3.0." },
           { icon: <Inbox />, title: "Inbound receiving (managed pilot)", body: "Mailbox UI and the signed inbound endpoint exist; SES receiving and MX are not live yet, so incoming mail does not arrive today. Forwarding aliases are a concierge pilot — managed onboarding by us, not self-serve." },

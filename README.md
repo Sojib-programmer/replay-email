@@ -40,7 +40,7 @@ the email API you own.
 > **Status, honestly:** the managed service is live and used in production
 > across the MarketSync ecosystem. Self-hosting is an ownership path in
 > progress — the Docker self-host pack is in the repo (beta, see
-> self-host/README.md), SMTP submission is roadmap, and the SDK/CLI in `packages/` are not on npm yet. See
+> self-host/README.md), SMTP submission is in the self-host pack (beta; managed endpoint provisioning), and the SDK/CLI in `packages/` are not on npm yet. See
 > [docs/self-hosting.md](docs/self-hosting.md) and
 > [docs/public-release.md](docs/public-release.md) for exactly what works
 > today and what does not.

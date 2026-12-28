@@ -2,7 +2,7 @@
 
 Install guide: [`self-host/README.md`](../self-host/README.md).
 Pack: `Dockerfile` (Bun build, Node 24 runtime, non-root, healthcheck),
-`docker-compose.yml` (app + retry/retention cron sidecar),
+`docker-compose.yml` (app + retry/retention cron sidecar + opt-in `smtp` profile),
 `self-host/apply-schema.sh` (schema files applied in dependency order to
 your own Supabase Postgres).
 
@@ -19,7 +19,9 @@ your own Supabase Postgres).
 
 - You bring Supabase (auth + Postgres) and configure its Auth providers;
   the managed service's Lovable Cloud OAuth does not carry over.
-- SMTP submission is roadmap; inbound receiving needs the SES receipt +
+- SMTP submission is in the pack (`packages/smtp-server`, compose profile
+  `smtp`, STARTTLS 587 / TLS 465, AUTH = Replay API key; you supply the
+  certificate + DNS). Inbound receiving needs the SES receipt +
   relay setup (`docs/mailbox-ses-inbound-setup.md`); forwarding aliases
   are managed setup, not self-serve; Postal bounce/complaint intake is
   not built.

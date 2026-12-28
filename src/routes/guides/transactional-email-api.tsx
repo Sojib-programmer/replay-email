@@ -53,7 +53,9 @@ function Page() {
         {
           id: "smtp",
           title: "API or SMTP",
-          body: ["Use the HTTP API for product events and SMTP submission for existing apps."],
+          body: [
+            "Use the HTTP API for product events, or SMTP submission for existing apps (self-host pack today; managed endpoint in provisioning).",
+          ],
         },
       ]}
       faqs={FAQS.map(([q, a]) => ({ q, a }))}

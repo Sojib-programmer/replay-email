@@ -22,6 +22,7 @@ const TOC = [
   ["domains", "Domain & DNS"],
   ["webhooks", "Webhooks"],
   ["mcp", "MCP for AI agents"],
+  ["smtp", "SMTP"],
   ["mailbox", "Mailbox & templates"],
   ["limits", "Plans & limits"],
   ["errors", "Errors"],
@@ -327,6 +328,31 @@ export function isFromReplay(rawBody, headers, secret) {
           </Note>
         </Section>
 
+        <Section id="smtp" title="SMTP submission">
+          <p className="text-sm text-muted-foreground">
+            Any app that speaks SMTP — WordPress, Laravel, Django, legacy code — can send
+            through Replay with no code change. Same verified-domain, quota, suppression,
+            log and webhook rules as the API; the Powered by Replay footer applies too.
+          </p>
+          <DocTable
+            head={["Setting", "Value"]}
+            rows={[
+              ["Host", "smtp.replay.email (managed endpoint in provisioning) or your self-hosted host"],
+              ["Port", "587 STARTTLS · 465 implicit TLS"],
+              ["Username", "replay"],
+              ["Password", "Your Replay API key (rp_...) from Dashboard → API keys"],
+              ["From", "An address on a domain you verified in Replay"],
+            ]}
+          />
+          <Note>
+            TLS is required — authentication is refused before encryption, and there is no
+            open relay. Text and HTML bodies, up to 50 recipients and 2 MB per message;
+            attachments are rejected until the send API carries them. Self-hosters run it
+            today from the Docker pack: <code className="font-mono">docker compose --profile smtp up</code>{" "}
+            with a certificate for their SMTP hostname (see packages/smtp-server in the repo).
+          </Note>
+        </Section>
+
         <Section id="mailbox" title="Mailbox, templates & forwarding">
           <ul className="list-disc space-y-1.5 pl-5 text-sm text-muted-foreground">
             <li>
@@ -367,7 +393,7 @@ export function isFromReplay(rawBody, headers, secret) {
             Hard cap, always: sending pauses at your quota — no automatic overage charges, ever.
             Paid plans activate only after verified payment, for one 30-day period; renewal is
             manual today. Checkout options and exact totals are shown in Billing before you pay.
-            SMTP submission is roadmap — today it is HTTP API, SDKs and MCP.
+            SMTP sends count toward the same quota and rate limits as API sends.
           </Note>
         </Section>
 

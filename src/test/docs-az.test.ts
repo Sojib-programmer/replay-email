@@ -20,7 +20,9 @@ describe("docs A-Z", () => {
       expect(docs).toContain(needle);
     }
     expect(docs).toContain("registry publishing is not done yet");
-    expect(docs).toContain("SMTP submission is roadmap");
+    expect(docs).toContain("SMTP submission");
+    expect(docs).toContain("587 STARTTLS");
+    expect(docs).not.toContain("SMTP submission is roadmap");
     expect(docs).toContain("Receiving into");
     expect(docs).not.toContain("/api/public/emails/send");
     expect(docs).not.toContain("rp_live_");

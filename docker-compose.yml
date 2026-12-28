@@ -19,6 +19,38 @@ services:
     ports:
       - "${REPLAY_PORT:-3000}:3000"
 
+  # SMTP submission (opt-in profile): STARTTLS 587 + implicit TLS 465.
+  # Put a certificate for SMTP_HOSTNAME in ./smtp-certs/fullchain.pem and
+  # ./smtp-certs/privkey.pem, point smtp.<your-domain> DNS at this host, then:
+  #   docker compose --profile smtp up -d --build
+  # Clients: username "replay", password = their Replay API key (rp_...).
+  # AUTH is refused before TLS; sends go through the app API, so quota,
+  # verified-domain, suppression and footer rules all apply.
+  smtp:
+    profiles: ["smtp"]
+    build:
+      context: ./packages/smtp-server
+    image: replay-smtp
+    restart: unless-stopped
+    depends_on:
+      - replay
+    environment:
+      SMTP_HOSTNAME: ${SMTP_HOSTNAME:-smtp.example.com}
+      SMTP_PORT: "587"
+      SMTP_TLS_PORT: "465"
+      SMTP_TLS_CERT_FILE: /certs/fullchain.pem
+      SMTP_TLS_KEY_FILE: /certs/privkey.pem
+      REPLAY_API_URL: http://replay:3000/api/public/emails
+    volumes:
+      - ./smtp-certs:/certs:ro
+    ports:
+      - "${SMTP_PORT:-587}:587"
+      - "${SMTP_TLS_PORT:-465}:465"
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+
   # Durable retries: POST the retry worker every 5 minutes, retention daily.
   # Requires LOVABLE_CRON_SECRET in .env (any long random value you generate;
   # the name is historical — it is just the cron bearer secret).

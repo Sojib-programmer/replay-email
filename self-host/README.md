@@ -73,9 +73,27 @@ set your Supabase Auth site URL / redirect URLs to your public origin.
   Turnstile on for signup (`docs/turnstile-signup.md`), and never expose
   port 3000 directly to the internet without TLS in front.
 
+## 6. SMTP submission (optional)
+
+Any SMTP-speaking app can send through your instance. Put a TLS
+certificate for your SMTP hostname in `smtp-certs/fullchain.pem` +
+`smtp-certs/privkey.pem` (for example Let's Encrypt), point
+`smtp.<your-domain>` DNS at this host, set `SMTP_HOSTNAME` in `.env`, then:
+
+```sh
+docker compose --profile smtp up -d --build
+```
+
+Clients connect to port 587 (STARTTLS) or 465 (implicit TLS), username
+`replay`, password = their Replay API key (`rp_...`). AUTH is refused
+before TLS and there is no open relay: sends go through the app API, so
+verified-domain, quota, rate-limit, suppression, log, webhook and
+Powered-by-footer rules apply. Text/HTML only, max 50 recipients, 2 MB.
+Details: `packages/smtp-server/README.md`.
+
 ## Honest limits
 
-SMTP submission is roadmap (API/MCP/mailbox only). Inbound receiving needs
+Inbound receiving needs
 the SES receipt + relay setup in `docs/mailbox-ses-inbound-setup.md`.
 Forwarding aliases are managed setup, not self-serve. Billing rails are
 optional for self-hosters — leave checkout links empty for invoice flow.

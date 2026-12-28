@@ -19,7 +19,7 @@ const COLUMNS = [
       "Signed webhooks",
       "Email log and message detail",
       "Google and Microsoft sign-in",
-      "Managed sending via Amazon SES (eu-north-1)",
+      "Managed sending",
       "Free trial — 200 recipients, no card",
       "Suppressions (bounce/complaint) + pre-send check",
       "Dashboard test send",
@@ -34,14 +34,14 @@ const COLUMNS = [
     live: false,
     items: [
       "Automated SES domain setup (DKIM/MAIL FROM per customer domain)",
-      "Self-hosting install pack (Postal client exists; no hosted Postal server)",
+      "Self-hosting install pack (beta)",
+      "SMTP submission — self-host pack beta; managed endpoint provisioning",
     ],
   },
   {
     title: "Next",
     live: false,
     items: [
-      "SMTP submission",
       "Templates",
       "Team members and roles",
       "Message replay actions",

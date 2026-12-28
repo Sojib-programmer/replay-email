@@ -13,7 +13,7 @@ export const FAQS = [
   },
   {
     q: "Does Replay support SMTP?",
-    a: "Not yet. Sending is HTTP API (plus SDK, CLI and MCP) today; SMTP submission is on the roadmap.",
+    a: "Yes — SMTP submission (STARTTLS 587 / TLS 465, username replay, password = your API key) ships in the self-host Docker pack (beta); the managed smtp.replay.email endpoint is in provisioning. HTTP API, SDKs and MCP are live today.",
   },
   {
     q: "Can I buy a managed plan?",
@@ -112,7 +112,7 @@ export const POSTS = [
     body: [
       "Transactional email sits on the critical path of signups, receipts and password resets. When a hosted provider owns the sending IP, the logs and the pricing, your product inherits their limits.",
       "Replay is built toward that ownership path: managed sending is live today, and the Docker self-host pack (app, database and a mail engine such as Postal on your server) is in the repo (beta); the AGPL source repository is public.",
-      "Suppressions are live; SMTP submission and saved templates are roadmap, not live yet. Starter templates load into Compose and copy-ready HTML is in Tools today.",
+      "Suppressions are live; SMTP submission ships in the self-host pack (beta) and saved templates are roadmap. Starter templates load into Compose and copy-ready HTML is in Tools today.",
     ],
   },
   {

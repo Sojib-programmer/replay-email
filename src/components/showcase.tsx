@@ -27,9 +27,9 @@ const TABS = [
   },
   {
     id: "smtp",
-    label: "SMTP (roadmap)",
+    label: "SMTP",
     icon: <Server />,
-    code: "# Roadmap — not available yet\n# Use the HTTP API today",
+    code: "Host: smtp.replay.email\nPort: 587 STARTTLS\nUser: replay · Pass: rp_… (API key)",
   },
   {
     id: "webhooks",
@@ -255,7 +255,7 @@ export function Showcase({ snippet }: { snippet: string }) {
             <span key={i} className="flex gap-8">
               {[
                 "HTTP API",
-                "SMTP (roadmap)",
+                "SMTP submission",
                 "Verified domains",
                 "Signed webhooks",
                 "Email log",

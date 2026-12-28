@@ -1,0 +1,1 @@
+{"bin":{"replay-smtp":"src/server.mjs"},"description":"Replay SMTP submission server: STARTTLS/465, AUTH with a Replay API key, forwards to the Replay send API.","engines":{"node":">=22"},"license":"AGPL-3.0-only","name":"@replay-email/smtp-server","private":true,"scripts":{"start":"node src/server.mjs"},"type":"module","version":"0.1.0"}
