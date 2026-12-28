@@ -19,6 +19,7 @@ export type Database = {
           coupon_id: string | null
           created_at: string
           current_period_end: string | null
+          payment_request_id: string | null
           plan: string
           source: string
           status: string
@@ -30,6 +31,7 @@ export type Database = {
           coupon_id?: string | null
           created_at?: string
           current_period_end?: string | null
+          payment_request_id?: string | null
           plan: string
           source: string
           status?: string
@@ -40,6 +42,7 @@ export type Database = {
           coupon_id?: string | null
           created_at?: string
           current_period_end?: string | null
+          payment_request_id?: string | null
           plan?: string
           source?: string
           status?: string
@@ -52,6 +55,13 @@ export type Database = {
             columns: ["coupon_id"]
             isOneToOne: false
             referencedRelation: "coupons"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_plans_payment_request_id_fkey"
+            columns: ["payment_request_id"]
+            isOneToOne: false
+            referencedRelation: "payment_requests"
             referencedColumns: ["id"]
           },
         ]
@@ -767,6 +777,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      replay_activate_payment: {
+        Args: {
+          p_base_plan: string
+          p_credits: number
+          p_event_id: string
+          p_period_end: string
+          p_request: string
+        }
+        Returns: string
+      }
       replay_claim_send: {
         Args: {
           p_api_key: string
@@ -791,6 +811,7 @@ export type Database = {
         Args: { p_coupon: string; p_domain: string; p_user: string }
         Returns: string
       }
+      replay_reverse_payment: { Args: { p_request: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never

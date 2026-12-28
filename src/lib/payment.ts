@@ -55,11 +55,18 @@ export const paymentRequestSchema = z.object({
 });
 export type PaymentRequestInput = z.infer<typeof paymentRequestSchema>;
 
-export type PaymentStatus = "requested" | "paid" | "activated" | "failed" | "cancelled";
+export type PaymentStatus =
+  | "requested"
+  | "paid"
+  | "activated"
+  | "failed"
+  | "cancelled"
+  | "refunded";
 const NEXT: Record<PaymentStatus, PaymentStatus[]> = {
-  requested: ["paid", "failed", "cancelled"],
-  paid: ["activated", "failed"],
-  activated: [],
+  requested: ["paid", "failed", "cancelled", "refunded"],
+  paid: ["activated", "failed", "refunded"],
+  activated: ["refunded"],
+  refunded: [],
   failed: ["requested"],
   cancelled: ["requested"],
 };
@@ -96,7 +103,7 @@ export const paymentWebhookSchema = z.object({
   plan: z.enum(PURCHASABLE),
   amount: z.number().positive(),
   currency: z.enum(["USD", "BDT"]),
-  status: z.enum(["paid", "failed"]),
+  status: z.enum(["paid", "failed", "refunded", "disputed"]),
 });
 export type PaymentWebhookEvent = z.infer<typeof paymentWebhookSchema>;
 
@@ -142,6 +149,28 @@ export function evaluatePaymentActivation(
       now.getTime() + (isCreditPack(req.plan) || isYearlyPlan(req.plan) ? 365 : 30) * 86_400_000,
     ).toISOString(),
   };
+}
+
+export const isReversalEvent = (event: PaymentWebhookEvent) =>
+  event.status === "refunded" || event.status === "disputed";
+
+export type ReversalVerdict =
+  | { ok: true; duplicate: boolean }
+  | { ok: false; name: string; message: string };
+
+/** Refund or dispute: money went back, so what it bought goes back too.
+ *  Any refund, partial included, is a full reversal. A request refunded
+ *  before activation is closed, so a late paid event cannot activate it. */
+export function evaluatePaymentReversal(
+  req: StoredPaymentRequest | null,
+  event: PaymentWebhookEvent,
+): ReversalVerdict {
+  if (!req) return { ok: false, name: "not_found", message: "Payment request not found." };
+  if (!isReversalEvent(event))
+    return { ok: false, name: "not_reversal", message: "Event is not a refund or dispute." };
+  if (req.plan !== event.plan || req.rail !== event.rail)
+    return { ok: false, name: "mismatch", message: "Plan or rail does not match request." };
+  return { ok: true, duplicate: req.status === "refunded" };
 }
 
 /** Constant-time-ish shared-secret check for the payment webhook header. */

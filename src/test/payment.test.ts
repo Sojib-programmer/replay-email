@@ -4,7 +4,9 @@ import {
   basePlanFor,
   canPaymentTransition,
   evaluatePaymentActivation,
+  evaluatePaymentReversal,
   isValidWebhookSecret,
+  paymentWebhookSchema,
   priceFor,
   resolvePaymentLink,
   type StoredPaymentRequest,
@@ -104,5 +106,32 @@ describe("payment activation", () => {
     expect(isValidWebhookSecret("abd", "abc")).toBe(false);
     expect(isValidWebhookSecret(null, "abc")).toBe(false);
     expect(isValidWebhookSecret("abc", undefined)).toBe(false);
+  });
+});
+
+describe("refunds and disputes", () => {
+  const refund = { ...event, status: "refunded" as const };
+  it("accepts refund and dispute events on the webhook", () => {
+    expect(paymentWebhookSchema.safeParse(refund).success).toBe(true);
+    expect(paymentWebhookSchema.safeParse({ ...event, status: "disputed" }).success).toBe(true);
+  });
+  it("reverses an activated payment once", () => {
+    expect(evaluatePaymentReversal({ ...req, status: "activated" }, refund)).toEqual({
+      ok: true,
+      duplicate: false,
+    });
+    expect(evaluatePaymentReversal({ ...req, status: "refunded" }, refund)).toEqual({
+      ok: true,
+      duplicate: true,
+    });
+  });
+  it("a refunded request can never activate afterwards", () => {
+    expect(evaluatePaymentActivation({ ...req, status: "refunded" }, event).ok).toBe(false);
+    expect(canPaymentTransition("activated", "refunded")).toBe(true);
+    expect(canPaymentTransition("refunded", "requested")).toBe(false);
+  });
+  it("rejects a refund for another plan or an unknown request", () => {
+    expect(evaluatePaymentReversal(req, { ...refund, plan: "growth" }).ok).toBe(false);
+    expect(evaluatePaymentReversal(null, refund).ok).toBe(false);
   });
 });

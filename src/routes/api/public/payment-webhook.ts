@@ -6,6 +6,7 @@ const json = (status: number, body: unknown) =>
 // Verified-payment intake for Whop / Contra / EPS relays.
 // Header x-replay-payment-secret must match REPLAY_PAYMENT_WEBHOOK_SECRET.
 // Activation only on exact plan/rail/amount/currency match; duplicates no-op.
+// A refunded or disputed event takes back the credits or plan it bought.
 export const Route = createFileRoute("/api/public/payment-webhook")({
   server: {
     handlers: {

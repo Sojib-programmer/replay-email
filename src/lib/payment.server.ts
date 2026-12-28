@@ -4,6 +4,8 @@ import {
   basePlanFor,
   DEFAULT_BDT_PER_USD,
   evaluatePaymentActivation,
+  evaluatePaymentReversal,
+  isReversalEvent,
   priceFor,
   resolvePaymentLink,
   isCreditPack,
@@ -33,9 +35,18 @@ const db = supabaseAdmin as unknown as {
     update: (v: Row) => {
       eq: (c: string, v: string) => Promise<{ error: { message: string } | null }>;
     };
-    upsert: (v: Row, o: { onConflict: string }) => Promise<{ error: { message: string } | null }>;
   };
 };
+
+const paymentRpc = (fn: string, args: Record<string, unknown>) =>
+  (
+    supabaseAdmin as unknown as {
+      rpc: (
+        fn: string,
+        args: Record<string, unknown>,
+      ) => Promise<{ data: string | null; error: { message: string } | null }>;
+    }
+  ).rpc(fn, args);
 
 const RAIL_LABEL: Record<PaymentRail, string> = {
   whop: "Whop (international card; REPLAY product/payout setup pending)",
@@ -120,47 +131,52 @@ export async function applyPaymentWebhook(event: PaymentWebhookEvent) {
         providerEventId: (data['provider_event_id'] as string | null) ?? null,
       }
     : null;
+  if (isReversalEvent(event)) return applyPaymentReversal(req, event);
   const verdict = evaluatePaymentActivation(req, event);
   if (!verdict.ok) return { ok: false, status: 422, error: verdict.message, name: verdict.name };
   if (verdict.duplicate) return { ok: true, status: 200, duplicate: true };
 
-  if (isCreditPack(req!.plan)) {
-    const credits = req!.plan === "pack5k" ? 5_000 : 15_000;
-    const { error: grantError } = await db.from("credit_grants").insert({
-      user_id: req!.userId,
-      pack: req!.plan,
-      credits,
-      remaining: credits,
-      expires_at: verdict.periodEnd,
-      payment_request_id: req!.id,
-    });
-    if (grantError) return { ok: false, status: 500, error: "Could not grant credits" };
-    await db.from("payment_requests").update({
-      status: "activated", provider_event_id: event.event_id,
-      updated_at: new Date().toISOString(),
-    }).eq("id", req!.id);
-    return { ok: true, status: 200, activated: true, plan: req!.plan, credits };
+  // Grant and status change commit together in Postgres, under a lock on
+  // the request, so a refund can never be overtaken by a late grant.
+  const plan = req!.plan;
+  const credits = isCreditPack(plan) ? (plan === "pack5k" ? 5_000 : 15_000) : null;
+  const { data: outcome, error: activateError } = await paymentRpc("replay_activate_payment", {
+    p_request: req!.id,
+    p_event_id: event.event_id,
+    // Yearly pack activates its base plan for 365 days (verdict period).
+    p_base_plan: basePlanFor(plan),
+    p_credits: credits,
+    p_period_end: verdict.periodEnd,
+  });
+  if (activateError) {
+    console.error(`[payment] activation failed: ${activateError.message}`);
+    return { ok: false, status: 500, error: "Could not activate the purchase" };
   }
-  const { error: planError } = await db.from("account_plans").upsert(
-    {
-      user_id: req!.userId,
-      // Yearly pack activates its base plan for 365 days (verdict period).
-      plan: basePlanFor(req!.plan) ?? req!.plan,
-      status: "active",
-      source: "payment",
-      current_period_end: verdict.periodEnd,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: "user_id" },
-  );
-  if (planError) return { ok: false, status: 500, error: "Could not activate plan" };
-  await db
-    .from("payment_requests")
-    .update({
-      status: "activated",
-      provider_event_id: event.event_id,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", req!.id);
-  return { ok: true, status: 200, activated: true, plan: req!.plan };
+  if (outcome === "duplicate") return { ok: true, status: 200, duplicate: true };
+  if (outcome !== "ok")
+    return { ok: false, status: 422, name: "bad_state", error: "Payment request is closed." };
+  return {
+    ok: true,
+    status: 200,
+    activated: true,
+    plan,
+    ...(credits === null ? {} : { credits }),
+  };
+}
+
+/** Refund/dispute: closes the request for good, zeroes its unspent credits
+ *  and cancels the plan it paid for, all in one transaction. Credits already
+ *  spent on delivered mail cannot be unsent. */
+async function applyPaymentReversal(req: StoredPaymentRequest | null, event: PaymentWebhookEvent) {
+  const verdict = evaluatePaymentReversal(req, event);
+  if (!verdict.ok) return { ok: false, status: 422, error: verdict.message, name: verdict.name };
+  if (verdict.duplicate) return { ok: true, status: 200, duplicate: true };
+  const { data: outcome, error } = await paymentRpc("replay_reverse_payment", {
+    p_request: req!.id,
+  });
+  if (error || (outcome !== "ok" && outcome !== "duplicate")) {
+    console.error(`[payment] reversal failed: ${error?.message ?? outcome}`);
+    return { ok: false, status: 500, error: "Could not reverse the purchase" };
+  }
+  return { ok: true, status: 200, refunded: true, plan: req!.plan };
 }

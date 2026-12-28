@@ -50,6 +50,13 @@
       "when": 1798045992376,
       "tag": "0006_coupon_atomic_redeem_and_refund_status",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798480361820,
+      "tag": "0007_atomic_payment_activation_and_reversal",
+      "breakpoints": true
     }
   ]
 }
