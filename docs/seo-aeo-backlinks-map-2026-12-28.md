@@ -32,3 +32,17 @@ Map only. Nothing published, submitted or sent from this doc. Each cell needs So
 - GSC/Bing signed-in counts still unproven; sitemap lastmod refreshed for upgraded pillars 28 Dec; IndexNow submit changed URLs after deploy.
 - Judge by Search Console query/page + signups, not sessions. Existing page first before competing page.
 - Homepage stays light; depth lives on pillar pages (28 Dec).
+
+## Collaboration + new tools — both-side value map
+| Partner/tool | They get | Replay gets | Gate |
+|---|---|---|---|
+| ChatGPT plugin directory | Email tool for users | Agent distribution, signups | identity/reviewer/demo |
+| Claude/Gemini/Grok MCP | Same, OAuth scoped | Same | directory go |
+| Supabase/Auth.js starters | Working auth email example | Developer backlinks | build + go |
+| Guest blogs (5 drafts) | Real engineering story | Editorial backlink, canonical home | host pick + go |
+| Community tutorials | Credit + link, audience | Content + trust | honest proof only |
+| Airexpay cobrand | Billing proof story | Reciprocal link, pilots | settlement proof for stronger claims |
+| Interactalk Remy | Widget showcase | Support + Powered-by badge | live |
+| Free tools (checker/templates) | Instant utility, no signup | SEO traffic → trial | live |
+| Awesome lists | Curated quality entry | Developer discovery | genuine fit only |
+Rule: both sides real value, disclosure, no reciprocal-link schemes, no paid removal of Powered-by.
