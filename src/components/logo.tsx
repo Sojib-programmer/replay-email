@@ -2,12 +2,22 @@ import { useState } from "react";
 
 import { cn } from "@/lib/utils";
 
-/** Official REPLAY wordmark: black, transparent background (no envelope icon,
- * no duplicate text). Height scales with the surrounding font size. */
+/** Official REPLAY lockup (Sojib, 28 Dec 2026 — Package A): the unchanged
+ * black transparent wordmark, with the navy/mint email icon beside it.
+ * Wordmark artwork is never redrawn; icon is decorative (alt=""). */
 export function Logo({ className }: { className?: string }) {
   const [loaded, setLoaded] = useState(false);
   return (
-    <span className={cn("inline-flex items-center text-lg", className)}>
+    <span className={cn("inline-flex items-center gap-[0.45em] text-lg", className)}>
+      <img
+        src="/logo-icon.svg"
+        alt=""
+        aria-hidden="true"
+        width={64}
+        height={64}
+        decoding="async"
+        className="h-[1.55em] w-[1.55em] shrink-0 object-contain"
+      />
       <img
         src="/logo-wordmark-black.svg"
         alt="Replay"

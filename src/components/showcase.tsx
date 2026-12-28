@@ -72,7 +72,10 @@ export function DashboardMock() {
       <div className="dash3d-device" aria-hidden="true">
         <div className="dash3d-screen">
           <div className="dash3d-topbar">
-            <img src="/logo-wordmark-black.svg" alt="" width={856} height={176} className="h-4 w-auto" />
+            <span className="inline-flex items-center gap-1.5">
+              <img src="/logo-icon.svg" alt="" width={64} height={64} className="h-5 w-5 object-contain" />
+              <img src="/logo-wordmark-black.svg" alt="" width={856} height={176} className="h-4 w-auto" />
+            </span>
             <span className="dash3d-url">replay.email/overview</span>
             <span className="dash3d-example">Example activity</span>
           </div>

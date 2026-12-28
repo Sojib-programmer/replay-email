@@ -56,10 +56,10 @@ const LOGOS: {
   },
   {
     title: "Icon only",
-    body: "The R from the wordmark, black on transparent, for favicons, avatars and app icons.",
+    body: "Navy tile, white mail mark, mint replay badge — for favicons, avatars and app icons. Sits beside the unchanged wordmark.",
     file: "/press/replay-icon.svg",
-    width: 143,
-    height: 176,
+    width: 64,
+    height: 64,
   },
   {
     title: "Mono black",
@@ -126,7 +126,7 @@ function Page() {
                 Official wordmark, icon and social card — SVG downloads
               </h2>
               <p className="mt-3 leading-relaxed opacity-90">
-                Black wordmark on transparent, white for dark surfaces, R icon for favicons and app icons.
+                Black wordmark on transparent, white for dark surfaces, navy/mint icon for favicons and app icons.
               </p>
             </div>
             <Button asChild size="lg" variant="secondary">
@@ -175,7 +175,7 @@ function Page() {
           ))}
         </div>
         <p className="mt-6 text-sm leading-relaxed text-muted-foreground">
-          Also: white wordmark · R icon —{" "}
+          Also: white wordmark · navy/mint icon —{" "}
           <a
             href="/press/replay-wordmark-white.svg"
             download

@@ -68,7 +68,8 @@ export function RouteProgress() {
 export function SplashLoader() {
   return (
     <div aria-hidden="true" className="splash-loader">
-      <span className="splash-mark">
+      <span className="splash-mark" style={{ display: "inline-flex", alignItems: "center", gap: "0.9rem" }}>
+        <img src="/logo-icon.svg" alt="" width={64} height={64} decoding="async" className="h-12 w-12 object-contain" />
         <img
           src="/logo-wordmark-black.svg"
           alt=""

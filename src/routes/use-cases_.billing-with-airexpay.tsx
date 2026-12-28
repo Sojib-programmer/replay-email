@@ -48,7 +48,7 @@ const HOW = [
   },
   {
     title: "Honest fallback, no fake checkout",
-    body: "Until verification, a test payment and settlement are proven, the Airexpay option stays out of Billing unless its checkout link is configured, and is then labelled as verification-stage. Replay never shows a checkout that is not live.",
+    body: "Until verification, a test payment and settlement are proven, the Airexpay option in Billing is labelled as verification-stage. If a checkout link is not configured, Billing offers an invoice request instead of pretending checkout is live.",
   },
   {
     title: "Email stays Replay's job",
@@ -88,6 +88,7 @@ function Page() {
         </p>
         <div className="glass-card mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 rounded-3xl border px-6 py-5">
           <span className="flex items-center gap-2.5">
+            <img src="/logo-icon.svg" alt="" aria-hidden="true" width={64} height={64} className="h-10 w-10 object-contain" />
             <img src="/logo-wordmark-black.svg" alt="Replay" width={856} height={176} className="h-8 w-auto" />
           </span>
           <span aria-hidden="true" className="text-xl font-light text-muted-foreground">
