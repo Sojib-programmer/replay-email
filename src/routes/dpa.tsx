@@ -31,7 +31,7 @@ function Page() {
             bounce/complaint events to deliver mail, maintain the email log, apply suppressions,
             sign webhooks and prevent abuse. Mailbox messages and drafts you create, and paid
             forwarding alias/destination records, are processed to provide those features;
-            inbound receiving is not live today. Managed sending is processed via Amazon SES in
+            inbound receiving is live for enabled domains; incoming mail for those domains is stored in the mailbox. Managed sending is processed via Amazon SES in
             eu-north-1 (EU). We do not sell personal data or use message content for advertising.
             Payment providers (Whop, Contra or EPS, as shown in Billing) process payment data
             under their own terms; no card is charged on Replay itself.
