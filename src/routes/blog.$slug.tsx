@@ -97,9 +97,12 @@ function Page() {
           className="mt-8 aspect-[1200/630] w-full rounded-2xl border shadow-xl shadow-primary/15"
         />
         {post.answer ? (
-          <aside className="glass-card mt-8 rounded-2xl border p-6 text-[15px] leading-relaxed">
+          <section
+            aria-label="Short answer"
+            className="glass-card mt-8 rounded-2xl border p-6 text-[15px] leading-relaxed"
+          >
             <p>{post.answer}</p>
-          </aside>
+          </section>
         ) : null}
         <div className="mt-8 grid gap-5 text-[15px] leading-relaxed text-muted-foreground">
           {post.body.map((para) => (
