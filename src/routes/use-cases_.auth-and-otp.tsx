@@ -381,7 +381,15 @@ function Page() {
               free email authentication checker
             </Link>
             , then use the guided domain connection flow in the dashboard for the exact records
-            Replay needs.
+            Replay needs. If a code still does not arrive, work through{" "}
+            <Link
+              to="/blog/$slug"
+              params={{ slug: "otp-email-not-received" }}
+              className="font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              OTP email not received: 7 causes and fixes
+            </Link>
+            .
           </p>
         </article>
       </section>

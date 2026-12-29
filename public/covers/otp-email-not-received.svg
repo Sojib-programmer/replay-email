@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-label="Replay article cover: OTP delivery">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0B1430"/><stop offset="55%" stop-color="#101B38"/><stop offset="100%" stop-color="#2A2370"/></linearGradient>
+<linearGradient id="ac" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8B85FF"/><stop offset="60%" stop-color="#635BFF"/><stop offset="100%" stop-color="#28C9A8"/></linearGradient>
+<radialGradient id="gl" cx="72%" cy="18%" r="65%"><stop offset="0%" stop-color="#635BFF" stop-opacity=".55"/><stop offset="55%" stop-color="#28C9A8" stop-opacity=".16"/><stop offset="100%" stop-color="#101B38" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1200" height="630" fill="url(#bg)"/><rect width="1200" height="630" fill="url(#gl)"/>
+<g stroke="#FFFFFF" opacity=".07"><path d="M0 150H1200M0 300H1200M0 450H1200M300 0V630M600 0V630M900 0V630"/></g>
+<g fill="none" stroke="url(#ac)" stroke-width="10" stroke-linejoin="round">
+<path d="M600 130 L760 200 V360 C760 480 690 560 600 610 C510 560 440 480 440 360 V200 Z" fill="rgba(99,91,255,.18)"/>
+<circle cx="600" cy="330" r="52"/><path d="M600 382 V470 M600 430 h44 M600 470 h34" stroke-linecap="round"/>
+</g>
+<text x="56" y="84" fill="#28C9A8" font-family="monospace" font-size="25" letter-spacing="6">OTP DELIVERY</text>
+<rect x="52" y="540" width="46" height="34" rx="9" fill="none" stroke="url(#ac)" stroke-width="5"/>
+<path d="M54 548 l21 15 l21 -15" fill="none" stroke="#28C9A8" stroke-width="5" stroke-linejoin="round"/>
+<text x="112" y="570" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="34" font-weight="700">Replay</text>
+</svg>

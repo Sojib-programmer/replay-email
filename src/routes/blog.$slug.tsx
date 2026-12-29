@@ -16,7 +16,7 @@ export const Route = createFileRoute("/blog/$slug")({
       ? {
           ...seo(
             `/blog/${loaderData.post.slug}`,
-            `${loaderData.post.title} — Replay`,
+            loaderData.post.seoTitle ?? `${loaderData.post.title} — Replay`,
             loaderData.post.excerpt,
           ),
           scripts: [
@@ -39,6 +39,19 @@ export const Route = createFileRoute("/blog/$slug")({
               publisher: ORGANIZATION,
               mainEntityOfPage: `${SITE}/blog/${loaderData.post.slug}`,
             }),
+            ...(loaderData.post.faqs?.length
+              ? [
+                  jsonLd({
+                    "@context": "https://schema.org",
+                    "@type": "FAQPage",
+                    mainEntity: loaderData.post.faqs.map((faq) => ({
+                      "@type": "Question",
+                      name: faq.q,
+                      acceptedAnswer: { "@type": "Answer", text: faq.a },
+                    })),
+                  }),
+                ]
+              : []),
           ],
         }
       : seo("/blog", "Blog — Replay", "Replay blog."),
@@ -46,7 +59,11 @@ export const Route = createFileRoute("/blog/$slug")({
 });
 function Page() {
   const { post } = Route.useLoaderData();
-  const related = POSTS.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const related = post.relatedSlugs?.length
+    ? post.relatedSlugs
+        .map((slug) => POSTS.find((p) => p.slug === slug))
+        .filter((p) => p !== undefined)
+    : POSTS.filter((p) => p.slug !== post.slug).slice(0, 3);
   return (
     <PublicPage>
       <article className="py-14">
@@ -79,11 +96,61 @@ function Page() {
           slug={post.slug}
           className="mt-8 aspect-[1200/630] w-full rounded-2xl border shadow-xl shadow-primary/15"
         />
+        {post.answer ? (
+          <aside className="glass-card mt-8 rounded-2xl border p-6 text-[15px] leading-relaxed">
+            <p>{post.answer}</p>
+          </aside>
+        ) : null}
         <div className="mt-8 grid gap-5 text-[15px] leading-relaxed text-muted-foreground">
           {post.body.map((para) => (
             <p key={para.slice(0, 24)}>{para}</p>
           ))}
         </div>
+        {post.sections?.map((section) => (
+          <section key={section.heading} className="mt-10">
+            <h2 className="text-2xl font-semibold tracking-tight text-balance">
+              {section.heading}
+            </h2>
+            <div className="mt-4 grid gap-4 text-[15px] leading-relaxed text-muted-foreground">
+              {section.paragraphs.map((para) => (
+                <p key={para.slice(0, 24)}>{para}</p>
+              ))}
+              {section.bullets?.length ? (
+                <ol className="grid list-decimal gap-2 pl-5">
+                  {section.bullets.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ol>
+              ) : null}
+              {section.links?.length ? (
+                <p className="flex flex-wrap gap-x-4 gap-y-2">
+                  {section.links.map((link) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      className="font-semibold text-primary underline-offset-4 hover:underline"
+                    >
+                      {link.label}
+                    </a>
+                  ))}
+                </p>
+              ) : null}
+            </div>
+          </section>
+        ))}
+        {post.faqs?.length ? (
+          <section aria-label="FAQ" className="mt-12">
+            <h2 className="text-2xl font-semibold tracking-tight">FAQ</h2>
+            <div className="mt-5 grid gap-4">
+              {post.faqs.map((faq) => (
+                <article key={faq.q} className="glass-card rounded-2xl border p-6">
+                  <h3 className="font-semibold tracking-tight">{faq.q}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{faq.a}</p>
+                </article>
+              ))}
+            </div>
+          </section>
+        ) : null}
         <nav aria-label="Related" className="mt-10 flex flex-wrap gap-4 text-sm">
           <Link to="/product" className="text-primary underline-offset-4 hover:underline">
             Replay product

@@ -107,7 +107,147 @@ export const PLANS = [
   },
 ] as const;
 
-export const POSTS = [
+export type BlogPost = {
+  slug: string;
+  title: string;
+  seoTitle?: string;
+  date: string;
+  excerpt: string;
+  answer?: string;
+  body: string[];
+  sections?: {
+    heading: string;
+    paragraphs: string[];
+    bullets?: string[];
+    links?: { label: string; href: string }[];
+  }[];
+  faqs?: { q: string; a: string }[];
+  relatedSlugs?: string[];
+};
+
+export const POSTS: BlogPost[] = [
+  {
+    slug: "otp-email-not-received",
+    title: "OTP email not received: 7 causes and fixes",
+    seoTitle: "OTP Email Not Received? 7 Causes and Fixes — Replay",
+    date: "2026-12-29",
+    excerpt:
+      "Your OTP email is not arriving? Check these 7 causes in order — spam, SPF/DKIM/DMARC, suppression, sandbox, queue delay — and fix the real one fast.",
+    answer:
+      "Short answer: check spam first, then SPF/DKIM/DMARC alignment, suppression, provider production access and quota, your queue timestamps, the exact From domain, and code expiry. A Delivered status means the receiving mail server accepted the message; it does not prove inbox placement.",
+    body: [
+      "A user taps “send code”, waits, and nothing arrives. They tap again. Now two codes are in flight, the first one lands late, and they type the expired one. OTP email is time-critical: a late code is a failed login, not just a slow email.",
+      "Do not guess. Work through these seven causes in order; most OTP failures are one of them, and each has a concrete check. Start with your sending domain’s authentication, then read the delivery log before changing code.",
+    ],
+    sections: [
+      {
+        heading: "1. It arrived — in spam or promotions",
+        paragraphs: [
+          "The fastest check is also the most skipped. Ask the user, or test yourself, to search the spam folder for your app name, not just look at the inbox. Short messages with a code, a link and little text can look like phishing to filters, especially from a new domain.",
+          "Send OTP from a dedicated subdomain such as auth.yourdomain.com so login mail builds its own reputation. Keep the subject plain, such as “Your sign-in code”, put the code in the body as text rather than only inside an image or button, and add one honest line: “If you did not request this, ignore this email.”",
+        ],
+        links: [{ label: "Read the wider spam-fix guide", href: "/blog/emails-going-to-spam-fix" }],
+      },
+      {
+        heading: "2. SPF, DKIM or DMARC is broken or misaligned",
+        paragraphs: [
+          "Receivers check three things: SPF asks whether the server is allowed to send for the domain, DKIM checks whether the message is signed, and DMARC checks whether those identities align with the visible From domain. One missing DNS record, a DKIM selector from an old provider, or a mismatched From domain is enough for a receiver to folder or reject the code.",
+          "Fix every red authentication result before anything else. Publish exactly one SPF record, confirm the DKIM selector your current sender signs with exists in DNS, and start DMARC at p=none to collect reports before tightening it.",
+        ],
+        links: [
+          { label: "Run the free email-auth checker", href: "/tools/email-auth-checker" },
+          { label: "Read the email deliverability guide", href: "/guides/email-deliverability" },
+        ],
+      },
+      {
+        heading: "3. The address is on a suppression list",
+        paragraphs: [
+          "If that mailbox hard-bounced once — a typo at signup, an invalid address or a spam complaint — many providers suppress it and stop later mail, including OTPs. Your app may think it sent while the sending service correctly refused to try again.",
+          "Check the delivery log and webhook events for that exact address before resending. Correct typos with the user and remove a suppression only when you know the address is valid now. Never bulk-remove suppressions to “fix” delivery; that trades one login for your domain’s reputation.",
+        ],
+      },
+      {
+        heading: "4. Your provider is still in sandbox mode or out of quota",
+        paragraphs: [
+          "Several email providers start new accounts with limits: mail may reach only verified test addresses, daily volume may be capped, or production access may need approval. Everything can work in your tests while real users receive nothing.",
+          "Confirm production access is granted, compare the account quota with real signup volume, and send a test code to an address outside your own domain before launch. Also check plan, trial and rate-limit errors in the log instead of treating every failure as a spam problem.",
+        ],
+        links: [
+          {
+            label: "See how authentication email works with Replay",
+            href: "/use-cases/auth-and-otp",
+          },
+        ],
+      },
+      {
+        heading: "5. The code is stuck in your own queue",
+        paragraphs: [
+          "Sometimes email is fine and the delay is yours: a background job that runs every minute, a retry loop with long backoff, or an API call that waits on slow work before sending. The user sees “not received”; the message simply had not left yet.",
+          "Send OTP on the fast path: accept the request, store the message, hand it to the sender immediately and process slow work afterwards. Log requested, handed-over and provider-event timestamps so you can prove which side delayed. Retry temporary failures with short backoff; never retry a hard bounce as if it were temporary.",
+        ],
+      },
+      {
+        heading: "6. The From address does not match the verified domain",
+        paragraphs: [
+          "Sending from support@yourapp.com while only mail.yourapp.com is verified, or from a free-mail address your app does not own, can fail alignment even when SPF and DKIM look green for the wrong domain. Reply-To does not fix a mismatched From identity.",
+          "Verify the exact domain or subdomain in the From address. Keep From, DKIM signing domain and Return-Path aligned, and use a recognisable sender name — your product name, not “noreply” alone.",
+        ],
+      },
+      {
+        heading: "7. The email arrived, but the code had already expired",
+        paragraphs: [
+          "A five-minute code plus receiver throttling, greylisting or a retry can produce a correct code that no longer works. Users then request a second code, both arrive together, and they enter the wrong one.",
+          "Match expiry to real delivery behaviour. Ten minutes is a common, still-cautious window for many products; accept only the newest code, state the expiry in the email itself, and rate-limit resends instead of blocking them completely.",
+        ],
+        links: [{ label: "Use the free OTP email template", href: "/tools/email-templates#otp" }],
+      },
+      {
+        heading: "A 10-minute OTP delivery check",
+        paragraphs: ["Run the checks in this order and record what each one proves:"],
+        bullets: [
+          "Send a test code to Gmail and Outlook addresses you control; search spam as well as inbox.",
+          "Run the sending domain through the email-auth checker and fix red results first.",
+          "Read the delivery log for one failing user: accepted, bounced, suppressed, rate-limited, or never handed over?",
+          "Confirm production access, quota and trial limits with the sending account.",
+          "Compare requested-versus-sent timestamps for queue delay.",
+          "Confirm the From domain is the exact verified and aligned domain.",
+          "Confirm code expiry survives a delayed email and only the newest code works.",
+        ],
+        links: [{ label: "Check SPF, DKIM and DMARC now", href: "/tools/email-auth-checker" }],
+      },
+      {
+        heading: "Where Replay fits — honestly",
+        paragraphs: [
+          "Replay is managed transactional email in controlled early access: verified sending domain, HTTP API and MCP sending, a stored message log and signed webhooks, so an OTP failure is something you can inspect instead of guess at. Delivered means the receiving mail server accepted the message; it does not prove inbox placement or that the recipient opened it.",
+          "Replay does not claim a delivery-time guarantee or an inbox-placement rate. OTP latency percentiles and inbox placement are not measured yet, and any universal promise would ignore receiver throttling and greylisting.",
+          "Pricing is plain: a free trial of 200 recipients over 30 days, no card and a verified domain required, with up to 25 different recipients outside your own domains per day during the trial. Launch is $9/month for 10,000 emails, Managed Starter is $19/month for 50,000, and Managed Growth is $49/month for 200,000. Yearly packs are $90, $190 and $490. Sending pauses at the hard cap with no surprise overage charge, and every send on every plan carries a linked “Powered by Replay” footer.",
+        ],
+        links: [
+          { label: "See Replay pricing", href: "/pricing" },
+          { label: "Start with the free checker", href: "/tools/email-auth-checker" },
+        ],
+      },
+    ],
+    faqs: [
+      {
+        q: "Why is my OTP email not received?",
+        a: "The common causes are spam-folder placement, broken SPF/DKIM/DMARC alignment, a suppressed recipient address, provider sandbox or quota limits, a slow sending queue, a mismatched From domain, or the code expiring before a delayed email arrives. Check them in that order.",
+      },
+      {
+        q: "How long should an OTP email take to arrive?",
+        a: "There is no universal guarantee because receiver throttling and greylisting can delay any sender. Design for delay: keep the code valid long enough, accept only the newest code, allow rate-limited resend, and log every send so you can see where it stopped.",
+      },
+      {
+        q: "How do I check if my domain can send OTP email?",
+        a: "Run your sending domain through a free SPF, DKIM and DMARC checker, send a test code to Gmail and Outlook addresses you control, and read the delivery log and bounce reason before changing anything else.",
+      },
+    ],
+    relatedSlugs: [
+      "emails-going-to-spam-fix",
+      "spf-dkim-dmarc-setup-guide",
+      "email-queue-retries-and-backoff",
+    ],
+  },
   {
     slug: "why-self-hosted-email",
     title: "Why self-hosted transactional email",
@@ -226,4 +366,4 @@ export const POSTS = [
       "Replay stores every accepted message with its status, so queued, sent and failed mail stays observable and recoverable from one log.",
     ],
   },
-] as const;
+];

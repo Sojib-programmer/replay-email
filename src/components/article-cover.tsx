@@ -4,6 +4,7 @@
  * Replay wordmark credit inside the artwork. Decorative (aria-hidden).
  */
 const SCENES: Record<string, { motif: string; hue: number; label: string }> = {
+  "otp-email-not-received": { motif: "key", hue: 8, label: "OTP DELIVERY" },
   "why-self-hosted-email": { motif: "orbit", hue: 0, label: "OWN YOUR STACK" },
   "message-replay-and-recovery": { motif: "replay", hue: 18, label: "REPLAY & RECOVER" },
   "emails-going-to-spam-fix": { motif: "shield", hue: -14, label: "DELIVERABILITY" },

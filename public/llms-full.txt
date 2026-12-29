@@ -91,6 +91,7 @@ Idempotency-Key, handle 422/429 errors, verify webhook signatures.
   https://replay.email/compare
 - Self-hosting: https://replay.email/self-hosting
 - Use cases: https://replay.email/use-cases
+- OTP email not received: https://replay.email/blog/otp-email-not-received — 7-cause diagnostic for spam, authentication alignment, suppression, sandbox/quota, queue delay, From-domain mismatch and expiry; Delivered is receiving-server acceptance, not inbox placement.
 - Security: https://replay.email/security
 - DPA: https://replay.email/dpa · Subprocessors: https://replay.email/subprocessors
   · Data retention: https://replay.email/data-retention
