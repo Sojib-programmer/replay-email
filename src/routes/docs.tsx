@@ -367,7 +367,9 @@ export function isFromReplay(rawBody, headers, secret) {
             <li>
               <strong className="text-foreground">Mailbox</strong> — webmail for people:
               compose, drafts, sent history and search from your verified domain. Receiving into
-              the mailbox is not live yet; replies will not arrive until it is switched on.
+              the mailbox is live and enabled per domain by us (managed setup, one MX record):
+              ask us to switch your domain on and replies land in this inbox. It is not a
+              self-serve toggle yet, so existing mail is never broken by a blind MX change.
             </li>
             <li>
               <strong className="text-foreground">Templates</strong> — 7 starters (OTP, welcome,

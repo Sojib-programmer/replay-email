@@ -72,7 +72,7 @@ const PROVIDERS = [
     weaknesses: [
       "Docker self-host pack beta in repo",
       "Smaller ecosystem than hosted incumbents",
-      "Forwarding/receiving are concierge pilots, not self-serve toggles",
+      "Receiving is a managed per-domain pilot and forwarding is concierge — neither is a self-serve toggle yet",
     ],
   },
   {

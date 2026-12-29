@@ -24,6 +24,8 @@ describe("docs A-Z", () => {
     expect(docs).toContain("587 STARTTLS");
     expect(docs).not.toContain("SMTP submission is roadmap");
     expect(docs).toContain("Receiving into");
+    expect(docs).toContain("enabled per domain by us");
+    expect(docs).not.toContain("is not live yet; replies will not arrive");
     expect(docs).not.toContain("/api/public/emails/send");
     expect(docs).not.toContain("rp_live_");
   });
