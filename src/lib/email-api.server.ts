@@ -3,6 +3,8 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import {
   API_KEY_PREFIX,
   TRIAL_EMAIL_LIMIT,
+  TRIAL_OUTSIDE_RECIPIENTS_PER_DAY,
+  confirmedAccountEmail,
   hashApiKey,
   isSenderAllowed,
   parseAddress,
@@ -14,6 +16,8 @@ import {
 } from "./email-api";
 import { deliverEmail } from "./delivery.server";
 import { withPoweredByFooter } from "./powered-by";
+import { PAUSE_MESSAGE, type PauseReason } from "./sending-health";
+import { sendingPauseFor } from "./sending-health.server";
 import { dispatchWebhooks } from "./webhook.server";
 import type { SesEvent } from "./ses.server";
 
@@ -75,6 +79,18 @@ export async function acceptEmail(
       message:
         "This account is scheduled for deletion and sending is disabled. Cancel the deletion in Settings to resume.",
     };
+
+  // Reputation guard: customers choose their recipients, so an account whose
+  // mail bounces or is reported as spam too often stops here, on every path.
+  let pause: PauseReason | null;
+  try {
+    pause = await sendingPauseFor(caller.userId);
+  } catch (error) {
+    console.error("[emails] sending health check failed", error);
+    return { ok: false, status: 500, message: "Could not check sending health" };
+  }
+  if (pause)
+    return { ok: false, status: 403, name: "sending_paused", message: PAUSE_MESSAGE[pause] };
 
   const { data: domains, error: domainError } = await supabaseAdmin
     .from("domains")
@@ -170,7 +186,20 @@ export async function acceptEmail(
       error: { message: string } | null;
     }>;
   };
-  const { data: claim, error: claimError } = await rpc.rpc("replay_claim_send", {
+  let outsideCap: Record<string, unknown> = {};
+  if (!paid) {
+    const { data: account, error: accountError } = await supabaseAdmin.auth.admin.getUserById(
+      caller.userId,
+    );
+    if (accountError) return { ok: false, status: 500, message: "Could not check the account" };
+    outsideCap = {
+      p_outside_cap: TRIAL_OUTSIDE_RECIPIENTS_PER_DAY,
+      p_own_email: confirmedAccountEmail(account.user),
+      p_own_domains: (domains ?? []).map((d) => d.name),
+    };
+  }
+  const claimFn = paid ? "replay_claim_send" : "replay_claim_send_capped";
+  const { data: claim, error: claimError } = await rpc.rpc(claimFn, {
     p_user: caller.userId,
     p_api_key: caller.keyId,
     p_idempotency_key: options.idempotencyKey ?? null,
@@ -186,6 +215,7 @@ export async function acceptEmail(
     p_quota_start: window.start,
     p_quota_end: window.end,
     p_rate_max: rateMax,
+    ...outsideCap,
   });
   if (claimError || !claim) return { ok: false, status: 500, message: "Could not store the email" };
   if (claim.verdict === "duplicate" && claim.id)
@@ -201,6 +231,13 @@ export async function acceptEmail(
       status: 429,
       name: "rate_limited",
       message: `Rate limit: at most ${rateMax} sends per minute on your plan. Wait and retry with backoff.`,
+    };
+  if (claim.verdict === "recipient_cap")
+    return {
+      ok: false,
+      status: 429,
+      name: "trial_recipient_limit",
+      message: `Free trial: at most ${TRIAL_OUTSIDE_RECIPIENTS_PER_DAY} different recipients outside your own domains per 24 hours. Upgrade or try again later.`,
     };
   if (claim.verdict === "quota_reached")
     return paid
@@ -357,6 +394,18 @@ export async function retryDueDeliveries(limit = 20): Promise<{ attempted: numbe
     .lt("delivery_attempts", MAX_DELIVERY_ATTEMPTS)
     .order("next_attempt_at", { ascending: true })
     .limit(limit);
+  // Paused (or uncheckable) accounts wait; one lookup per account per run.
+  const held = new Map<string, boolean>();
+  const isHeld = async (userId: string) => {
+    const known = held.get(userId);
+    if (known !== undefined) return known;
+    const value = await sendingPauseFor(userId).then(
+      (reason) => reason !== null,
+      () => true,
+    );
+    held.set(userId, value);
+    return value;
+  };
   let attempted = 0;
   let sent = 0;
   for (const row of due ?? []) {
@@ -371,6 +420,14 @@ export async function retryDueDeliveries(limit = 20): Promise<{ attempted: numbe
       .lte("next_attempt_at", nowIso)
       .select("id");
     if (!claimed?.length) continue; // another poller took it
+    if (await isHeld(String(row["user_id"]))) {
+      // Not an attempt: keep the retry budget and look again in an hour.
+      await updateEmailRow(String(row["id"]), {
+        delivery_attempts: attempts,
+        next_attempt_at: new Date(Date.now() + 60 * 60_000).toISOString(),
+      });
+      continue;
+    }
     attempted += 1;
     // Footer again (idempotent): rows queued before 26 Dec 2026 also
     // carry Powered by Replay when their retry finally delivers.
@@ -525,6 +582,17 @@ export async function applySesEvent(
     } else {
       suppressed = rows.length;
     }
+  }
+
+  // Sticky mark for the sending pause: later delivery events overwrite
+  // status, and owners can delete suppressions. A complaint outranks a bounce.
+  if (event.suppress.length || event.kind === "complaint") {
+    const mark = supabaseAdmin
+      .from("emails")
+      .update({ reputation_event: event.kind === "complaint" ? "complaint" : "hard_bounce" })
+      .eq("id", email.id);
+    const { error } = await (event.kind === "complaint" ? mark : mark.is("reputation_event", null));
+    if (error) console.error(`[emails] reputation mark failed: ${error.message}`);
   }
 
   if (email.status !== event.status) {
