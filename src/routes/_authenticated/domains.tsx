@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { useWebMCP } from "use-webmcp-tool";
 
 import { CopyButton } from "@/components/code-block";
 import { ScrollTable } from "@/components/scroll-table";
@@ -39,6 +40,7 @@ import {
   type ConnectionState,
 } from "@/lib/domain-connect";
 import { domainNameSchema, verificationRecord } from "@/lib/email-api";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 
 export const Route = createFileRoute("/_authenticated/domains")({
   head: () => ({
@@ -95,6 +97,42 @@ function DomainsPage() {
       if (error) throw error;
       return data;
     },
+  });
+
+  function connectionState(domain: { id: string; status: string }): ConnectionState {
+    const setup = setups[domain.id];
+    return {
+      ownership: setup?.ownership ?? domain.status === "verified",
+      dkim: setup?.dkim ?? false,
+      mailFrom: setup?.mailFrom ?? false,
+      unlocked: setup?.unlocked ?? false,
+      checked: Boolean(setup),
+    };
+  }
+
+  useWebMCP({
+    name: "list_domains",
+    description: "List the sending domains on this page with their setup progress and next step.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    execute: () =>
+      runWebMCPTool("list_domains", () => {
+        if (isPending) return "Domains are still loading.";
+        if (isError) throw new Error("Domains could not be loaded.");
+        if (domains.length === 0) return "No domains yet.";
+        return domains
+          .map((domain) => {
+            const state = connectionState(domain);
+            const { next } = connectionProgress(state);
+            const detail = state.checked
+              ? next
+                ? `next: ${next.label}`
+                : "setup complete"
+              : "sending setup not checked yet on this page";
+            return `${domain.name} | ownership ${state.ownership ? "verified" : "pending"} | ${detail}`;
+          })
+          .join("\n");
+      }),
   });
 
   const check = useCallback(
@@ -294,13 +332,7 @@ function DomainsPage() {
           {domains.map((domain) => {
             const setup = setups[domain.id];
             const verified = domain.status === "verified";
-            const state: ConnectionState = {
-              ownership: setup?.ownership ?? verified,
-              dkim: setup?.dkim ?? false,
-              mailFrom: setup?.mailFrom ?? false,
-              unlocked: setup?.unlocked ?? false,
-              checked: Boolean(setup),
-            };
+            const state = connectionState(domain);
             const progress = connectionProgress(state);
             const zone = zones[domain.id] ?? guessZone(domain.name);
             const zoneOk = isZoneOf(zone, domain.name);

@@ -4,6 +4,7 @@ import { formatDistanceToNow } from "date-fns";
 import { ArrowRight, Mail, PenLine, Search, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useWebMCP } from "use-webmcp-tool";
 
 import { NativeSelect, StatusBadge } from "@/components/dashboard-ui";
 import { TemplatePicker } from "@/components/template-picker";
@@ -33,6 +34,7 @@ import { deliveryStatus, sendComposeEmail, sendTestEmail } from "@/lib/dashboard
 import { FROM_LOCAL_PARTS, composeEmailSchema, type FromLocalPart } from "@/lib/email-api";
 import { useSelectedDomain } from "@/lib/selected-domain";
 import { placeholderBlockMessage, unreplacedPlaceholders } from "@/lib/template-compose";
+import { runWebMCPTool } from "@/lib/webmcp-telemetry";
 
 export const Route = createFileRoute("/_authenticated/emails/")({
   head: () => ({
@@ -71,6 +73,80 @@ function EmailsPage() {
         e.to_addresses.join(" ").toLowerCase().includes(query.toLowerCase()) ||
         e.from_address.toLowerCase().includes(query.toLowerCase())),
   );
+  const statuses = [...new Set(emails.map((e) => e.status))];
+  function changeFilters(next: { query?: string; status?: string }) {
+    if (next.query !== undefined && typeof next.query !== "string")
+      throw new Error("query must be text.");
+    if (next.status !== undefined && next.status !== "all" && !statuses.includes(next.status))
+      throw new Error(`Unknown status; expected one of: ${["all", ...statuses].join(", ")}.`);
+    if (next.query !== undefined) setQuery(next.query);
+    if (next.status !== undefined) setStatus(next.status);
+  }
+  function requireEmails() {
+    if (isPending) throw new Error("Emails are still loading; try again.");
+    if (isError) throw new Error("Emails could not be loaded.");
+  }
+  useWebMCP({
+    name: "list_shown_emails",
+    description:
+      "List the emails currently shown in Email activity (from the latest 100), respecting the active search and status filter.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+    annotations: { readOnlyHint: true, untrustedContentHint: true },
+    execute: () =>
+      runWebMCPTool("list_shown_emails", () => {
+        if (isPending) return "Emails are still loading.";
+        requireEmails();
+        if (visible.length === 0) return "No emails shown.";
+        return visible
+          .map(
+            (e) =>
+              `${e.id} | ${e.status} | ${e.created_at} | to ${e.to_addresses.join(", ")} | ${e.subject}`,
+          )
+          .join("\n");
+      }),
+  });
+  useWebMCP({
+    name: "filter_emails",
+    description:
+      "Change which emails are shown in Email activity by search text, delivery status, or both. Omitted filters stay as they are.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: {
+          type: "string",
+          description: "Text to find in the recipient, sender or subject. Empty text clears it.",
+        },
+        status: { type: "string", description: "A status shown in the list, or all." },
+      },
+      additionalProperties: false,
+    },
+    annotations: { untrustedContentHint: true },
+    execute: (args: { query?: string; status?: string }) =>
+      runWebMCPTool("filter_emails", () => {
+        requireEmails();
+        changeFilters(args);
+        return "Filters updated. Use list_shown_emails to read the result.";
+      }),
+  });
+  useWebMCP({
+    name: "open_email",
+    description: "Open the detail panel for one email currently shown in Email activity.",
+    inputSchema: {
+      type: "object",
+      properties: { id: { type: "string", description: "Email id from list_shown_emails." } },
+      required: ["id"],
+      additionalProperties: false,
+    },
+    annotations: { untrustedContentHint: true },
+    execute: ({ id }: { id: string }) =>
+      runWebMCPTool("open_email", () => {
+        requireEmails();
+        const email = visible.find((e) => e.id === id);
+        if (!email) throw new Error("That email is not in the current view.");
+        setOpenId(email.id);
+        return `Opened "${email.subject}" (${email.status}).${email.error ? ` Error: ${email.error}` : ""}`;
+      }),
+  });
   const { data: verifiedDomains = [], isPending: domainsPending } = useQuery({
     queryKey: ["verified-domains"],
     queryFn: async () => {
@@ -219,7 +295,7 @@ function EmailsPage() {
               <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => changeFilters({ query: e.target.value })}
                 placeholder="Search recipient, sender or subject"
                 aria-label="Search emails"
                 className="pl-10"
@@ -227,12 +303,12 @@ function EmailsPage() {
             </span>
             <NativeSelect
               value={status}
-              onChange={(e) => setStatus(e.target.value)}
+              onChange={(e) => changeFilters({ status: e.target.value })}
               aria-label="Filter by status"
               className="capitalize"
             >
               <option value="all">All statuses</option>
-              {[...new Set(emails.map((e) => e.status))].map((s) => (
+              {statuses.map((s) => (
                 <option key={s} value={s} className="capitalize">
                   {s}
                 </option>
