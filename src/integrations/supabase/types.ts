@@ -385,8 +385,11 @@ export type Database = {
       }
       mailbox_messages: {
         Row: {
+          attachments_meta: NonNullable<Json>
+          auth_verdicts: Json | null
           body_html: string | null
           body_text: string
+          cc_addresses: string[]
           created_at: string
           folder: string
           from_address: string
@@ -401,11 +404,15 @@ export type Database = {
           thread_key: string
           to_addresses: string[]
           user_id: string
+          virus_verdict: string | null
         }
         ComputedFields: never
         Insert: {
+          attachments_meta?: NonNullable<Json>
+          auth_verdicts?: Json | null
           body_html?: string | null
           body_text?: string
+          cc_addresses?: string[]
           created_at?: string
           folder?: string
           from_address: string
@@ -420,10 +427,14 @@ export type Database = {
           thread_key: string
           to_addresses?: string[]
           user_id: string
+          virus_verdict?: string | null
         }
         Update: {
+          attachments_meta?: NonNullable<Json>
+          auth_verdicts?: Json | null
           body_html?: string | null
           body_text?: string
+          cc_addresses?: string[]
           created_at?: string
           folder?: string
           from_address?: string
@@ -438,6 +449,7 @@ export type Database = {
           thread_key?: string
           to_addresses?: string[]
           user_id?: string
+          virus_verdict?: string | null
         }
         Relationships: []
       }
