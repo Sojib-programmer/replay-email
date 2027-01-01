@@ -62,6 +62,7 @@ import { Route as CaseStudiesCyberRouteImport } from './routes/case-studies.cybe
 import { Route as CaseStudiesKyifyRouteImport } from './routes/case-studies.kyify'
 import { Route as CaseStudiesMarketplacesRouteImport } from './routes/case-studies.marketplaces'
 import { Route as CaseStudiesResaleRouteImport } from './routes/case-studies.resale'
+import { Route as GuidesIndexRouteImport } from './routes/guides.index'
 import { Route as GuidesEmailAuthenticationRouteImport } from './routes/guides/email-authentication'
 import { Route as GuidesEmailDeliverabilityRouteImport } from './routes/guides/email-deliverability'
 import { Route as GuidesSelfHostedEmailRouteImport } from './routes/guides/self-hosted-email'
@@ -354,6 +355,11 @@ const CaseStudiesResaleRoute = CaseStudiesResaleRouteImport.update({
   path: '/case-studies/resale',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuidesIndexRoute = GuidesIndexRouteImport.update({
+  id: '/guides/',
+  path: '/guides/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GuidesEmailAuthenticationRoute =
   GuidesEmailAuthenticationRouteImport.update({
     id: '/guides/email-authentication',
@@ -545,6 +551,7 @@ export interface FileRoutesByFullPath {
   '/use-cases/billing-with-airexpay': typeof UseCasesBillingWithAirexpayRoute
   '/blog/': typeof BlogIndexRoute
   '/case-studies/': typeof CaseStudiesIndexRoute
+  '/guides/': typeof GuidesIndexRoute
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/api/public/payment-webhook': typeof ApiPublicPaymentWebhookRoute
@@ -623,6 +630,7 @@ export interface FileRoutesByTo {
   '/use-cases/billing-with-airexpay': typeof UseCasesBillingWithAirexpayRoute
   '/blog': typeof BlogIndexRoute
   '/case-studies': typeof CaseStudiesIndexRoute
+  '/guides': typeof GuidesIndexRoute
   '/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/api/public/payment-webhook': typeof ApiPublicPaymentWebhookRoute
@@ -703,6 +711,7 @@ export interface FileRoutesById {
   '/use-cases_/billing-with-airexpay': typeof UseCasesBillingWithAirexpayRoute
   '/blog/': typeof BlogIndexRoute
   '/case-studies/': typeof CaseStudiesIndexRoute
+  '/guides/': typeof GuidesIndexRoute
   '/_authenticated/emails/$id': typeof AuthenticatedEmailsIdRoute
   '/api/public/mcp': typeof ApiPublicMcpRoute
   '/api/public/payment-webhook': typeof ApiPublicPaymentWebhookRoute
@@ -783,6 +792,7 @@ export interface FileRouteTypes {
     | '/use-cases/billing-with-airexpay'
     | '/blog/'
     | '/case-studies/'
+    | '/guides/'
     | '/emails/$id'
     | '/api/public/mcp'
     | '/api/public/payment-webhook'
@@ -861,6 +871,7 @@ export interface FileRouteTypes {
     | '/use-cases/billing-with-airexpay'
     | '/blog'
     | '/case-studies'
+    | '/guides'
     | '/emails/$id'
     | '/api/public/mcp'
     | '/api/public/payment-webhook'
@@ -940,6 +951,7 @@ export interface FileRouteTypes {
     | '/use-cases_/billing-with-airexpay'
     | '/blog/'
     | '/case-studies/'
+    | '/guides/'
     | '/_authenticated/emails/$id'
     | '/api/public/mcp'
     | '/api/public/payment-webhook'
@@ -1010,6 +1022,7 @@ export interface RootRouteChildren {
   UseCasesBillingWithAirexpayRoute: typeof UseCasesBillingWithAirexpayRoute
   BlogIndexRoute: typeof BlogIndexRoute
   CaseStudiesIndexRoute: typeof CaseStudiesIndexRoute
+  GuidesIndexRoute: typeof GuidesIndexRoute
   ApiPublicMcpRoute: typeof ApiPublicMcpRoute
   ApiPublicPaymentWebhookRoute: typeof ApiPublicPaymentWebhookRoute
   ApiPublicRetentionWorkerRoute: typeof ApiPublicRetentionWorkerRoute
@@ -1396,6 +1409,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CaseStudiesResaleRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guides/': {
+      id: '/guides/'
+      path: '/guides'
+      fullPath: '/guides/'
+      preLoaderRoute: typeof GuidesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/guides/email-authentication': {
       id: '/guides/email-authentication'
       path: '/guides/email-authentication'
@@ -1671,6 +1691,7 @@ const rootRouteChildren: RootRouteChildren = {
   UseCasesBillingWithAirexpayRoute: UseCasesBillingWithAirexpayRoute,
   BlogIndexRoute: BlogIndexRoute,
   CaseStudiesIndexRoute: CaseStudiesIndexRoute,
+  GuidesIndexRoute: GuidesIndexRoute,
   ApiPublicMcpRoute: ApiPublicMcpRoute,
   ApiPublicPaymentWebhookRoute: ApiPublicPaymentWebhookRoute,
   ApiPublicRetentionWorkerRoute: ApiPublicRetentionWorkerRoute,

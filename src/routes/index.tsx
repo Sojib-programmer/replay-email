@@ -256,22 +256,22 @@ function Index() {
               cta: "See pricing",
             },
           ].map((c, i) => (
-            <Reveal
-              key={c.n}
-              as="article"
-              delay={i * 80}
-              className="premium-card rounded-2xl border bg-card p-6 shadow-[0_18px_40px_-30px_rgba(16,27,56,0.45)]"
-            >
-              <p aria-hidden="true" className="text-gradient text-4xl font-semibold tracking-tight">
-                {c.n}
-              </p>
-              <h3 className="mt-3 text-xl font-semibold tracking-tight">{c.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.body}</p>
-              <p className="mt-4 text-sm">
-                <Link to={c.to} className="font-medium text-primary underline-offset-4 hover:underline">
-                  {c.cta} <ArrowRight className="inline size-4 align-[-2px]" aria-hidden="true" />
-                </Link>
-              </p>
+            <Reveal key={c.n} delay={i * 80} className="glow-border">
+              <article className="glow-border-card p-6">
+                <p aria-hidden="true" className="text-gradient text-4xl font-semibold tracking-tight">
+                  {c.n}
+                </p>
+                <h3 className="mt-3 text-xl font-semibold tracking-tight">{c.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{c.body}</p>
+                <p className="mt-4 text-sm">
+                  <Link
+                    to={c.to}
+                    className="font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {c.cta} <ArrowRight className="inline size-4 align-[-2px]" aria-hidden="true" />
+                  </Link>
+                </p>
+              </article>
             </Reveal>
           ))}
         </div>
