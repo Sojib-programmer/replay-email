@@ -7,19 +7,23 @@ const CORS = {
   "access-control-allow-origin": "*",
   "access-control-allow-methods": "POST, GET, HEAD, DELETE, OPTIONS",
   "access-control-allow-headers":
-    "authorization, content-type, mcp-protocol-version, mcp-session-id, last-event-id",
+    "authorization, content-type, mcp-protocol-version, mcp-session-id, last-event-id, x-replay-s2s-key-id, x-replay-s2s-timestamp, x-replay-s2s-nonce, x-replay-s2s-signature",
   "access-control-expose-headers": "www-authenticate, mcp-protocol-version, mcp-session-id",
 };
 
 const json = (status: number, body: unknown, extra: Record<string, string> = {}) =>
   Response.json(body, { status, headers: { "cache-control": "no-store", ...CORS, ...extra } });
 
-async function callerFor(request: Request) {
-  const [{ authenticateApiKey }, { authenticateMcpOAuth }, { MCP_SCOPES }] = await Promise.all([
-    import("@/lib/email-api.server"),
-    import("@/lib/mcp-oauth.server"),
-    import("@/lib/mcp-oauth"),
-  ]);
+async function callerFor(request: Request, bodyText = "") {
+  const [{ authenticateApiKey }, { authenticateMcpOAuth }, { MCP_SCOPES }, { authenticateS2s }] =
+    await Promise.all([
+      import("@/lib/email-api.server"),
+      import("@/lib/mcp-oauth.server"),
+      import("@/lib/mcp-oauth"),
+      import("@/lib/s2s-auth.server"),
+    ]);
+  const s2s = await authenticateS2s(request, bodyText);
+  if (s2s) return s2s;
   const oauth = await authenticateMcpOAuth(request);
   if (oauth) return oauth;
   const key = await authenticateApiKey(request);
@@ -71,12 +75,13 @@ export const Route = createFileRoute("/api/public/mcp")({
           { allow: "POST, OPTIONS" },
         ),
       POST: async ({ request }) => {
-        const caller = await callerFor(request);
+        const bodyText = await request.text();
+        const caller = await callerFor(request, bodyText);
         if (!caller) return unauthorized();
 
         let payload: unknown;
         try {
-          payload = await request.json();
+          payload = JSON.parse(bodyText);
         } catch {
           return json(400, {
             jsonrpc: "2.0",

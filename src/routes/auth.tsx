@@ -12,6 +12,7 @@ import { lovable } from "@/integrations/lovable";
 import { allCountries, searchCountries, type Country } from "@/lib/countries";
 import { tablistKeyDown } from "@/lib/tablist-keys";
 import { attemptPasswordSignIn } from "@/lib/auth.functions";
+import { authRedirectErrorMessage } from "@/lib/auth-error";
 import { TURNSTILE_LOGIN_ACTION, turnstileActiveOn, turnstileSiteKey } from "@/lib/turnstile";
 import { verifySignupTurnstile } from "@/lib/turnstile.functions";
 import { supabase } from "@/integrations/supabase/client";
@@ -326,11 +327,12 @@ function AuthPage() {
   // Returning from a provider redirect, or already signed in: go straight to the dashboard.
   useEffect(() => {
     const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
-    const authError = hash.get("error_description") ?? hash.get("error");
-    if (authError)
-      toast.error(
-        "Sign-in failed. That provider may not be enabled yet — try Google, Microsoft or GitHub.",
-      );
+    const authError = authRedirectErrorMessage(hash.get("error"), hash.get("error_description"));
+    if (authError) {
+      toast.error(authError);
+      // Clear the error hash so a refresh does not re-toast the failure.
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
     void supabase.auth.getSession().then(({ data }) => {
       if (!data.session) return;
       const back = sessionStorage.getItem("replay:return-to");
